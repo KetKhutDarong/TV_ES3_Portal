@@ -5928,6 +5928,67 @@
       "previousSecretCodeHash": "0fd1f0e3e050f34edce6e3ce21a2292334f650ce3308a0982022a01d03dd536a",
       "previousQrExpiresAt": "2026-12-23T06:24:48.200Z",
       "updatedAt": "2026-12-23T06:20:46.784Z"
+    },
+    {
+      "id": "ses-1798114563164-p2",
+      "subjectId": "sub-awd",
+      "semesterId": "sem-2026-2027-1",
+      "sessionDate": "2026-12-24",
+      "startTime": "19:00",
+      "endTime": "20:30",
+      "checkinOpenTime": "19:00",
+      "checkinCloseTime": "20:30",
+      "room": "G-211",
+      "topic": "Advance Web Development — Scheduled Lecture (P2)",
+      "lectureNumber": "P2",
+      "rotationIntervalSeconds": 45,
+      "status": "ACTIVE",
+      "qrSecret": "ho80q_q9Sxqiif85pY10ruMMmPdvFYLo",
+      "secretCode": "175396",
+      "secretCodeHash": "d6780f7611a15c19e610d4f29905bf61b50d931562ac3a0b62c4ffd40dc61095",
+      "qrExpiresAt": "2026-12-24T12:16:48.163Z",
+      "autoSyncLinkedSessions": true,
+      "linkedSessionIds": [
+        "ses-1798114563163-p1"
+      ],
+      "gpsCheckMode": "FLAG",
+      "gpsLat": 11.588419,
+      "gpsLng": 104.929873,
+      "gpsRadiusMeters": 100,
+      "createdById": "usr-monitor-01",
+      "createdAt": "2026-12-24T12:16:03.164Z"
+    },
+    {
+      "id": "ses-1798114563163-p1",
+      "subjectId": "sub-awd",
+      "semesterId": "sem-2026-2027-1",
+      "sessionDate": "2026-12-24",
+      "startTime": "17:30",
+      "endTime": "19:00",
+      "checkinOpenTime": "17:30",
+      "checkinCloseTime": "19:00",
+      "room": "G-409",
+      "topic": "Advance Web Development — Scheduled Lecture (P1)",
+      "lectureNumber": "P1",
+      "rotationIntervalSeconds": 45,
+      "status": "ACTIVE",
+      "qrSecret": "hA-wV1PfXSUZh38cjqIvzZbhLh3QDhSA",
+      "secretCode": "388177",
+      "secretCodeHash": "0fac1f68c8b0ef0ba4cc77115d1a49b0339a9d517db4675d2212f439b1222156",
+      "qrExpiresAt": "2026-12-26T01:33:30.466Z",
+      "autoSyncLinkedSessions": true,
+      "linkedSessionIds": [
+        "ses-1798114563164-p2"
+      ],
+      "gpsCheckMode": "FLAG",
+      "gpsLat": 11.588419,
+      "gpsLng": 104.929873,
+      "gpsRadiusMeters": 100,
+      "createdById": "usr-monitor-01",
+      "createdAt": "2026-12-24T12:16:03.163Z",
+      "previousQrSecret": "eVYl6-yhlcZZxIAgTAL3GF6Jc5-DHdrN",
+      "previousSecretCodeHash": "2eab9a80f29c3f5a3070ba7e5081706930de3186b1b3180a0264b6ae23120cb3",
+      "previousQrExpiresAt": "2026-12-26T01:34:45.467Z"
     }
   ],
   "attendanceRecords": [
@@ -39061,6 +39122,51 @@
       "receiptCode": "RCPT-546D26D4D2",
       "reviewedById": "usr-monitor-01",
       "reviewedAt": "2026-12-23T15:09:03.601Z"
+    },
+    {
+      "id": "rec-ses-1798114563163-p1-usr-b20242253",
+      "sessionId": "ses-1798114563163-p1",
+      "studentId": "usr-b20242253",
+      "status": "PRESENT",
+      "method": "DEEP_LINK",
+      "checkInTime": "2026-12-24T12:16:49.438Z",
+      "updatedAt": "2026-12-24T12:16:49.438Z",
+      "deviceHash": "0c7dc9637bec805a68cd53b7dcf2ff49b0c3fb4cf7264db60ac8c53aa8f6aff8",
+      "deviceTag": "DEV-0C7DC9",
+      "ipHash": "ded5cb75d04dbb23",
+      "distanceMeters": null,
+      "gpsAccuracyMeters": null,
+      "reviewStatus": "FLAGGED",
+      "antiProxyFlags": [
+        {
+          "code": "GPS_UNAVAILABLE",
+          "label": "Location not shared during check-in"
+        }
+      ],
+      "receiptCode": "RCPT-47FC0764B8"
+    },
+    {
+      "id": "rec-ses-1798114563164-p2-usr-b20242253",
+      "sessionId": "ses-1798114563164-p2",
+      "studentId": "usr-b20242253",
+      "status": "PRESENT",
+      "method": "DEEP_LINK",
+      "notes": "Auto-marked Present via P1 QR check-in",
+      "checkInTime": "2026-12-24T12:16:49.438Z",
+      "updatedAt": "2026-12-24T12:16:49.438Z",
+      "deviceHash": "0c7dc9637bec805a68cd53b7dcf2ff49b0c3fb4cf7264db60ac8c53aa8f6aff8",
+      "deviceTag": "DEV-0C7DC9",
+      "ipHash": "ded5cb75d04dbb23",
+      "distanceMeters": null,
+      "gpsAccuracyMeters": null,
+      "reviewStatus": "FLAGGED",
+      "antiProxyFlags": [
+        {
+          "code": "GPS_UNAVAILABLE",
+          "label": "Location not shared during check-in"
+        }
+      ],
+      "receiptCode": "RCPT-BEB2A74361"
     }
   ],
   "auditLogs": [
