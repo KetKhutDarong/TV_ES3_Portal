@@ -1,12 +1,6 @@
-<<<<<<< HEAD
 import React, { useState, useEffect, useRef } from "react";
 import { api, SessionDetailResponse } from "../services/api.js";
 import { useAuth } from "../context/AuthContext.js";
-=======
-import React, { useState, useEffect, useRef } from 'react';
-import { api, SessionDetailResponse } from '../services/api.js';
-import { useAuth } from '../context/AuthContext.js';
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 import {
   RefreshCw,
   CheckCircle,
@@ -17,17 +11,10 @@ import {
   KeyRound,
   Link2,
   Check,
-<<<<<<< HEAD
 } from "lucide-react";
 import { StatusBadge } from "./StatusBadge.js";
 import { ConfirmDialog } from "./common/index.js";
 import { copyToClipboard } from "../utils/clipboard.js";
-=======
-} from 'lucide-react';
-import { StatusBadge } from './StatusBadge.js';
-import { ConfirmDialog } from './common/index.js';
-import { copyToClipboard } from '../utils/clipboard.js';
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 
 interface ProjectorQrModalProps {
   sessionId: string;
@@ -43,17 +30,11 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
   const { showToast, tr } = useAuth();
   const [data, setData] = useState<SessionDetailResponse | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
-<<<<<<< HEAD
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isRotating, setIsRotating] = useState<boolean>(false);
   const [isFinalizing, setIsFinalizing] = useState<boolean>(false);
   const [showFinalizeConfirm, setShowFinalizeConfirm] =
     useState<boolean>(false);
-=======
-  const [isRotating, setIsRotating] = useState<boolean>(false);
-  const [isFinalizing, setIsFinalizing] = useState<boolean>(false);
-  const [showFinalizeConfirm, setShowFinalizeConfirm] = useState<boolean>(false);
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
   const [rotationInterval, setRotationInterval] = useState<number>(45); // default 45 seconds
   const [remainingSeconds, setRemainingSeconds] = useState<number>(45);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
@@ -61,7 +42,6 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
   const [isTogglingAutoSync, setIsTogglingAutoSync] = useState<boolean>(false);
 
   const rotatingRef = useRef(false);
-<<<<<<< HEAD
   const stopPollingRef = useRef(false);
 
   const fetchSession = async (retryCount = 0) => {
@@ -71,30 +51,18 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
       if (res.success) {
         stopPollingRef.current = false;
         setLoadError(null);
-=======
-
-  const fetchSession = async (retryCount = 0) => {
-    try {
-      const res = await api.getSessionDetail(sessionId);
-      if (res.success) {
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         setData(res);
         const expires = new Date(res.session.qrExpiresAt).getTime();
         const diff = Math.max(0, Math.floor((expires - Date.now()) / 1000));
         setRemainingSeconds(diff);
-<<<<<<< HEAD
         if (
           !rotatingRef.current &&
           typeof res.session.rotationIntervalSeconds === "number"
         ) {
-=======
-        if (!rotatingRef.current && typeof res.session.rotationIntervalSeconds === 'number') {
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
           setRotationInterval(res.session.rotationIntervalSeconds);
         }
       }
     } catch (err: any) {
-<<<<<<< HEAD
       if (err?.status === 404 && retryCount < 2) {
         await new Promise((resolve) =>
           setTimeout(resolve, 450 * (retryCount + 1)),
@@ -113,14 +81,6 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
       }
       setLoadError(message);
       showToast(message, "error");
-=======
-      if (err?.status === 404 && retryCount < 1) {
-        await new Promise((resolve) => setTimeout(resolve, 350));
-        await fetchSession(retryCount + 1);
-        return;
-      }
-      showToast(err.message || tr('Failed to load session details', 'មិនអាចផ្ទុកព័ត៌មានលម្អិតសម័យប្រជុំបានទេ'), 'error');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     } finally {
       setIsLoading(false);
     }
@@ -128,7 +88,6 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
 
   // Initial fetch and polling for live check-ins every 3.5s
   useEffect(() => {
-<<<<<<< HEAD
     stopPollingRef.current = false;
     setLoadError(null);
     setIsLoading(true);
@@ -138,10 +97,6 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
         fetchSession();
       }
     }, 3500);
-=======
-    fetchSession();
-    const pollInterval = setInterval(fetchSession, 3500);
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     return () => clearInterval(pollInterval);
   }, [sessionId]);
 
@@ -152,15 +107,11 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
       setRemainingSeconds((prev) => {
         if (prev <= 1) {
           // Trigger smooth auto-rotation if active
-<<<<<<< HEAD
           if (
             data &&
             data.session.status === "ACTIVE" &&
             !rotatingRef.current
           ) {
-=======
-          if (data && data.session.status === 'ACTIVE' && !rotatingRef.current) {
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             triggerTokenRotation(rotationInterval);
           }
           return 0;
@@ -185,39 +136,27 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
                 session: {
                   ...prev.session,
                   ...res.session,
-<<<<<<< HEAD
                   secretCode:
                     res.secretCode ||
                     res.session?.secretCode ||
                     prev.session.secretCode,
-=======
-                  secretCode: res.secretCode || res.session?.secretCode || prev.session.secretCode,
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                 },
                 qrDataUrl: res.qrDataUrl,
                 qrPayload: res.qrPayload ?? prev.qrPayload,
                 checkinUrl: res.checkinUrl ?? res.qrPayload ?? prev.checkinUrl,
               }
-<<<<<<< HEAD
             : prev,
-=======
-            : prev
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         );
         const expires = new Date(res.session.qrExpiresAt).getTime();
         const diff = Math.max(0, Math.floor((expires - Date.now()) / 1000));
         setRemainingSeconds(intervalSec === 0 ? 0 : diff || intervalSec);
       }
     } catch (err: any) {
-<<<<<<< HEAD
       showToast(
         err.message ||
           tr("Failed to rotate QR token", "មិនអាចប្តូរលេខសម្ងាត់ QR បានទេ"),
         "error",
       );
-=======
-      showToast(err.message || tr('Failed to rotate QR token', 'មិនអាចប្តូរលេខសម្ងាត់ QR បានទេ'), 'error');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     } finally {
       setIsRotating(false);
       rotatingRef.current = false;
@@ -239,7 +178,6 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
     const ok = await copyToClipboard(url);
     if (ok) {
       setLinkCopied(true);
-<<<<<<< HEAD
       showToast(
         tr(
           "Check-in deep link copied to clipboard.",
@@ -253,12 +191,6 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
         tr("Could not copy check-in link.", "មិនអាចចម្លងតំណភ្ជាប់បានទេ។"),
         "error",
       );
-=======
-      showToast(tr('Check-in deep link copied to clipboard.', 'បានចម្លងតំណភ្ជាប់ចុះវត្តមាន។'), 'success');
-      setTimeout(() => setLinkCopied(false), 2000);
-    } else {
-      showToast(tr('Could not copy check-in link.', 'មិនអាចចម្លងតំណភ្ជាប់បានទេ។'), 'error');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     }
   };
 
@@ -271,25 +203,17 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
       setIsFinalizing(true);
       const res = await api.finalizeSession(sessionId);
       if (res.success) {
-<<<<<<< HEAD
         showToast(res.message, "success");
-=======
-        showToast(res.message, 'success');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         setShowFinalizeConfirm(false);
         await fetchSession();
         onSessionUpdated();
       }
     } catch (err: any) {
-<<<<<<< HEAD
       showToast(
         err.message ||
           tr("Failed to finalize session", "មិនអាចបញ្ចប់សម័យប្រជុំបានទេ"),
         "error",
       );
-=======
-      showToast(err.message || tr('Failed to finalize session', 'មិនអាចបញ្ចប់សម័យប្រជុំបានទេ'), 'error');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     } finally {
       setIsFinalizing(false);
     }
@@ -310,7 +234,6 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
         if (nextVal) {
           const extra =
             res.syncedCount && res.syncedCount > 0
-<<<<<<< HEAD
               ? tr(
                   ` (${res.syncedCount} existing check-in(s) synced)`,
                   ` (បានធ្វើសមកាលកម្ម ${res.syncedCount} នាក់)`,
@@ -330,23 +253,10 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
               "បានប្តូរទៅការស្កេនដាច់ដោយឡែកសម្រាប់ P1 និង P2។",
             ),
             "info",
-=======
-              ? tr(` (${res.syncedCount} existing check-in(s) synced)`, ` (បានធ្វើសមកាលកម្ម ${res.syncedCount} នាក់)`)
-              : '';
-          showToast(
-            tr('1 QR scan now marks both P1 & P2 Present (Pr).', 'ស្កេន QR ១ ដងឥឡូវកត់ត្រាទាំង P1 និង P2 ជាវត្តមាន (Pr)។') + extra,
-            'success'
-          );
-        } else {
-          showToast(
-            tr('Switched to single-session check-in (students scan P1 and P2 separately).', 'បានប្តូរទៅការស្កេនដាច់ដោយឡែកសម្រាប់ P1 និង P2។'),
-            'info'
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
           );
         }
       }
     } catch (err: any) {
-<<<<<<< HEAD
       showToast(
         err.message ||
           tr(
@@ -355,24 +265,16 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
           ),
         "error",
       );
-=======
-      showToast(err.message || tr('Failed to update auto-sync setting.', 'មិនអាចកែប្រែការកំណត់បានទេ។'), 'error');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     } finally {
       setIsTogglingAutoSync(false);
     }
   };
 
-<<<<<<< HEAD
   if (isLoading && !data) {
-=======
-  if (isLoading || !data) {
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     return (
       <div className="fixed inset-0 z-50 bg-[#07090D]/90 flex items-center justify-center p-4">
         <div className="bg-[#0D1424] border border-[#263247] p-6 rounded-xl text-sm text-[#94A3B8] flex items-center gap-3">
           <RefreshCw className="w-4 h-4 animate-spin text-[#3B82F6]" />
-<<<<<<< HEAD
           <span>
             {tr(
               "Loading live projector session...",
@@ -417,16 +319,12 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
               {tr("Close", "បិទ")}
             </button>
           </div>
-=======
-          <span>{tr('Loading live projector session...', 'កំពុងផ្ទុកសម័យប្រជុំបញ្ចាំងស្លាយផ្ទាល់...')}</span>
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         </div>
       </div>
     );
   }
 
   const { session, qrDataUrl, summary, roster } = data;
-<<<<<<< HEAD
   const isClosed = session.status === "CLOSED";
   const isStaticQr = rotationInterval === 0;
   const effectiveInterval =
@@ -445,43 +343,19 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
   const recentCheckIns = roster
     .filter((r) => r.status === "PRESENT" && r.checkInTime)
     .sort((a, b) => (b.checkInTime || "").localeCompare(a.checkInTime || ""))
-=======
-  const isClosed = session.status === 'CLOSED';
-  const isStaticQr = rotationInterval === 0;
-  const effectiveInterval =
-    typeof session.rotationIntervalSeconds === 'number' ? session.rotationIntervalSeconds : rotationInterval;
-  const progressPercent =
-    effectiveInterval > 0 ? Math.min(100, Math.max(0, (remainingSeconds / effectiveInterval) * 100)) : 100;
-  const formattedCountdown =
-    remainingSeconds >= 60
-      ? `${Math.floor(remainingSeconds / 60)}m ${String(remainingSeconds % 60).padStart(2, '0')}s`
-      : `${remainingSeconds}s`;
-
-  const recentCheckIns = roster
-    .filter((r) => r.status === 'PRESENT' && r.checkInTime)
-    .sort((a, b) => (b.checkInTime || '').localeCompare(a.checkInTime || ''))
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     .slice(0, 6);
 
   return (
     <div
       className={`fixed inset-0 z-50 bg-[#07090D]/95 backdrop-blur-md flex items-center justify-center overflow-y-auto ${
-<<<<<<< HEAD
         isFullscreen ? "p-0" : "p-3 sm:p-4"
-=======
-        isFullscreen ? 'p-0' : 'p-3 sm:p-4'
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       }`}
     >
       <div
         className={`bg-[#0D1424] rounded-2xl shadow-2xl flex flex-col overflow-hidden w-full transition-all duration-200 border border-[#263247] ${
-<<<<<<< HEAD
           isFullscreen
             ? "w-screen h-screen rounded-none"
             : "max-w-5xl max-h-[96vh]"
-=======
-          isFullscreen ? 'w-screen h-screen rounded-none' : 'max-w-5xl max-h-[96vh]'
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         }`}
       >
         {/* Header Bar */}
@@ -492,44 +366,29 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
                 <>
                   <span className="inline-flex items-center gap-1.5 text-[11px] font-mono tracking-wider uppercase font-bold px-2.5 py-0.5 rounded-full bg-[#1E293B] text-[#94A3B8] border border-[#263247]">
                     <span className="w-2 h-2 rounded-full bg-[#94A3B8]" />
-<<<<<<< HEAD
                     {tr(
                       "Session Finalized / Closed",
                       "សម័យប្រជុំបានបញ្ចប់ / បិទ",
                     )}
-=======
-                    {tr('Session Finalized / Closed', 'សម័យប្រជុំបានបញ្ចប់ / បិទ')}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   </span>
                   <span className="text-xs text-[#94A3B8]">·</span>
                 </>
               )}
-<<<<<<< HEAD
               <span className="text-xs text-[#94A3B8] font-mono">
                 {session.sessionDate}
               </span>
-=======
-              <span className="text-xs text-[#94A3B8] font-mono">{session.sessionDate}</span>
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
               <span className="text-xs text-[#94A3B8]">·</span>
               <span className="text-xs text-[#94A3B8] font-mono">
                 {session.startTime} - {session.endTime}
               </span>
             </div>
             <h2 className="text-lg font-bold text-[#F8FAFC] tracking-tight mt-1 flex items-center gap-2">
-<<<<<<< HEAD
               <span>
                 {session.subjectCode} · {session.subjectName}
               </span>
               {session.room && (
                 <span className="text-xs font-normal text-[#94A3B8] bg-[#1E293B] border border-[#263247] px-2.5 py-0.5 rounded-md">
                   {tr("Room:", "បន្ទប់៖")} {session.room}
-=======
-              <span>{session.subjectCode} · {session.subjectName}</span>
-              {session.room && (
-                <span className="text-xs font-normal text-[#94A3B8] bg-[#1E293B] border border-[#263247] px-2.5 py-0.5 rounded-md">
-                  {tr('Room:', 'បន្ទប់៖')} {session.room}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                 </span>
               )}
             </h2>
@@ -539,26 +398,18 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
             <button
               onClick={() => setIsFullscreen(!isFullscreen)}
               className="p-2 text-[#94A3B8] hover:text-[#F8FAFC] rounded-lg hover:bg-[#1E293B] transition-colors cursor-pointer"
-<<<<<<< HEAD
               title={
                 isFullscreen
                   ? tr("Exit Fullscreen", "ចាកចេញពីអេក្រង់ពេញ")
                   : tr("Projector Fullscreen", "អេក្រង់បញ្ចាំងពេញ")
               }
-=======
-              title={isFullscreen ? tr('Exit Fullscreen', 'ចាកចេញពីអេក្រង់ពេញ') : tr('Projector Fullscreen', 'អេក្រង់បញ្ចាំងពេញ')}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             >
               <Maximize2 className="w-4 h-4" />
             </button>
             <button
               onClick={onClose}
               className="p-2 text-[#94A3B8] hover:text-[#F8FAFC] rounded-lg hover:bg-[#1E293B] transition-colors cursor-pointer"
-<<<<<<< HEAD
               title={tr("Close View", "បិទទិដ្ឋភាព")}
-=======
-              title={tr('Close View', 'បិទទិដ្ឋភាព')}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             >
               <X className="w-5 h-5" />
             </button>
@@ -578,50 +429,32 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
                   onClick={handleToggleAutoSyncBoth}
                   className={`inline-flex items-center gap-2 px-3 py-1 rounded-lg border text-[11px] font-semibold transition-all cursor-pointer ${
                     session.autoSyncLinkedSessions
-<<<<<<< HEAD
                       ? "bg-[#00C896]/15 border-[#00C896]/50 text-[#00C896]"
                       : "bg-[#0D1424] border-[#263247] text-[#94A3B8] hover:text-[#F8FAFC]"
-=======
-                      ? 'bg-[#00C896]/15 border-[#00C896]/50 text-[#00C896]'
-                      : 'bg-[#0D1424] border-[#263247] text-[#94A3B8] hover:text-[#F8FAFC]'
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   }`}
                 >
                   <span
                     className={`w-7 h-4 rounded-full relative transition-colors ${
-<<<<<<< HEAD
                       session.autoSyncLinkedSessions
                         ? "bg-[#00C896]"
                         : "bg-[#263247]"
-=======
-                      session.autoSyncLinkedSessions ? 'bg-[#00C896]' : 'bg-[#263247]'
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     }`}
                   >
                     <span
                       className={`absolute top-0.5 w-3 h-3 rounded-full bg-white transition-transform ${
-<<<<<<< HEAD
                         session.autoSyncLinkedSessions ? "left-3.5" : "left-0.5"
-=======
-                        session.autoSyncLinkedSessions ? 'left-3.5' : 'left-0.5'
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                       }`}
                     />
                   </span>
                   <span>
-<<<<<<< HEAD
                     {tr(
                       "1 Scan marks both P1 & P2 Present",
                       "ស្កេន ១ ដងកត់ទាំង P1 & P2 ជាវត្តមាន",
                     )}
-=======
-                    {tr('1 Scan marks both P1 & P2 Present', 'ស្កេន ១ ដងកត់ទាំង P1 & P2 ជាវត្តមាន')}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   </span>
                 </button>
                 <span className="text-[11px] text-[#94A3B8]">
                   {session.autoSyncLinkedSessions
-<<<<<<< HEAD
                     ? tr(
                         "P2 stays editable in Roster if anyone leaves at break.",
                         "P2 អាចកែប្រែក្នុងបញ្ជីវត្តមានបាន បើមានអ្នកចេញមុន។",
@@ -630,10 +463,6 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
                         "Students scan separately per period.",
                         "និស្សិតស្កេនដាច់ដោយឡែកតាមម៉ោង។",
                       )}
-=======
-                    ? tr('P2 stays editable in Roster if anyone leaves at break.', 'P2 អាចកែប្រែក្នុងបញ្ជីវត្តមានបាន បើមានអ្នកចេញមុន។')
-                    : tr('Students scan separately per period.', 'និស្សិតស្កេនដាច់ដោយឡែកតាមម៉ោង។')}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                 </span>
               </div>
             ) : (
@@ -641,7 +470,6 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
             )}
 
             <div className="flex flex-wrap items-center gap-1.5 shrink-0 ml-auto">
-<<<<<<< HEAD
               <span className="text-[11px] font-semibold text-[#94A3B8]">
                 {tr("Rotation:", "ការប្តូរ៖")}
               </span>
@@ -652,16 +480,6 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
                 { sec: 300, label: "5m" },
                 { sec: 600, label: "10m" },
                 { sec: 0, label: tr("Off", "បិទ") },
-=======
-              <span className="text-[11px] font-semibold text-[#94A3B8]">{tr('Rotation:', 'ការប្តូរ៖')}</span>
-              {[
-                { sec: 30, label: '30s' },
-                { sec: 45, label: '45s' },
-                { sec: 60, label: '60s' },
-                { sec: 300, label: '5m' },
-                { sec: 600, label: '10m' },
-                { sec: 0, label: tr('Off', 'បិទ') },
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
               ].map(({ sec, label }) => (
                 <button
                   key={sec}
@@ -669,15 +487,9 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
                   className={`px-2.5 py-0.5 rounded text-[11px] font-mono cursor-pointer transition-colors ${
                     rotationInterval === sec
                       ? sec === 0 || sec >= 300
-<<<<<<< HEAD
                         ? "bg-[#00C896] text-[#07090D] font-bold"
                         : "bg-[#3B82F6] text-white font-bold"
                       : "bg-[#0D1424] text-[#94A3B8] hover:bg-[#263247] hover:text-[#F8FAFC] border border-[#263247]"
-=======
-                        ? 'bg-[#00C896] text-[#07090D] font-bold'
-                        : 'bg-[#3B82F6] text-white font-bold'
-                      : 'bg-[#0D1424] text-[#94A3B8] hover:bg-[#263247] hover:text-[#F8FAFC] border border-[#263247]'
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   }`}
                 >
                   {label}
@@ -697,7 +509,6 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
                   <CheckCircle className="w-8 h-8 text-[#00C896]" />
                 </div>
                 <h3 className="text-xl font-bold text-[#F8FAFC]">
-<<<<<<< HEAD
                   {tr(
                     "Attendance Session Finalized",
                     "សម័យប្រជុំវត្តមានត្រូវបានបញ្ចប់",
@@ -714,19 +525,6 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
                   {session.finalizedAt
                     ? new Date(session.finalizedAt).toLocaleTimeString()
                     : tr("N/A", "មិនមាន")}
-=======
-                  {tr('Attendance Session Finalized', 'សម័យប្រជុំវត្តមានត្រូវបានបញ្ចប់')}
-                </h3>
-                <p className="text-sm text-[#94A3B8] max-w-sm mt-1">
-                  {tr(
-                    'Attendance records have been sealed. All unrecorded enrolled students were assigned Absent (A).',
-                    'កំណត់ត្រាវត្តមានត្រូវបានបិទបញ្ចប់។ និស្សិតដែលបានចុះឈ្មោះទាំងអស់ដែលមិនបានកត់ត្រាត្រូវបានដាក់ជាអវត្តមាន (A)។'
-                  )}
-                </p>
-                <div className="mt-4 text-xs font-mono text-[#94A3B8]">
-                  {tr('Finalized at:', 'បានបញ្ចប់នៅម៉ោង៖')}{' '}
-                  {session.finalizedAt ? new Date(session.finalizedAt).toLocaleTimeString() : tr('N/A', 'មិនមាន')}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                 </div>
               </div>
             ) : qrDataUrl ? (
@@ -735,25 +533,17 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
                 <div className="relative group p-4 bg-white rounded-2xl shadow-xl border-4 border-[#263247]">
                   <img
                     src={qrDataUrl}
-<<<<<<< HEAD
                     alt={tr(
                       "Session Attendance QR Code",
                       "កូដ QR សម្រាប់វត្តមានសម័យប្រជុំ",
                     )}
-=======
-                    alt={tr('Session Attendance QR Code', 'កូដ QR សម្រាប់វត្តមានសម័យប្រជុំ')}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     className="w-64 h-64 sm:w-72 sm:h-72 mx-auto rounded-lg"
                   />
                   {isRotating && (
                     <div className="absolute inset-0 bg-[#07090D]/80 backdrop-blur-xs flex flex-col items-center justify-center rounded-2xl">
                       <RefreshCw className="w-8 h-8 text-[#3B82F6] animate-spin mb-2" />
                       <span className="text-xs font-semibold text-[#F8FAFC] font-mono">
-<<<<<<< HEAD
                         {tr("Rotating Token...", "កំពុងប្តូរកូដ QR...")}
-=======
-                        {tr('Rotating Token...', 'កំពុងប្តូរកូដ QR...')}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                       </span>
                     </div>
                   )}
@@ -763,7 +553,6 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
                 <div className="w-full mt-4 p-3.5 bg-[#1E293B] border border-[#263247] rounded-xl flex flex-col items-center">
                   <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#94A3B8] uppercase tracking-wider mb-1">
                     <KeyRound className="w-3.5 h-3.5 text-[#00C896]" />
-<<<<<<< HEAD
                     <span>
                       {tr("Temporary Secret Code", "កូដសម្ងាត់បណ្តោះអាសន្ន")}
                     </span>
@@ -775,17 +564,6 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
                     {tr(
                       "Students can scan with their phone camera or the portal scanner and enter this code to verify.",
                       "និស្សិតអាចស្កេនតាមកាមេរ៉ាទូរស័ព្ទ ឬកម្មវិធីស្កេនក្នុងប្រព័ន្ធ រួចបញ្ចូលកូដនេះដើម្បីផ្ទៀងផ្ទាត់។",
-=======
-                    <span>{tr('Temporary Secret Code', 'កូដសម្ងាត់បណ្តោះអាសន្ន')}</span>
-                  </div>
-                  <div className="text-3xl sm:text-4xl font-extrabold font-mono tracking-widest text-[#00C896] tabular-nums select-all">
-                    {session.secretCode || '------'}
-                  </div>
-                  <p className="text-[10px] text-[#94A3B8] mt-1">
-                    {tr(
-                      'Students can scan with their phone camera or the portal scanner and enter this code to verify.',
-                      'និស្សិតអាចស្កេនតាមកាមេរ៉ាទូរស័ព្ទ ឬកម្មវិធីស្កេនក្នុងប្រព័ន្ធ រួចបញ្ចូលកូដនេះដើម្បីផ្ទៀងផ្ទាត់។'
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     )}
                   </p>
                 </div>
@@ -797,25 +575,15 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
                       <Clock className="w-3.5 h-3.5" />
                       <span>
                         {tr(
-<<<<<<< HEAD
                           "Auto-Rotate Off · Valid until Closed",
                           "បិទការប្តូរស្វ័យប្រវត្តិ · ប្រើបានរហូតបិទវគ្គ",
-=======
-                          'Auto-Rotate Off · Valid until Closed',
-                          'បិទការប្តូរស្វ័យប្រវត្តិ · ប្រើបានរហូតបិទវគ្គ'
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                         )}
                       </span>
                     </div>
                     <p className="text-[11px] text-[#94A3B8]">
                       {tr(
-<<<<<<< HEAD
                         "Safe for sharing in Telegram — pair with GPS Flag for Review and 1-Device Lock.",
                         "ងាយស្រួលផ្ញើក្នុង Telegram — សូមប្រើរួមជាមួយ GPS ដាក់សញ្ញាត្រួតពិនិត្យ និងចាក់សោ ១ ឧបករណ៍។",
-=======
-                        'Safe for sharing in Telegram — pair with GPS Flag for Review and 1-Device Lock.',
-                        'ងាយស្រួលផ្ញើក្នុង Telegram — សូមប្រើរួមជាមួយ GPS ដាក់សញ្ញាត្រួតពិនិត្យ និងចាក់សោ ១ ឧបករណ៍។'
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                       )}
                     </p>
                   </div>
@@ -824,33 +592,20 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
                     <div className="flex items-center justify-between text-xs text-[#94A3B8] font-mono">
                       <span className="flex items-center gap-1.5">
                         <Clock className="w-3.5 h-3.5 text-[#3B82F6]" />
-<<<<<<< HEAD
                         {tr("Next Token Rotation:", "ការប្តូរកូដបន្ទាប់៖")}
                       </span>
                       <span className="font-bold text-[#F8FAFC] text-sm">
                         {formattedCountdown}
                       </span>
-=======
-                        {tr('Next Token Rotation:', 'ការប្តូរកូដបន្ទាប់៖')}
-                      </span>
-                      <span className="font-bold text-[#F8FAFC] text-sm">{formattedCountdown}</span>
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     </div>
                     <div className="w-full h-2 bg-[#1E293B] rounded-full overflow-hidden border border-[#263247]">
                       <div
                         className={`h-full transition-all duration-1000 ease-linear ${
                           remainingSeconds <= 5
-<<<<<<< HEAD
                             ? "bg-rose-500"
                             : remainingSeconds <= 15
                               ? "bg-[#F59E0B]"
                               : "bg-[#00C896]"
-=======
-                            ? 'bg-rose-500'
-                            : remainingSeconds <= 15
-                            ? 'bg-[#F59E0B]'
-                            : 'bg-[#00C896]'
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                         }`}
                         style={{ width: `${progressPercent}%` }}
                       />
@@ -865,15 +620,10 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
                     disabled={isRotating}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#F8FAFC] bg-[#1E293B] border border-[#263247] rounded-lg hover:bg-[#263247] transition-all cursor-pointer shadow-sm"
                   >
-<<<<<<< HEAD
                     <RefreshCw
                       className={`w-3.5 h-3.5 ${isRotating ? "animate-spin" : ""}`}
                     />
                     <span>{tr("Rotate Token Now", "ប្តូរកូដឥឡូវនេះ")}</span>
-=======
-                    <RefreshCw className={`w-3.5 h-3.5 ${isRotating ? 'animate-spin' : ''}`} />
-                    <span>{tr('Rotate Token Now', 'ប្តូរកូដឥឡូវនេះ')}</span>
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   </button>
 
                   {(data.checkinUrl || data.qrPayload) && (
@@ -888,26 +638,17 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
                       )}
                       <span>
                         {linkCopied
-<<<<<<< HEAD
                           ? tr("Link Copied", "បានចម្លងតំណ")
                           : tr("Copy Check-in Link", "ចម្លងតំណចុះវត្តមាន")}
-=======
-                          ? tr('Link Copied', 'បានចម្លងតំណ')
-                          : tr('Copy Check-in Link', 'ចម្លងតំណចុះវត្តមាន')}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                       </span>
                     </button>
                   )}
                 </div>
               </div>
             ) : (
-<<<<<<< HEAD
               <div className="text-sm text-[#94A3B8]">
                 {tr("No QR Code available.", "មិនមានកូដ QR ទេ។")}
               </div>
-=======
-              <div className="text-sm text-[#94A3B8]">{tr('No QR Code available.', 'មិនមានកូដ QR ទេ។')}</div>
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             )}
           </div>
 
@@ -916,20 +657,12 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
             <div>
               <div className="flex items-center justify-between pb-3 border-b border-[#263247]">
                 <span className="text-xs font-bold tracking-wider uppercase text-[#94A3B8]">
-<<<<<<< HEAD
                   {tr("Live Attendance Roster", "បញ្ជីវត្តមានផ្ទាល់")}
                 </span>
                 <span className="text-xs font-mono font-semibold text-[#F8FAFC] flex items-center gap-1.5">
                   <Users className="w-4 h-4 text-[#3B82F6]" />
                   {summary.present} / {summary.totalStudents}{" "}
                   {tr("Present", "វត្តមាន")}
-=======
-                  {tr('Live Attendance Roster', 'បញ្ជីវត្តមានផ្ទាល់')}
-                </span>
-                <span className="text-xs font-mono font-semibold text-[#F8FAFC] flex items-center gap-1.5">
-                  <Users className="w-4 h-4 text-[#3B82F6]" />
-                  {summary.present} / {summary.totalStudents} {tr('Present', 'វត្តមាន')}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                 </span>
               </div>
 
@@ -938,11 +671,7 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
                 <div className="p-3 rounded-xl border border-[#00C896]/30 bg-[#00C896]/10">
                   <div className="text-[#00C896] font-semibold flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-[#00C896]" />
-<<<<<<< HEAD
                     <span>{tr("Pr · Present", "Pr · វត្តមាន")}</span>
-=======
-                    <span>{tr('Pr · Present', 'Pr · វត្តមាន')}</span>
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   </div>
                   <div className="text-2xl font-bold font-mono text-[#F8FAFC] mt-1 tabular-nums">
                     {summary.present}
@@ -952,11 +681,7 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
                 <div className="p-3 rounded-xl border border-[#3B82F6]/30 bg-[#3B82F6]/10">
                   <div className="text-[#3B82F6] font-semibold flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-[#3B82F6]" />
-<<<<<<< HEAD
                     <span>{tr("P · Permission", "P · សុំច្បាប់")}</span>
-=======
-                    <span>{tr('P · Permission', 'P · សុំច្បាប់')}</span>
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   </div>
                   <div className="text-2xl font-bold font-mono text-[#F8FAFC] mt-1 tabular-nums">
                     {summary.permission}
@@ -966,11 +691,7 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
                 <div className="p-3 rounded-xl border border-[#F59E0B]/30 bg-[#F59E0B]/10">
                   <div className="text-[#F59E0B] font-semibold flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-[#F59E0B]" />
-<<<<<<< HEAD
                     <span>{tr("E · Excused", "E · លើកលែង")}</span>
-=======
-                    <span>{tr('E · Excused', 'E · លើកលែង')}</span>
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   </div>
                   <div className="text-2xl font-bold font-mono text-[#F8FAFC] mt-1 tabular-nums">
                     {summary.excused}
@@ -980,16 +701,12 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
                 <div className="p-3 rounded-xl border border-rose-500/30 bg-rose-500/10">
                   <div className="text-rose-400 font-semibold flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-rose-500" />
-<<<<<<< HEAD
                     <span>
                       {tr(
                         "A · Absent / Unmarked",
                         "A · អវត្តមាន / មិនទាន់កត់ត្រា",
                       )}
                     </span>
-=======
-                    <span>{tr('A · Absent / Unmarked', 'A · អវត្តមាន / មិនទាន់កត់ត្រា')}</span>
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   </div>
                   <div className="text-2xl font-bold font-mono text-[#F8FAFC] mt-1 tabular-nums">
                     {summary.unmarked + summary.absent}
@@ -1001,66 +718,41 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
               <div className="mt-6">
                 <div className="flex items-center justify-between mb-2">
                   <h4 className="text-xs font-bold text-[#F8FAFC] uppercase tracking-wider">
-<<<<<<< HEAD
                     {tr("Recent Check-ins", "ការចុះឈ្មោះថ្មីៗ")}
-=======
-                    {tr('Recent Check-ins', 'ការចុះឈ្មោះថ្មីៗ')}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   </h4>
                 </div>
 
                 {recentCheckIns.length === 0 ? (
                   <div className="p-4 rounded-xl bg-[#07090D] border border-dashed border-[#263247] text-center text-xs text-[#94A3B8]">
-<<<<<<< HEAD
                     {tr(
                       "Awaiting student QR check-ins...",
                       "កំពុងរង់ចាំការស្កេន QR របស់និស្សិត...",
                     )}
-=======
-                    {tr('Awaiting student QR check-ins...', 'កំពុងរង់ចាំការស្កេន QR របស់និស្សិត...')}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   </div>
                 ) : (
                   <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
                     {recentCheckIns.map((stu, idx) => (
                       <div
-<<<<<<< HEAD
                         key={`${stu.studentId || stu.studentCode || "stu"}-${idx}`}
-=======
-                        key={`${stu.studentId || stu.studentCode || 'stu'}-${idx}`}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                         className="flex items-center justify-between p-2.5 rounded-lg bg-[#07090D] border border-[#263247] text-xs"
                       >
                         <div className="flex items-center gap-2">
                           <StatusBadge status="Pr" size="sm" />
-<<<<<<< HEAD
                           <span className="font-semibold text-[#F8FAFC]">
                             {stu.name}
                           </span>
                           <span className="text-[11px] font-mono text-[#94A3B8]">
                             {stu.studentCode}
                           </span>
-=======
-                          <span className="font-semibold text-[#F8FAFC]">{stu.name}</span>
-                          <span className="text-[11px] font-mono text-[#94A3B8]">{stu.studentCode}</span>
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                         </div>
                         <span className="font-mono text-[11px] text-[#94A3B8]">
                           {stu.checkInTime
                             ? new Date(stu.checkInTime).toLocaleTimeString([], {
-<<<<<<< HEAD
                                 hour: "2-digit",
                                 minute: "2-digit",
                                 second: "2-digit",
                               })
                             : ""}
-=======
-                                hour: '2-digit',
-                                minute: '2-digit',
-                                second: '2-digit',
-                              })
-                            : ''}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                         </span>
                       </div>
                     ))}
@@ -1080,22 +772,14 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
                   <CheckCircle className="w-4 h-4 text-white" />
                   <span>
                     {isFinalizing
-<<<<<<< HEAD
                       ? tr("Finalizing Session...", "កំពុងបញ្ចប់សម័យប្រជុំ...")
                       : tr(
                           `Finalize & Close Session (Mark ${summary.unmarked} Absent)`,
                           `បញ្ចប់ និងបិទសម័យប្រជុំ (ដាក់អវត្តមាន ${summary.unmarked} នាក់)`,
-=======
-                      ? tr('Finalizing Session...', 'កំពុងបញ្ចប់សម័យប្រជុំ...')
-                      : tr(
-                          `Finalize & Close Session (Mark ${summary.unmarked} Absent)`,
-                          `បញ្ចប់ និងបិទសម័យប្រជុំ (ដាក់អវត្តមាន ${summary.unmarked} នាក់)`
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                         )}
                   </span>
                 </button>
               ) : (
-<<<<<<< HEAD
                 (data.linkedSessions || []).some(
                   (ls) => ls.status === "ACTIVE",
                 ) && (
@@ -1119,19 +803,6 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
                         .join(
                           ", ",
                         )}) នៅតែបើកដំណើរការ។ សូមបញ្ចប់វានៅ Attendance Sessions បន្ទាប់ពីបញ្ចប់ម៉ោងទី២។`,
-=======
-                (data.linkedSessions || []).some((ls) => ls.status === 'ACTIVE') && (
-                  <div className="px-3 py-2.5 rounded-xl bg-[#3B82F6]/10 border border-[#3B82F6]/30 text-xs text-[#93C5FD]">
-                    {tr(
-                      `Partner session (${(data.linkedSessions || [])
-                        .filter((ls) => ls.status === 'ACTIVE')
-                        .map((ls) => `${ls.lectureNumber || 'Linked'} ${ls.startTime}-${ls.endTime}`)
-                        .join(', ')}) is still ACTIVE. Finalize it in Attendance Sessions after Period 2 ends.`,
-                      `សម័យប្រជុំដៃគូ (${(data.linkedSessions || [])
-                        .filter((ls) => ls.status === 'ACTIVE')
-                        .map((ls) => `${ls.lectureNumber || 'Linked'} ${ls.startTime}-${ls.endTime}`)
-                        .join(', ')}) នៅតែបើកដំណើរការ។ សូមបញ្ចប់វានៅ Attendance Sessions បន្ទាប់ពីបញ្ចប់ម៉ោងទី២។`
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     )}
                   </div>
                 )
@@ -1143,7 +814,6 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
 
       <ConfirmDialog
         isOpen={showFinalizeConfirm}
-<<<<<<< HEAD
         title={tr("Finalize & Close Session?", "បញ្ចប់ និងបិទសម័យប្រជុំមែនទេ?")}
         message={tr(
           "Finalize and close this session? All enrolled students who did not check in will be marked Absent (A).",
@@ -1151,15 +821,6 @@ export const ProjectorQrModal: React.FC<ProjectorQrModalProps> = ({
         )}
         confirmLabel={tr("Finalize & Close", "បញ្ចប់ និងបិទ")}
         cancelLabel={tr("Cancel", "បោះបង់")}
-=======
-        title={tr('Finalize & Close Session?', 'បញ្ចប់ និងបិទសម័យប្រជុំមែនទេ?')}
-        message={tr(
-          'Finalize and close this session? All enrolled students who did not check in will be marked Absent (A).',
-          'បញ្ចប់ និងបិទសម័យប្រជុំនេះ? និស្សិតដែលបានចុះឈ្មោះទាំងអស់ដែលមិនបានចុះឈ្មោះចូលរៀននឹងត្រូវបានដាក់ជាអវត្តមាន (A)។'
-        )}
-        confirmLabel={tr('Finalize & Close', 'បញ្ចប់ និងបិទ')}
-        cancelLabel={tr('Cancel', 'បោះបង់')}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         variant="danger"
         isLoading={isFinalizing}
         onConfirm={handleConfirmFinalize}

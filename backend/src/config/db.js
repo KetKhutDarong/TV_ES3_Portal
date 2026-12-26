@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import fs from "fs";
 import path from "path";
 import bcrypt from "bcryptjs";
@@ -18,22 +17,6 @@ const IS_TEST =
 const DB_FILE = path.join(
   DATA_DIR,
   IS_TEST ? `attendance-db.test.${process.pid}.json` : "attendance-db.json",
-=======
-import fs from 'fs';
-import path from 'path';
-import bcrypt from 'bcryptjs';
-import mongoose from 'mongoose';
-
-const IS_VERCEL = process.env.VERCEL === '1' || process.env.VERCEL === 'true' || process.env.AWS_LAMBDA_FUNCTION_NAME;
-const DATA_DIR = IS_VERCEL ? path.join('/tmp', 'data') : path.resolve(process.cwd(), 'data');
-const IS_TEST =
-  process.env.NODE_ENV === 'test' ||
-  process.execArgv.includes('--test') ||
-  Boolean(process.env.NODE_TEST_CONTEXT);
-const DB_FILE = path.join(
-  DATA_DIR,
-  IS_TEST ? `attendance-db.test.${process.pid}.json` : 'attendance-db.json'
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 );
 
 try {
@@ -41,11 +24,7 @@ try {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
 } catch (err) {
-<<<<<<< HEAD
   console.warn("[Database] Could not create data directory:", err.message);
-=======
-  console.warn('[Database] Could not create data directory:', err.message);
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 }
 
 class Database {
@@ -66,20 +45,13 @@ class Database {
     this._lastHydratedAt = 0;
     this._hydrateStartedAt = 0;
     this._hydratePromise = null;
-<<<<<<< HEAD
     this._lastSyncError = null;
-=======
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     this._collectionMutationVersion = {};
     this.data = this.load();
   }
 
   cleanAndDeduplicate(data) {
-<<<<<<< HEAD
     if (!data || typeof data !== "object") return this.getInitialData();
-=======
-    if (!data || typeof data !== 'object') return this.getInitialData();
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     const clean = (arr, keyFn = (i) => i?.id) => {
       if (!Array.isArray(arr)) return [];
       const seen = new Set();
@@ -101,7 +73,6 @@ class Database {
 
     data.users = clean(data.users).map((u) => {
       let status = u.accountStatus;
-<<<<<<< HEAD
       if (status === "INVITED") status = "PENDING_ACTIVATION";
       if (!status) {
         if (u.isActive === false) {
@@ -110,40 +81,20 @@ class Database {
           status = u.passwordHash ? "ACTIVE" : "PENDING_ACTIVATION";
         } else {
           status = "ACTIVE";
-=======
-      if (status === 'INVITED') status = 'PENDING_ACTIVATION';
-      if (!status) {
-        if (u.isActive === false) {
-          status = 'DEACTIVATED';
-        } else if (u.role === 'STUDENT') {
-          status = u.passwordHash ? 'ACTIVE' : 'PENDING_ACTIVATION';
-        } else {
-          status = 'ACTIVE';
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         }
       }
 
       let dob = u.dateOfBirth;
-<<<<<<< HEAD
       if (!dob && u.role === "STUDENT") {
         if (u.studentId === "STU-1001") dob = "2004-05-15";
         else if (u.studentId === "STU-1002") dob = "2003-08-20";
         else if (u.studentId === "STU-1003") dob = "2004-01-10";
         else if (u.studentId === "STU-1004") dob = "2003-11-25";
         else if (u.studentId === "STU-1005") dob = "2004-09-02";
-=======
-      if (!dob && u.role === 'STUDENT') {
-        if (u.studentId === 'STU-1001') dob = '2004-05-15';
-        else if (u.studentId === 'STU-1002') dob = '2003-08-20';
-        else if (u.studentId === 'STU-1003') dob = '2004-01-10';
-        else if (u.studentId === 'STU-1004') dob = '2003-11-25';
-        else if (u.studentId === 'STU-1005') dob = '2004-09-02';
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       }
 
       return {
         ...u,
-<<<<<<< HEAD
         nameEnglish: u.nameEnglish || u.name || "Student",
         accountStatus: status,
         major:
@@ -165,26 +116,11 @@ class Database {
         activationLockedUntil: u.activationLockedUntil || null,
         mustChangePassword: Boolean(u.mustChangePassword),
         tokenVersion: typeof u.tokenVersion === "number" ? u.tokenVersion : 1,
-=======
-        nameEnglish: u.nameEnglish || u.name || 'Student',
-        accountStatus: status,
-        major: u.role === 'STUDENT' ? 'Software Development' : (u.major || 'Computer Science'),
-        department: u.role === 'STUDENT' ? 'Computer Studies' : (u.department || 'Computer Science & Engineering'),
-        classGroup: u.role === 'STUDENT' ? 'ES3' : (u.classGroup || ''),
-        year: u.role === 'STUDENT' ? 4 : (u.year || 3),
-        dateOfBirth: dob || null,
-        profilePicture: u.profilePicture || null,
-        failedActivationAttempts: typeof u.failedActivationAttempts === 'number' ? u.failedActivationAttempts : 0,
-        activationLockedUntil: u.activationLockedUntil || null,
-        mustChangePassword: Boolean(u.mustChangePassword),
-        tokenVersion: typeof u.tokenVersion === 'number' ? u.tokenVersion : 1,
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       };
     });
     data.semesters = clean(data.semesters);
     data.subjects = clean(data.subjects);
     data.sessions = clean(data.sessions);
-<<<<<<< HEAD
     data.enrollments = clean(
       data.enrollments,
       (e) => e?.id || `${e?.studentId}_${e?.subjectId}`,
@@ -193,10 +129,6 @@ class Database {
       data.attendanceRecords,
       (r) => r?.id || `${r?.sessionId}_${r?.studentId}`,
     );
-=======
-    data.enrollments = clean(data.enrollments, (e) => e?.id || `${e?.studentId}_${e?.subjectId}`);
-    data.attendanceRecords = clean(data.attendanceRecords, (r) => r?.id || `${r?.sessionId}_${r?.studentId}`);
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     data.auditLogs = clean(data.auditLogs);
     data.leaveRequests = clean(data.leaveRequests);
     data.announcements = clean(data.announcements);
@@ -207,17 +139,10 @@ class Database {
   load() {
     if (fs.existsSync(DB_FILE)) {
       try {
-<<<<<<< HEAD
         const raw = fs.readFileSync(DB_FILE, "utf-8");
         return this.cleanAndDeduplicate(JSON.parse(raw));
       } catch (err) {
         console.error("Error reading database file, loading defaults:", err);
-=======
-        const raw = fs.readFileSync(DB_FILE, 'utf-8');
-        return this.cleanAndDeduplicate(JSON.parse(raw));
-      } catch (err) {
-        console.error('Error reading database file, loading defaults:', err);
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       }
     }
     return this.getInitialData();
@@ -225,7 +150,6 @@ class Database {
 
   save(dirtyCollections = null, options = {}) {
     const allCollections = [
-<<<<<<< HEAD
       "users",
       "semesters",
       "subjects",
@@ -237,19 +161,6 @@ class Database {
       "announcements",
       "holidays",
       "otps",
-=======
-      'users',
-      'semesters',
-      'subjects',
-      'enrollments',
-      'sessions',
-      'attendanceRecords',
-      'auditLogs',
-      'leaveRequests',
-      'announcements',
-      'holidays',
-      'otps',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     ];
     if (!dirtyCollections) {
       this.cleanAndDeduplicate(this.data);
@@ -258,21 +169,15 @@ class Database {
       this._fullSessionsSync = true;
       this._fullRecordsSync = true;
     } else {
-<<<<<<< HEAD
       const targets = Array.isArray(dirtyCollections)
         ? dirtyCollections
         : [dirtyCollections];
       if (targets.includes("users")) {
-=======
-      const targets = Array.isArray(dirtyCollections) ? dirtyCollections : [dirtyCollections];
-      if (targets.includes('users')) {
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         this.cleanAndDeduplicate({ ...this.data, users: this.data.users });
         if (!options.userMutationOnly) {
           this._fullUsersSync = true;
         }
       }
-<<<<<<< HEAD
       if (targets.includes("sessions") && !options.sessionMutationOnly) {
         this._fullSessionsSync = true;
       }
@@ -280,19 +185,12 @@ class Database {
         targets.includes("attendanceRecords") &&
         !options.recordMutationOnly
       ) {
-=======
-      if (targets.includes('sessions') && !options.sessionMutationOnly) {
-        this._fullSessionsSync = true;
-      }
-      if (targets.includes('attendanceRecords') && !options.recordMutationOnly) {
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         this._fullRecordsSync = true;
       }
       for (const c of targets) this._dirtyCollections.add(c);
     }
 
     const touchedCollections = dirtyCollections
-<<<<<<< HEAD
       ? Array.isArray(dirtyCollections)
         ? dirtyCollections
         : [dirtyCollections]
@@ -305,21 +203,11 @@ class Database {
     if (IS_TEST) {
       this._lastHydratedAt = Date.now();
     }
-=======
-      ? (Array.isArray(dirtyCollections) ? dirtyCollections : [dirtyCollections])
-      : allCollections;
-    for (const c of touchedCollections) {
-      this._collectionMutationVersion[c] = (this._collectionMutationVersion[c] || 0) + 1;
-    }
-
-    this._lastHydratedAt = Date.now();
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 
     try {
       if (!fs.existsSync(DATA_DIR)) {
         fs.mkdirSync(DATA_DIR, { recursive: true });
       }
-<<<<<<< HEAD
       fs.writeFileSync(DB_FILE, JSON.stringify(this.data, null, 2), "utf-8");
     } catch (err) {
       console.warn("Failed to write database file:", err.message);
@@ -348,34 +236,11 @@ class Database {
             }
           },
         );
-=======
-      fs.writeFileSync(DB_FILE, JSON.stringify(this.data, null, 2), 'utf-8');
-    } catch (err) {
-      console.warn('Failed to write database file:', err.message);
-    }
-
-    // Persist to MongoDB Atlas if connected (coalesced + serialized to avoid delete/insert races)
-    if (!IS_TEST && mongoose.connection && mongoose.connection.readyState === 1) {
-      if (!this._syncScheduled) {
-        this._syncScheduled = true;
-        this._mongoSyncChain = (this._mongoSyncChain || Promise.resolve()).then(async () => {
-          this._syncScheduled = false;
-          try {
-            await this.syncAllToMongo();
-          } catch (err) {
-            console.warn('[MongoDB Atlas Sync] Background sync warning:', err.message);
-          }
-        });
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       }
     }
   }
 
-<<<<<<< HEAD
   async flush(options = {}) {
-=======
-  async flush() {
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     while (this._mongoSyncChain) {
       const pending = this._mongoSyncChain;
       await pending;
@@ -383,57 +248,39 @@ class Database {
         break;
       }
     }
-<<<<<<< HEAD
     if (options.throwOnError && this._lastSyncError) {
       const err = this._lastSyncError;
       this._lastSyncError = null;
       throw err;
     }
-=======
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
   }
 
   async ensureFreshFromMongo(force = false) {
     if (IS_TEST) return;
-<<<<<<< HEAD
     if (
       !mongoose.connection ||
       mongoose.connection.readyState !== 1 ||
       !mongoose.connection.db
     )
       return;
-=======
-    if (!mongoose.connection || mongoose.connection.readyState !== 1 || !mongoose.connection.db) return;
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 
     await this.flush();
 
     const FRESHNESS_TTL_MS = 1500;
-<<<<<<< HEAD
     if (
       !force &&
       this._lastHydratedAt &&
       Date.now() - this._lastHydratedAt < FRESHNESS_TTL_MS
     ) {
-=======
-    if (!force && this._lastHydratedAt && Date.now() - this._lastHydratedAt < FRESHNESS_TTL_MS) {
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       return;
     }
 
     const requestStartedAt = Date.now();
     if (this._hydratePromise) {
-<<<<<<< HEAD
       const startedBeforeRequest = this._hydrateStartedAt <= requestStartedAt;
       await this._hydratePromise;
       // If a forced read arrived after an older hydration began, re-read once so
       // writes committed right before this request (e.g., activation or session creation) are visible.
-=======
-      const startedBeforeRequest = this._hydrateStartedAt < requestStartedAt;
-      await this._hydratePromise;
-      // If a forced read arrived after an older hydration began, re-read once so
-      // writes committed right before this request (e.g., activation) are visible.
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       if (!force || !startedBeforeRequest) {
         return;
       }
@@ -456,15 +303,11 @@ class Database {
    */
   async refreshUserFromMongo(userId) {
     if (IS_TEST || !userId) return null;
-<<<<<<< HEAD
     if (
       !mongoose.connection ||
       mongoose.connection.readyState !== 1 ||
       !mongoose.connection.db
     ) {
-=======
-    if (!mongoose.connection || mongoose.connection.readyState !== 1 || !mongoose.connection.db) {
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       return this.findUserById(userId) || null;
     }
     try {
@@ -475,13 +318,9 @@ class Database {
       if (this._dirtyUserIds && this._dirtyUserIds.has(userId)) {
         return this.findUserById(userId) || null;
       }
-<<<<<<< HEAD
       const doc = await mongoose.connection.db
         .collection("users")
         .findOne({ id: userId });
-=======
-      const doc = await mongoose.connection.db.collection('users').findOne({ id: userId });
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       if (!doc) return null;
       const { _id, ...cleanDoc } = doc;
       if (!Array.isArray(this.data.users)) this.data.users = [];
@@ -493,16 +332,11 @@ class Database {
       }
       return cleanDoc;
     } catch (err) {
-<<<<<<< HEAD
       console.warn("[MongoDB Atlas] Single-user refresh warning:", err.message);
-=======
-      console.warn('[MongoDB Atlas] Single-user refresh warning:', err.message);
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       return this.findUserById(userId) || null;
     }
   }
 
-<<<<<<< HEAD
   /**
    * Targeted single-session refresh from MongoDB Atlas.
    * Prevents false 404s across serverless instances immediately after session creation.
@@ -600,16 +434,10 @@ class Database {
       !mongoose.connection.db
     )
       return;
-=======
-  async syncAllToMongo() {
-    if (IS_TEST) return;
-    if (!mongoose.connection || mongoose.connection.readyState !== 1 || !mongoose.connection.db) return;
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     const collections =
       this._dirtyCollections && this._dirtyCollections.size > 0
         ? Array.from(this._dirtyCollections)
         : [
-<<<<<<< HEAD
             "users",
             "semesters",
             "subjects",
@@ -621,19 +449,6 @@ class Database {
             "announcements",
             "holidays",
             "otps",
-=======
-            'users',
-            'semesters',
-            'subjects',
-            'enrollments',
-            'sessions',
-            'attendanceRecords',
-            'auditLogs',
-            'leaveRequests',
-            'announcements',
-            'holidays',
-            'otps',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
           ];
     this._dirtyCollections.clear();
 
@@ -667,14 +482,8 @@ class Database {
 
           // Atomic per-user upserts/deletes prevent concurrent serverless instances from overwriting each other's activations
           if (
-<<<<<<< HEAD
             collName === "users" &&
             !fullUsersSync &&
-=======
-            collName === 'users' &&
-            !fullUsersSync &&
-            this._mongoHasUsers &&
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             (dirtyUserIds.length > 0 || deletedUserIds.length > 0)
           ) {
             const ops = [];
@@ -700,26 +509,15 @@ class Database {
             }
             if (ops.length > 0) {
               await coll.bulkWrite(ops, { ordered: false });
-<<<<<<< HEAD
               if (dirtyUserIds.length > 0) this._mongoHasUsers = true;
-=======
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             }
             return;
           }
 
-<<<<<<< HEAD
           // Atomic per-session upserts/deletes (never fall through to deleteMany on concurrent serverless instances)
           if (
             collName === "sessions" &&
             !fullSessionsSync &&
-=======
-          // Atomic per-session upserts/deletes
-          if (
-            collName === 'sessions' &&
-            !fullSessionsSync &&
-            this._mongoHasSessions &&
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             (dirtySessionIds.length > 0 || deletedSessionIds.length > 0)
           ) {
             const ops = [];
@@ -745,37 +543,23 @@ class Database {
             }
             if (ops.length > 0) {
               await coll.bulkWrite(ops, { ordered: false });
-<<<<<<< HEAD
               if (dirtySessionIds.length > 0) this._mongoHasSessions = true;
-=======
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             }
             return;
           }
 
           // Atomic per-attendanceRecord upserts/deletes so simultaneous QR check-ins never overwrite each other
           if (
-<<<<<<< HEAD
             collName === "attendanceRecords" &&
             !fullRecordsSync &&
-=======
-            collName === 'attendanceRecords' &&
-            !fullRecordsSync &&
-            this._mongoHasRecords &&
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             (dirtyRecordKeys.length > 0 || deletedRecordSessionIds.length > 0)
           ) {
             const ops = [];
             for (const key of dirtyRecordKeys) {
-<<<<<<< HEAD
               const [sid, stuId] = key.split("::");
               const recObj = rawItems.find(
                 (r) => r.sessionId === sid && r.studentId === stuId,
               );
-=======
-              const [sid, stuId] = key.split('::');
-              const recObj = rawItems.find((r) => r.sessionId === sid && r.studentId === stuId);
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
               if (recObj) {
                 const { _id, ...cleanRec } = recObj;
                 ops.push({
@@ -796,10 +580,7 @@ class Database {
             }
             if (ops.length > 0) {
               await coll.bulkWrite(ops, { ordered: false });
-<<<<<<< HEAD
               if (dirtyRecordKeys.length > 0) this._mongoHasRecords = true;
-=======
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             }
             return;
           }
@@ -809,7 +590,6 @@ class Database {
             const cleanItems = rawItems.map(({ _id, ...rest }) => rest);
             await coll.insertMany(cleanItems);
           }
-<<<<<<< HEAD
           if (collName === "users") {
             this._mongoHasUsers = rawItems.length > 0;
           } else if (collName === "sessions") {
@@ -819,18 +599,6 @@ class Database {
           }
         }),
       );
-=======
-          if (collName === 'users') {
-            this._mongoHasUsers = rawItems.length > 0;
-          } else if (collName === 'sessions') {
-            this._mongoHasSessions = rawItems.length > 0;
-          } else if (collName === 'attendanceRecords') {
-            this._mongoHasRecords = rawItems.length > 0;
-          }
-        })
-      );
-      this._lastHydratedAt = Date.now();
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     } catch (err) {
       for (const c of collections) this._dirtyCollections.add(c);
       for (const uid of dirtyUserIds) this._dirtyUserIds.add(uid);
@@ -840,12 +608,8 @@ class Database {
       for (const sid of deletedSessionIds) this._deletedSessionIds.add(sid);
       if (fullSessionsSync) this._fullSessionsSync = true;
       for (const k of dirtyRecordKeys) this._dirtyRecordKeys.add(k);
-<<<<<<< HEAD
       for (const sid of deletedRecordSessionIds)
         this._deletedRecordSessionIds.add(sid);
-=======
-      for (const sid of deletedRecordSessionIds) this._deletedRecordSessionIds.add(sid);
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       if (fullRecordsSync) this._fullRecordsSync = true;
       throw err;
     }
@@ -854,7 +618,6 @@ class Database {
   async hydrateFromMongo() {
     try {
       if (IS_TEST) return;
-<<<<<<< HEAD
       if (
         !mongoose.connection ||
         mongoose.connection.readyState !== 1 ||
@@ -874,38 +637,17 @@ class Database {
         "announcements",
         "holidays",
         "otps",
-=======
-      if (!mongoose.connection || mongoose.connection.readyState !== 1 || !mongoose.connection.db) return;
-      const db = mongoose.connection.db;
-      const collections = [
-        'users',
-        'semesters',
-        'subjects',
-        'enrollments',
-        'sessions',
-        'attendanceRecords',
-        'auditLogs',
-        'leaveRequests',
-        'announcements',
-        'holidays',
-        'otps',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       ];
       const wasHydrated = this._lastHydratedAt > 0;
       const startVersions = {};
       for (const collName of collections) {
-<<<<<<< HEAD
         startVersions[collName] =
           this._collectionMutationVersion[collName] || 0;
-=======
-        startVersions[collName] = this._collectionMutationVersion[collName] || 0;
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       }
       const results = await Promise.all(
         collections.map(async (collName) => {
           const docs = await db.collection(collName).find({}).toArray();
           return { collName, docs };
-<<<<<<< HEAD
         }),
       );
 
@@ -922,24 +664,11 @@ class Database {
       this._mongoHasRecords = Boolean(
         recordsResult && recordsResult.docs.length > 0,
       );
-=======
-        })
-      );
-
-      const usersResult = results.find((r) => r.collName === 'users');
-      const mongoHasUsers = Boolean(usersResult && usersResult.docs.length > 0);
-      this._mongoHasUsers = mongoHasUsers;
-      const sessionsResult = results.find((r) => r.collName === 'sessions');
-      this._mongoHasSessions = Boolean(sessionsResult && sessionsResult.docs.length > 0);
-      const recordsResult = results.find((r) => r.collName === 'attendanceRecords');
-      this._mongoHasRecords = Boolean(recordsResult && recordsResult.docs.length > 0);
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 
       let skippedModifiedCollection = false;
       const hasData = results.some((r) => r.docs.length > 0);
       if (hasData) {
         for (const { collName, docs } of results) {
-<<<<<<< HEAD
           // Do not overwrite a collection that received local writes or has uncommitted changes
           const hasDirtyChanges =
             this._dirtyCollections.has(collName) ||
@@ -960,10 +689,6 @@ class Database {
             (this._collectionMutationVersion[collName] || 0) !==
               startVersions[collName]
           ) {
-=======
-          // Do not overwrite a collection that received local writes while this read was in flight
-          if ((this._collectionMutationVersion[collName] || 0) !== startVersions[collName]) {
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             skippedModifiedCollection = true;
             continue;
           }
@@ -976,7 +701,6 @@ class Database {
           this._lastHydratedAt = Date.now();
         }
         try {
-<<<<<<< HEAD
           fs.writeFileSync(
             DB_FILE,
             JSON.stringify(this.data, null, 2),
@@ -987,22 +711,12 @@ class Database {
           console.log(
             "[MongoDB Atlas] Hydrated state from MongoDB Atlas cluster.",
           );
-=======
-          fs.writeFileSync(DB_FILE, JSON.stringify(this.data, null, 2), 'utf-8');
-        } catch (_) {}
-        if (!wasHydrated) {
-          console.log('[MongoDB Atlas] Hydrated state from MongoDB Atlas cluster.');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         }
       } else if (!skippedModifiedCollection) {
         this._lastHydratedAt = Date.now();
       }
     } catch (err) {
-<<<<<<< HEAD
       console.warn("[MongoDB Atlas] Hydration warning:", err.message);
-=======
-      console.warn('[MongoDB Atlas] Hydration warning:', err.message);
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     }
   }
 
@@ -1010,7 +724,6 @@ class Database {
     return {
       users: [
         {
-<<<<<<< HEAD
           id: "usr-cm-01",
           name: "Sokha Chan (Monitor)",
           nameEnglish: "Sokha Chan (Monitor)",
@@ -1022,19 +735,6 @@ class Database {
           accountStatus: "ACTIVE",
           isActive: true,
           major: "Computer Science",
-=======
-          id: 'usr-cm-01',
-          name: 'Sokha Chan (Monitor)',
-          nameEnglish: 'Sokha Chan (Monitor)',
-          studentId: 'CM-2026-01',
-          email: 'monitor@university.edu',
-          phone: '+855 12 345 678',
-          passwordHash: bcrypt.hashSync('Monitor123!', 10),
-          role: 'CLASS_MONITOR',
-          accountStatus: 'ACTIVE',
-          isActive: true,
-          major: 'Computer Science',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
           year: 3,
           dateOfBirth: null,
           failedActivationAttempts: 0,
@@ -1071,39 +771,24 @@ class Database {
     if (!identifier) return null;
     const clean = identifier.trim().toLowerCase();
     const cleanUpper = identifier.trim().toUpperCase();
-<<<<<<< HEAD
     const cleanDigits = identifier.replace(/[\s\-()]/g, "");
-=======
-    const cleanDigits = identifier.replace(/[\s\-()]/g, '');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     return this.data.users.find(
       (u) =>
         (u.email && u.email.toLowerCase() === clean) ||
         (u.studentId && u.studentId.trim().toUpperCase() === cleanUpper) ||
-<<<<<<< HEAD
         (u.phone &&
           (u.phone.trim() === identifier.trim() ||
             (cleanDigits.length >= 8 &&
               u.phone.replace(/[\s\-()]/g, "") === cleanDigits))),
-=======
-        (u.phone && (
-          u.phone.trim() === identifier.trim() ||
-          (cleanDigits.length >= 8 && u.phone.replace(/[\s\-()]/g, '') === cleanDigits)
-        ))
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     );
   }
 
   findUserByStudentId(studentId) {
     if (!studentId) return null;
     const clean = studentId.trim().toUpperCase();
-<<<<<<< HEAD
     return this.data.users.find(
       (u) => u.studentId && u.studentId.trim().toUpperCase() === clean,
     );
-=======
-    return this.data.users.find((u) => u.studentId && u.studentId.trim().toUpperCase() === clean);
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
   }
 
   findUserByActivationToken(tokenHash) {
@@ -1111,11 +796,7 @@ class Database {
     return this.data.users.find(
       (u) =>
         (u.activationTokenHash && u.activationTokenHash === tokenHash) ||
-<<<<<<< HEAD
         (u.invitationTokenHash && u.invitationTokenHash === tokenHash),
-=======
-        (u.invitationTokenHash && u.invitationTokenHash === tokenHash)
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     );
   }
 
@@ -1124,11 +805,7 @@ class Database {
     return this.data.users.find(
       (u) =>
         (u.resetPasswordTokenHash && u.resetPasswordTokenHash === tokenHash) ||
-<<<<<<< HEAD
         (u.resetTokenHash && u.resetTokenHash === tokenHash),
-=======
-        (u.resetTokenHash && u.resetTokenHash === tokenHash)
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     );
   }
 
@@ -1138,23 +815,15 @@ class Database {
   }
 
   addUser(user) {
-<<<<<<< HEAD
     const defaultStatus =
       user?.role === "STUDENT" ? "PENDING_ACTIVATION" : "ACTIVE";
-=======
-    const defaultStatus = user?.role === 'STUDENT' ? 'PENDING_ACTIVATION' : 'ACTIVE';
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     const newUser = { isActive: true, accountStatus: defaultStatus, ...user };
     this.data.users.push(newUser);
     if (newUser.id) {
       this._dirtyUserIds.add(newUser.id);
       this._deletedUserIds.delete(newUser.id);
     }
-<<<<<<< HEAD
     this.save("users", { userMutationOnly: true });
-=======
-    this.save('users', { userMutationOnly: true });
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
   }
 
   updateUser(id, updates) {
@@ -1163,11 +832,7 @@ class Database {
       this.data.users[idx] = { ...this.data.users[idx], ...updates };
       this._dirtyUserIds.add(id);
       this._deletedUserIds.delete(id);
-<<<<<<< HEAD
       this.save("users", { userMutationOnly: true });
-=======
-      this.save('users', { userMutationOnly: true });
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       return this.data.users[idx];
     }
     return null;
@@ -1177,7 +842,6 @@ class Database {
     const user = this.findUserById(id);
     if (!user) return false;
     // Prevent deleting students with active attendance records to preserve data integrity
-<<<<<<< HEAD
     const records = (this.data.attendanceRecords || []).filter(
       (r) => r.studentId === id,
     );
@@ -1190,26 +854,12 @@ class Database {
     this.data.enrollments = (this.data.enrollments || []).filter(
       (e) => e.studentId !== id,
     );
-=======
-    const records = (this.data.attendanceRecords || []).filter((r) => r.studentId === id);
-    if (records.length > 0) {
-      throw new Error(
-        `Cannot delete student with ${records.length} existing attendance record(s). Please deactivate the student account instead.`
-      );
-    }
-    // Clean up enrollment mappings
-    this.data.enrollments = (this.data.enrollments || []).filter((e) => e.studentId !== id);
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     const idx = this.data.users.findIndex((u) => u.id === id);
     if (idx !== -1) {
       this.data.users.splice(idx, 1);
       this._deletedUserIds.add(id);
       this._dirtyUserIds.delete(id);
-<<<<<<< HEAD
       this.save(["users", "enrollments"], { userMutationOnly: true });
-=======
-      this.save(['users', 'enrollments'], { userMutationOnly: true });
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       return true;
     }
     return false;
@@ -1231,11 +881,7 @@ class Database {
     } else {
       this.data.semesters.push(sem);
     }
-<<<<<<< HEAD
     this.save("semesters");
-=======
-    this.save('semesters');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
   }
 
   updateSemester(id, updates) {
@@ -1243,7 +889,6 @@ class Database {
     if (idx !== -1) {
       const existing = this.data.semesters[idx];
       // Guard against uncontrolled modification of COMPLETED semesters
-<<<<<<< HEAD
       if (
         existing.status === "COMPLETED" &&
         updates.status !== "COMPLETED" &&
@@ -1255,13 +900,6 @@ class Database {
       }
       this.data.semesters[idx] = { ...existing, ...updates };
       this.save("semesters");
-=======
-      if (existing.status === 'COMPLETED' && updates.status !== 'COMPLETED' && !updates.forceAuditOverride) {
-        throw new Error('Completed semesters are read-only to preserve historical academic records.');
-      }
-      this.data.semesters[idx] = { ...existing, ...updates };
-      this.save('semesters');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       return this.data.semesters[idx];
     }
     return null;
@@ -1269,7 +907,6 @@ class Database {
 
   activateSemester(id) {
     const sem = this.findSemesterById(id);
-<<<<<<< HEAD
     if (!sem) throw new Error("Semester not found");
     if (sem.status === "COMPLETED")
       throw new Error("Cannot reactivate a completed semester directly.");
@@ -1282,42 +919,21 @@ class Database {
       }
     });
     this.save("semesters");
-=======
-    if (!sem) throw new Error('Semester not found');
-    if (sem.status === 'COMPLETED') throw new Error('Cannot reactivate a completed semester directly.');
-    this.data.semesters.forEach((s) => {
-      if (s.id === id) {
-        s.status = 'ACTIVE';
-        s.isActive = true;
-      } else if (s.status === 'ACTIVE') {
-        s.isActive = false;
-      }
-    });
-    this.save('semesters');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     return this.findSemesterById(id);
   }
 
   completeSemester(id) {
     const sem = this.findSemesterById(id);
-<<<<<<< HEAD
     if (!sem) throw new Error("Semester not found");
     sem.status = "COMPLETED";
     sem.isActive = false;
     this.save("semesters");
-=======
-    if (!sem) throw new Error('Semester not found');
-    sem.status = 'COMPLETED';
-    sem.isActive = false;
-    this.save('semesters');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     return sem;
   }
 
   deleteSemester(id) {
     const sem = this.findSemesterById(id);
     if (!sem) return false;
-<<<<<<< HEAD
     const subjects = (this.data.subjects || []).filter(
       (s) => s.semesterId === id,
     );
@@ -1333,26 +949,11 @@ class Database {
       throw new Error(
         `Cannot delete semester with ${sessions.length} recorded session(s).`,
       );
-=======
-    const subjects = (this.data.subjects || []).filter((s) => s.semesterId === id);
-    if (subjects.length > 0) {
-      throw new Error(
-        `Cannot delete semester with ${subjects.length} associated course(s). Please delete or reassign courses first.`
-      );
-    }
-    const sessions = (this.data.sessions || []).filter((s) => s.semesterId === id);
-    if (sessions.length > 0) {
-      throw new Error(`Cannot delete semester with ${sessions.length} recorded session(s).`);
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     }
     const idx = this.data.semesters.findIndex((s) => s.id === id);
     if (idx !== -1) {
       this.data.semesters.splice(idx, 1);
-<<<<<<< HEAD
       this.save("semesters");
-=======
-      this.save('semesters');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       return true;
     }
     return false;
@@ -1361,7 +962,6 @@ class Database {
   getSemesterStats(semesterId) {
     const sem = this.findSemesterById(semesterId);
     if (!sem) return null;
-<<<<<<< HEAD
     const subjects = this.data.subjects.filter(
       (s) => s.semesterId === semesterId,
     );
@@ -1375,14 +975,6 @@ class Database {
     const prCount = records.filter((r) => r.status === "PRESENT").length;
     const rate =
       records.length > 0 ? Math.round((prCount / records.length) * 100) : 100;
-=======
-    const subjects = this.data.subjects.filter((s) => s.semesterId === semesterId);
-    const sessions = this.data.sessions.filter((s) => s.semesterId === semesterId);
-    const sessionIds = new Set(sessions.map((s) => s.id));
-    const records = this.data.attendanceRecords.filter((r) => sessionIds.has(r.sessionId));
-    const prCount = records.filter((r) => r.status === 'PRESENT').length;
-    const rate = records.length > 0 ? Math.round((prCount / records.length) * 100) : 100;
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     return {
       semester: sem,
       totalSubjects: subjects.length,
@@ -1405,11 +997,7 @@ class Database {
   addSubject(sub) {
     const item = {
       isActive: true,
-<<<<<<< HEAD
       description: "",
-=======
-      description: '',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       ...sub,
     };
     const idx = (this.data.subjects || []).findIndex((s) => s.id === sub.id);
@@ -1418,22 +1006,14 @@ class Database {
     } else {
       this.data.subjects.push(item);
     }
-<<<<<<< HEAD
     this.save("subjects");
-=======
-    this.save('subjects');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
   }
 
   updateSubject(id, updates) {
     const idx = this.data.subjects.findIndex((s) => s.id === id);
     if (idx !== -1) {
       this.data.subjects[idx] = { ...this.data.subjects[idx], ...updates };
-<<<<<<< HEAD
       this.save("subjects");
-=======
-      this.save('subjects');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       return this.data.subjects[idx];
     }
     return null;
@@ -1443,40 +1023,25 @@ class Database {
     const sub = this.findSubjectById(id);
     if (!sub) return null;
     sub.isActive = !sub.isActive;
-<<<<<<< HEAD
     this.save("subjects");
-=======
-    this.save('subjects');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     return sub;
   }
 
   deleteSubject(id) {
     // SECURITY & DATA INTEGRITY RULE:
     // Prevent deleting subjects in a way that destroys historical attendance records!
-<<<<<<< HEAD
     const relatedSessions = this.data.sessions.filter(
       (s) => s.subjectId === id,
     );
     if (relatedSessions.length > 0) {
       throw new Error(
         `Cannot delete subject with ${relatedSessions.length} existing attendance session(s). Please deactivate or archive the subject instead.`,
-=======
-    const relatedSessions = this.data.sessions.filter((s) => s.subjectId === id);
-    if (relatedSessions.length > 0) {
-      throw new Error(
-        `Cannot delete subject with ${relatedSessions.length} existing attendance session(s). Please deactivate or archive the subject instead.`
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       );
     }
     const idx = this.data.subjects.findIndex((s) => s.id === id);
     if (idx !== -1) {
       this.data.subjects.splice(idx, 1);
-<<<<<<< HEAD
       this.save("subjects");
-=======
-      this.save('subjects');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       return true;
     }
     return false;
@@ -1489,7 +1054,6 @@ class Database {
   }
 
   getEnrollmentsBySubject(subjectId) {
-<<<<<<< HEAD
     return this.getEnrollments().filter(
       (e) => e.subjectId === subjectId && e.status === "ENROLLED",
     );
@@ -1499,13 +1063,6 @@ class Database {
     return this.getEnrollments().filter(
       (e) => e.semesterId === semesterId && e.status === "ENROLLED",
     );
-=======
-    return this.getEnrollments().filter((e) => e.subjectId === subjectId && e.status === 'ENROLLED');
-  }
-
-  getEnrollmentsBySemester(semesterId) {
-    return this.getEnrollments().filter((e) => e.semesterId === semesterId && e.status === 'ENROLLED');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
   }
 
   isStudentEnrolled(studentId, subjectId, semesterId) {
@@ -1515,11 +1072,7 @@ class Database {
         e.studentId === studentId &&
         e.subjectId === subjectId &&
         (!semesterId || e.semesterId === semesterId) &&
-<<<<<<< HEAD
         e.status === "ENROLLED",
-=======
-        e.status === 'ENROLLED'
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     );
   }
 
@@ -1528,7 +1081,6 @@ class Database {
     const enrolledResults = [];
     studentIds.forEach((studentId) => {
       const existingIdx = list.findIndex(
-<<<<<<< HEAD
         (e) =>
           e.studentId === studentId &&
           e.subjectId === subjectId &&
@@ -1536,12 +1088,6 @@ class Database {
       );
       if (existingIdx !== -1) {
         list[existingIdx].status = "ENROLLED";
-=======
-        (e) => e.studentId === studentId && e.subjectId === subjectId && e.semesterId === semesterId
-      );
-      if (existingIdx !== -1) {
-        list[existingIdx].status = 'ENROLLED';
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         list[existingIdx].updatedAt = new Date().toISOString();
         enrolledResults.push(list[existingIdx]);
       } else {
@@ -1550,29 +1096,20 @@ class Database {
           studentId,
           subjectId,
           semesterId,
-<<<<<<< HEAD
           status: "ENROLLED",
-=======
-          status: 'ENROLLED',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
           enrolledAt: new Date().toISOString(),
         };
         list.push(item);
         enrolledResults.push(item);
       }
     });
-<<<<<<< HEAD
     this.save("enrollments");
-=======
-    this.save('enrollments');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     return enrolledResults;
   }
 
   dropStudentEnrollment(studentId, subjectId, semesterId) {
     const list = this.getEnrollments();
     const item = list.find(
-<<<<<<< HEAD
       (e) =>
         e.studentId === studentId &&
         e.subjectId === subjectId &&
@@ -1582,14 +1119,6 @@ class Database {
       item.status = "DROPPED";
       item.updatedAt = new Date().toISOString();
       this.save("enrollments");
-=======
-      (e) => e.studentId === studentId && e.subjectId === subjectId && e.semesterId === semesterId
-    );
-    if (item) {
-      item.status = 'DROPPED';
-      item.updatedAt = new Date().toISOString();
-      this.save('enrollments');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       return true;
     }
     return false;
@@ -1605,13 +1134,9 @@ class Database {
   }
 
   addSession(session) {
-<<<<<<< HEAD
     const idx = (this.data.sessions || []).findIndex(
       (s) => s.id === session.id,
     );
-=======
-    const idx = (this.data.sessions || []).findIndex((s) => s.id === session.id);
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     if (idx !== -1) {
       this.data.sessions[idx] = { ...this.data.sessions[idx], ...session };
     } else {
@@ -1621,11 +1146,7 @@ class Database {
       this._dirtySessionIds.add(session.id);
       this._deletedSessionIds.delete(session.id);
     }
-<<<<<<< HEAD
     this.save("sessions", { sessionMutationOnly: true });
-=======
-    this.save('sessions', { sessionMutationOnly: true });
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
   }
 
   updateSession(id, updates) {
@@ -1634,11 +1155,7 @@ class Database {
       this.data.sessions[idx] = { ...this.data.sessions[idx], ...updates };
       this._dirtySessionIds.add(id);
       this._deletedSessionIds.delete(id);
-<<<<<<< HEAD
       this.save("sessions", { sessionMutationOnly: true });
-=======
-      this.save('sessions', { sessionMutationOnly: true });
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       return this.data.sessions[idx];
     }
     return null;
@@ -1648,27 +1165,19 @@ class Database {
     const session = this.findSessionById(id);
     if (!session) return false;
     // Clean up attendance records for this session
-<<<<<<< HEAD
     this.data.attendanceRecords = (this.data.attendanceRecords || []).filter(
       (r) => r.sessionId !== id,
     );
-=======
-    this.data.attendanceRecords = (this.data.attendanceRecords || []).filter((r) => r.sessionId !== id);
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     const idx = this.data.sessions.findIndex((s) => s.id === id);
     if (idx !== -1) {
       this.data.sessions.splice(idx, 1);
       this._deletedSessionIds.add(id);
       this._dirtySessionIds.delete(id);
       this._deletedRecordSessionIds.add(id);
-<<<<<<< HEAD
       this.save(["sessions", "attendanceRecords"], {
         sessionMutationOnly: true,
         recordMutationOnly: true,
       });
-=======
-      this.save(['sessions', 'attendanceRecords'], { sessionMutationOnly: true, recordMutationOnly: true });
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       return true;
     }
     return false;
@@ -1676,19 +1185,12 @@ class Database {
 
   deleteRecordsBySession(sessionId) {
     const before = (this.data.attendanceRecords || []).length;
-<<<<<<< HEAD
     this.data.attendanceRecords = (this.data.attendanceRecords || []).filter(
       (r) => r.sessionId !== sessionId,
     );
     const removed = before - this.data.attendanceRecords.length;
     this._deletedRecordSessionIds.add(sessionId);
     this.save("attendanceRecords", { recordMutationOnly: true });
-=======
-    this.data.attendanceRecords = (this.data.attendanceRecords || []).filter((r) => r.sessionId !== sessionId);
-    const removed = before - this.data.attendanceRecords.length;
-    this._deletedRecordSessionIds.add(sessionId);
-    this.save('attendanceRecords', { recordMutationOnly: true });
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     return removed;
   }
 
@@ -1707,22 +1209,14 @@ class Database {
 
   findRecord(sessionId, studentId) {
     return this.data.attendanceRecords.find(
-<<<<<<< HEAD
       (r) => r.sessionId === sessionId && r.studentId === studentId,
-=======
-      (r) => r.sessionId === sessionId && r.studentId === studentId
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     );
   }
 
   setAttendanceRecord(record) {
     const idx = this.data.attendanceRecords.findIndex(
-<<<<<<< HEAD
       (r) =>
         r.sessionId === record.sessionId && r.studentId === record.studentId,
-=======
-      (r) => r.sessionId === record.sessionId && r.studentId === record.studentId
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     );
     if (idx !== -1) {
       this.data.attendanceRecords[idx] = record;
@@ -1732,11 +1226,7 @@ class Database {
     if (record.sessionId && record.studentId) {
       this._dirtyRecordKeys.add(`${record.sessionId}::${record.studentId}`);
     }
-<<<<<<< HEAD
     this.save("attendanceRecords", { recordMutationOnly: true });
-=======
-    this.save('attendanceRecords', { recordMutationOnly: true });
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
   }
 
   // Audit Logs
@@ -1746,11 +1236,7 @@ class Database {
 
   addAuditLog(log) {
     this.data.auditLogs.unshift(log);
-<<<<<<< HEAD
     this.save("auditLogs");
-=======
-    this.save('auditLogs');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
   }
 
   // Leave / Permission & Excuse Requests
@@ -1766,11 +1252,7 @@ class Database {
   addLeaveRequest(request) {
     if (!Array.isArray(this.data.leaveRequests)) this.data.leaveRequests = [];
     this.data.leaveRequests.unshift(request);
-<<<<<<< HEAD
     this.save("leaveRequests");
-=======
-    this.save('leaveRequests');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     return request;
   }
 
@@ -1779,11 +1261,7 @@ class Database {
     const idx = list.findIndex((r) => r.id === id);
     if (idx !== -1) {
       list[idx] = { ...list[idx], ...updates };
-<<<<<<< HEAD
       this.save("leaveRequests");
-=======
-      this.save('leaveRequests');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       return list[idx];
     }
     return null;
@@ -1794,11 +1272,7 @@ class Database {
     const idx = list.findIndex((r) => r.id === id);
     if (idx !== -1) {
       list.splice(idx, 1);
-<<<<<<< HEAD
       this.save("leaveRequests");
-=======
-      this.save('leaveRequests');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       return true;
     }
     return false;
@@ -1817,11 +1291,7 @@ class Database {
   addAnnouncement(announcement) {
     if (!Array.isArray(this.data.announcements)) this.data.announcements = [];
     this.data.announcements.unshift(announcement);
-<<<<<<< HEAD
     this.save("announcements");
-=======
-    this.save('announcements');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     return announcement;
   }
 
@@ -1830,11 +1300,7 @@ class Database {
     const idx = list.findIndex((a) => a.id === id);
     if (idx !== -1) {
       list[idx] = { ...list[idx], ...updates };
-<<<<<<< HEAD
       this.save("announcements");
-=======
-      this.save('announcements');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       return list[idx];
     }
     return null;
@@ -1845,11 +1311,7 @@ class Database {
     const idx = list.findIndex((a) => a.id === id);
     if (idx !== -1) {
       list.splice(idx, 1);
-<<<<<<< HEAD
       this.save("announcements");
-=======
-      this.save('announcements');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       return true;
     }
     return false;
@@ -1870,16 +1332,12 @@ class Database {
     const target = String(dateStr).slice(0, 10);
     return (
       this.getHolidays().find(
-<<<<<<< HEAD
         (h) =>
           h &&
           h.startDate &&
           h.endDate &&
           target >= h.startDate &&
           target <= h.endDate,
-=======
-        (h) => h && h.startDate && h.endDate && target >= h.startDate && target <= h.endDate
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       ) || null
     );
   }
@@ -1887,15 +1345,10 @@ class Database {
   addHoliday(holiday) {
     if (!Array.isArray(this.data.holidays)) this.data.holidays = [];
     this.data.holidays.push(holiday);
-<<<<<<< HEAD
     this.data.holidays.sort((a, b) =>
       String(a.startDate || "").localeCompare(String(b.startDate || "")),
     );
     this.save("holidays");
-=======
-    this.data.holidays.sort((a, b) => String(a.startDate || '').localeCompare(String(b.startDate || '')));
-    this.save('holidays');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     return holiday;
   }
 
@@ -1904,15 +1357,10 @@ class Database {
     const idx = list.findIndex((h) => h.id === id);
     if (idx !== -1) {
       list[idx] = { ...list[idx], ...updates };
-<<<<<<< HEAD
       list.sort((a, b) =>
         String(a.startDate || "").localeCompare(String(b.startDate || "")),
       );
       this.save("holidays");
-=======
-      list.sort((a, b) => String(a.startDate || '').localeCompare(String(b.startDate || '')));
-      this.save('holidays');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       return list.find((h) => h.id === id) || null;
     }
     return null;
@@ -1923,11 +1371,7 @@ class Database {
     const idx = list.findIndex((h) => h.id === id);
     if (idx !== -1) {
       list.splice(idx, 1);
-<<<<<<< HEAD
       this.save("holidays");
-=======
-      this.save('holidays');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       return true;
     }
     return false;
@@ -1936,45 +1380,28 @@ class Database {
   // OTPs
   saveOtp(email, otp, ttlMs = 15 * 60 * 1000) {
     const clean = email.toLowerCase().trim();
-<<<<<<< HEAD
     this.data.otps = this.data.otps.filter(
       (o) => o.email !== clean && o.expiresAt > Date.now(),
     );
-=======
-    this.data.otps = this.data.otps.filter((o) => o.email !== clean && o.expiresAt > Date.now());
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     this.data.otps.push({
       email: clean,
       otp,
       attempts: 0,
       expiresAt: Date.now() + ttlMs,
     });
-<<<<<<< HEAD
     this.save("otps");
-=======
-    this.save('otps');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
   }
 
   verifyAndConsumeOtp(email, otpHash) {
     const clean = email.toLowerCase().trim();
     const idx = this.data.otps.findIndex(
-<<<<<<< HEAD
       (o) => o.email === clean && o.expiresAt > Date.now(),
-=======
-      (o) => o.email === clean && o.expiresAt > Date.now()
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     );
     if (idx === -1) return false;
 
     const record = this.data.otps[idx];
-<<<<<<< HEAD
     const target = String(otpHash || "").trim();
     const stored = String(record.otp || "");
-=======
-    const target = String(otpHash || '').trim();
-    const stored = String(record.otp || '');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 
     let isMatch = false;
     if (target.length === stored.length && target.length > 0) {
@@ -1988,11 +1415,7 @@ class Database {
 
     if (isMatch) {
       this.data.otps.splice(idx, 1);
-<<<<<<< HEAD
       this.save("otps");
-=======
-      this.save('otps');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       return true;
     }
 
@@ -2001,11 +1424,7 @@ class Database {
     if (record.attempts >= 5) {
       this.data.otps.splice(idx, 1);
     }
-<<<<<<< HEAD
     this.save("otps");
-=======
-    this.save('otps');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     return false;
   }
 
@@ -2013,29 +1432,19 @@ class Database {
     if (!email) return;
     const clean = email.toLowerCase().trim();
     const before = (this.data.otps || []).length;
-<<<<<<< HEAD
     this.data.otps = (this.data.otps || []).filter(
       (o) => o.email !== clean && o.expiresAt > Date.now(),
     );
     if (this.data.otps.length !== before) {
       this.save("otps");
-=======
-    this.data.otps = (this.data.otps || []).filter((o) => o.email !== clean && o.expiresAt > Date.now());
-    if (this.data.otps.length !== before) {
-      this.save('otps');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     }
   }
 
   getActiveOtp(email) {
     const clean = email.toLowerCase().trim();
-<<<<<<< HEAD
     const found = this.data.otps.find(
       (o) => o.email === clean && o.expiresAt > Date.now(),
     );
-=======
-    const found = this.data.otps.find((o) => o.email === clean && o.expiresAt > Date.now());
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     return found ? found.otp : null;
   }
 
@@ -2053,7 +1462,6 @@ export const db = new Database();
 
 export function seedMonitorOnly() {
   const users = db.getUsers();
-<<<<<<< HEAD
   const monitorExists = users.some((u) => u.role === "CLASS_MONITOR");
 
   if (!monitorExists) {
@@ -2067,21 +1475,6 @@ export function seedMonitorOnly() {
       passwordHash: bcrypt.hashSync("Monitor123!", 10),
       role: "CLASS_MONITOR",
       major: "Computer Science",
-=======
-  const monitorExists = users.some((u) => u.role === 'CLASS_MONITOR');
-
-  if (!monitorExists) {
-    db.addUser({
-      id: 'usr-cm-01',
-      name: 'Sokha Chan (Monitor)',
-      nameEnglish: 'Sokha Chan (Monitor)',
-      studentId: 'CM-2026-01',
-      email: 'monitor@university.edu',
-      phone: '+855 12 345 678',
-      passwordHash: bcrypt.hashSync('Monitor123!', 10),
-      role: 'CLASS_MONITOR',
-      major: 'Computer Science',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       year: 3,
       createdAt: new Date().toISOString(),
     });
@@ -2094,7 +1487,6 @@ export function seedDefaults() {
 
   if (db.getSemesters().length === 0) {
     db.addSemester({
-<<<<<<< HEAD
       id: "sem-2026-1",
       name: "Academic Year 2025-2026 · Semester 1",
       academicYear: "2025-2026",
@@ -2110,30 +1502,12 @@ export function seedDefaults() {
       startDate: "2026-04-01",
       endDate: "2026-08-31",
       status: "UPCOMING",
-=======
-      id: 'sem-2026-1',
-      name: 'Academic Year 2025-2026 · Semester 1',
-      academicYear: '2025-2026',
-      startDate: '2025-10-01',
-      endDate: '2026-03-31',
-      status: 'ACTIVE',
-      isActive: true,
-    });
-    db.addSemester({
-      id: 'sem-2026-2',
-      name: 'Academic Year 2025-2026 · Semester 2',
-      academicYear: '2025-2026',
-      startDate: '2026-04-01',
-      endDate: '2026-08-31',
-      status: 'UPCOMING',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       isActive: false,
     });
   }
 
   if (db.getSubjects().length === 0) {
     db.addSubject({
-<<<<<<< HEAD
       id: "sub-cs301",
       code: "CS301",
       name: "Advanced Web Engineering",
@@ -2170,47 +1544,11 @@ export function seedDefaults() {
       room: "Room 305",
       schedule: "Friday · 08:00 - 11:00",
       semesterId: "sem-2026-1",
-=======
-      id: 'sub-cs301',
-      code: 'CS301',
-      name: 'Advanced Web Engineering',
-      description: 'Full-stack application architecture, REST API design, and client state orchestration.',
-      lecturer: 'Dr. Aris Thorne',
-      credits: 3,
-      room: 'Lab 402',
-      schedule: 'Monday & Wednesday · 08:30 - 10:00',
-      semesterId: 'sem-2026-1',
-      isActive: true,
-    });
-    db.addSubject({
-      id: 'sub-cs302',
-      code: 'CS302',
-      name: 'Distributed Database Systems',
-      description: 'Relational modeling, distributed transactions, consistency models, and indexing.',
-      lecturer: 'Prof. Marina Vane',
-      credits: 4,
-      room: 'Hall B',
-      schedule: 'Tuesday & Thursday · 10:15 - 12:15',
-      semesterId: 'sem-2026-1',
-      isActive: true,
-    });
-    db.addSubject({
-      id: 'sub-cs303',
-      code: 'CS303',
-      name: 'Network Security & Cryptography',
-      description: 'Symmetric & asymmetric cryptography, PKI, token authentication, and attack mitigation.',
-      lecturer: 'Dr. Kenji Sato',
-      credits: 3,
-      room: 'Room 305',
-      schedule: 'Friday · 08:00 - 11:00',
-      semesterId: 'sem-2026-1',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       isActive: true,
     });
   }
 
   const sampleStudents = [
-<<<<<<< HEAD
     {
       name: "Dara Meng",
       nameEnglish: "Dara Meng",
@@ -2267,20 +1605,6 @@ export function seedDefaults() {
     if (!studentUser) {
       const newUser = {
         id: `usr-${s.studentId.toLowerCase().replace("-", "")}`,
-=======
-    { name: 'Dara Meng', nameEnglish: 'Dara Meng', studentId: 'STU-1001', email: 'dara.student@university.edu', phone: '+855 12 111 222', dateOfBirth: '2004-05-15', gender: 'MALE' },
-    { name: 'Bopha Pich', nameEnglish: 'Bopha Pich', studentId: 'STU-1002', email: 'bopha.student@university.edu', phone: '+855 12 333 444', dateOfBirth: '2003-08-20', gender: 'FEMALE' },
-    { name: 'Visal Chea', nameEnglish: 'Visal Chea', studentId: 'STU-1003', email: 'visal.student@university.edu', phone: '+855 12 555 666', dateOfBirth: '2004-01-10', gender: 'MALE' },
-    { name: 'Kanha Sovann', nameEnglish: 'Kanha Sovann', studentId: 'STU-1004', email: 'kanha.student@university.edu', phone: '+855 12 777 888', dateOfBirth: '2003-11-25', gender: 'FEMALE' },
-    { name: 'Rithy Long', nameEnglish: 'Rithy Long', studentId: 'STU-1005', email: 'rithy.student@university.edu', phone: '+855 12 999 000', dateOfBirth: '2004-09-02', gender: 'MALE' },
-  ];
-
-  sampleStudents.forEach((s) => {
-    const studentUser = db.getUsers().find((u) => u.studentId === s.studentId || (u.email && u.email === s.email));
-    if (!studentUser) {
-      const newUser = {
-        id: `usr-${s.studentId.toLowerCase().replace('-', '')}`,
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         name: s.name,
         nameEnglish: s.nameEnglish,
         studentId: s.studentId,
@@ -2288,17 +1612,10 @@ export function seedDefaults() {
         phone: s.phone,
         dateOfBirth: s.dateOfBirth,
         gender: s.gender,
-<<<<<<< HEAD
         passwordHash: bcrypt.hashSync("Student123!", 10),
         role: "STUDENT",
         accountStatus: "ACTIVE",
         major: "Computer Science",
-=======
-        passwordHash: bcrypt.hashSync('Student123!', 10),
-        role: 'STUDENT',
-        accountStatus: 'ACTIVE',
-        major: 'Computer Science',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         year: 3,
         createdAt: new Date().toISOString(),
       };
@@ -2307,23 +1624,15 @@ export function seedDefaults() {
   });
 
   // Ensure default students are enrolled in the default active subjects
-<<<<<<< HEAD
   const allStudentUsers = db.getUsers().filter((u) => u.role === "STUDENT");
   const studentIds = allStudentUsers.map((u) => u.id);
   ["sub-cs301", "sub-cs302", "sub-cs303"].forEach((subId) => {
     db.batchEnrollStudents(studentIds, subId, "sem-2026-1");
-=======
-  const allStudentUsers = db.getUsers().filter((u) => u.role === 'STUDENT');
-  const studentIds = allStudentUsers.map((u) => u.id);
-  ['sub-cs301', 'sub-cs302', 'sub-cs303'].forEach((subId) => {
-    db.batchEnrollStudents(studentIds, subId, 'sem-2026-1');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
   });
 
   // Sample sessions and historical attendance
   if (db.getSessions().length === 0) {
     const dates = [
-<<<<<<< HEAD
       {
         date: "2026-10-14",
         topic: "Modern React Architecture",
@@ -2352,23 +1661,12 @@ export function seedDefaults() {
     ];
 
     const students = db.getUsers().filter((u) => u.role === "STUDENT");
-=======
-      { date: '2026-10-14', topic: 'Modern React Architecture', subId: 'sub-cs301' },
-      { date: '2026-10-16', topic: 'RESTful API & Express Security', subId: 'sub-cs301' },
-      { date: '2026-10-21', topic: 'Database Normalization & Indexing', subId: 'sub-cs302' },
-      { date: '2026-10-23', topic: 'State Management & Offline Storage', subId: 'sub-cs301' },
-      { date: '2026-10-28', topic: 'Asymmetric Cryptography & JWT', subId: 'sub-cs303' },
-    ];
-
-    const students = db.getUsers().filter((u) => u.role === 'STUDENT');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 
     dates.forEach((d, idx) => {
       const sessionId = `ses-seed-${idx + 1}`;
       db.addSession({
         id: sessionId,
         subjectId: d.subId,
-<<<<<<< HEAD
         semesterId: "sem-2026-1",
         sessionDate: d.date,
         startTime: "08:30",
@@ -2403,36 +1701,6 @@ export function seedDefaults() {
         } else if (sIdx === 4 && (idx === 0 || idx === 2 || idx === 4)) {
           status = "ABSENT";
           method = "MANUAL_MONITOR";
-=======
-        semesterId: 'sem-2026-1',
-        sessionDate: d.date,
-        startTime: '08:30',
-        endTime: '10:00',
-        topic: d.topic,
-        status: 'CLOSED',
-        qrSecret: `SECRET_${sessionId}`,
-        qrExpiresAt: new Date(Date.now() - 3600000 * 24 * (idx + 1)).toISOString(),
-        createdAt: new Date(Date.now() - 3600000 * 24 * (idx + 1)).toISOString(),
-        finalizedAt: new Date(Date.now() - 3600000 * 24 * (idx + 1) + 5400000).toISOString(),
-      });
-
-      students.forEach((stu, sIdx) => {
-        let status = 'PRESENT';
-        let method = 'QR_SCAN';
-        let notes = undefined;
-
-        if (sIdx === 2 && (idx === 1 || idx === 3)) {
-          status = 'PERMISSION';
-          method = 'MANUAL_MONITOR';
-          notes = 'Family wedding prior approved';
-        } else if (sIdx === 3 && idx === 2) {
-          status = 'EXCUSED';
-          method = 'MANUAL_MONITOR';
-          notes = 'Clinic medical excuse submitted';
-        } else if (sIdx === 4 && (idx === 0 || idx === 2 || idx === 4)) {
-          status = 'ABSENT';
-          method = 'MANUAL_MONITOR';
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         }
 
         db.setAttendanceRecord({
@@ -2442,12 +1710,8 @@ export function seedDefaults() {
           status,
           method,
           notes,
-<<<<<<< HEAD
           checkInTime:
             status === "PRESENT" ? `${d.date}T08:35:10.000Z` : undefined,
-=======
-          checkInTime: status === 'PRESENT' ? `${d.date}T08:35:10.000Z` : undefined,
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
           updatedAt: new Date().toISOString(),
         });
       });
@@ -2456,11 +1720,7 @@ export function seedDefaults() {
 }
 
 if (IS_TEST) {
-<<<<<<< HEAD
   process.on("exit", () => {
-=======
-  process.on('exit', () => {
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     try {
       if (fs.existsSync(DB_FILE)) fs.unlinkSync(DB_FILE);
     } catch {}

@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 const DEVICE_ID_STORAGE_KEY = "es3_device_id";
 
 function generateFallbackUuid(): string {
@@ -7,13 +6,6 @@ function generateFallbackUuid(): string {
     typeof crypto !== "undefined" &&
     typeof crypto.getRandomValues === "function"
   ) {
-=======
-const DEVICE_ID_STORAGE_KEY = 'es3_device_id';
-
-function generateFallbackUuid(): string {
-  const bytes = new Uint8Array(16);
-  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     crypto.getRandomValues(bytes);
   } else {
     for (let i = 0; i < 16; i++) {
@@ -22,13 +14,8 @@ function generateFallbackUuid(): string {
   }
   bytes[6] = (bytes[6] & 0x0f) | 0x40;
   bytes[8] = (bytes[8] & 0x3f) | 0x80;
-<<<<<<< HEAD
   const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0"));
   return `${hex.slice(0, 4).join("")}-${hex.slice(4, 6).join("")}-${hex.slice(6, 8).join("")}-${hex.slice(8, 10).join("")}-${hex.slice(10, 16).join("")}`;
-=======
-  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0'));
-  return `${hex.slice(0, 4).join('')}-${hex.slice(4, 6).join('')}-${hex.slice(6, 8).join('')}-${hex.slice(8, 10).join('')}-${hex.slice(10, 16).join('')}`;
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 }
 
 /**
@@ -36,22 +23,14 @@ function generateFallbackUuid(): string {
  * the "1 Device Per Session" anti-proxy check-in lock.
  */
 export function getOrCreateDeviceId(): string {
-<<<<<<< HEAD
   if (typeof window === "undefined") return "";
-=======
-  if (typeof window === 'undefined') return '';
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
   try {
     const existing = window.localStorage.getItem(DEVICE_ID_STORAGE_KEY);
     if (existing && /^[a-zA-Z0-9_-]{12,128}$/.test(existing)) {
       return existing;
     }
     const nextId =
-<<<<<<< HEAD
       typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-=======
-      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         ? crypto.randomUUID()
         : generateFallbackUuid();
     window.localStorage.setItem(DEVICE_ID_STORAGE_KEY, nextId);
@@ -67,7 +46,6 @@ export interface GpsLocationPayload {
   accuracyMeters?: number;
 }
 
-<<<<<<< HEAD
 export type GpsErrorCode =
   | "UNAVAILABLE"
   | "INSECURE_CONTEXT"
@@ -85,21 +63,6 @@ function requestPositionOnce(
   options: PositionOptions,
   guardMs: number,
 ): Promise<GpsLocationResult> {
-=======
-export interface GpsLocationResult {
-  location: GpsLocationPayload | null;
-  error?: 'UNAVAILABLE' | 'DENIED' | 'TIMEOUT' | 'POSITION_UNAVAILABLE';
-}
-
-/**
- * Safely requests the browser's current GPS coordinates without throwing.
- */
-export function getCurrentLocationSafe(timeoutMs = 8000): Promise<GpsLocationResult> {
-  if (typeof navigator === 'undefined' || !navigator.geolocation) {
-    return Promise.resolve({ location: null, error: 'UNAVAILABLE' });
-  }
-
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
   return new Promise((resolve) => {
     let settled = false;
     const finish = (result: GpsLocationResult) => {
@@ -109,13 +72,8 @@ export function getCurrentLocationSafe(timeoutMs = 8000): Promise<GpsLocationRes
     };
 
     const guardTimer = window.setTimeout(() => {
-<<<<<<< HEAD
       finish({ location: null, error: "TIMEOUT" });
     }, guardMs);
-=======
-      finish({ location: null, error: 'TIMEOUT' });
-    }, timeoutMs + 500);
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 
     try {
       navigator.geolocation.getCurrentPosition(
@@ -127,7 +85,6 @@ export function getCurrentLocationSafe(timeoutMs = 8000): Promise<GpsLocationRes
               location: {
                 lat: latitude,
                 lng: longitude,
-<<<<<<< HEAD
                 accuracyMeters: Number.isFinite(accuracy)
                   ? Math.round(accuracy)
                   : undefined,
@@ -135,18 +92,10 @@ export function getCurrentLocationSafe(timeoutMs = 8000): Promise<GpsLocationRes
             });
           } else {
             finish({ location: null, error: "POSITION_UNAVAILABLE" });
-=======
-                accuracyMeters: Number.isFinite(accuracy) ? Math.round(accuracy) : undefined,
-              },
-            });
-          } else {
-            finish({ location: null, error: 'POSITION_UNAVAILABLE' });
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
           }
         },
         (err) => {
           window.clearTimeout(guardTimer);
-<<<<<<< HEAD
           if (err.code === 1) finish({ location: null, error: "DENIED" });
           else if (err.code === 3) finish({ location: null, error: "TIMEOUT" });
           else finish({ location: null, error: "POSITION_UNAVAILABLE" });
@@ -277,21 +226,3 @@ export async function queryGeolocationPermissionState(): Promise<GeolocationPerm
   }
   return "unknown";
 }
-=======
-          if (err.code === 1) finish({ location: null, error: 'DENIED' });
-          else if (err.code === 3) finish({ location: null, error: 'TIMEOUT' });
-          else finish({ location: null, error: 'POSITION_UNAVAILABLE' });
-        },
-        {
-          enableHighAccuracy: true,
-          timeout: timeoutMs,
-          maximumAge: 15000,
-        }
-      );
-    } catch {
-      window.clearTimeout(guardTimer);
-      finish({ location: null, error: 'UNAVAILABLE' });
-    }
-  });
-}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9

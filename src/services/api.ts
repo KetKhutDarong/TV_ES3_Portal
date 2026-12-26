@@ -733,7 +733,6 @@ class ApiService {
       status: "PRESENT" | "PERMISSION" | "EXCUSED" | "ABSENT";
       notes?: string;
       reason: string;
-<<<<<<< HEAD
       applyToLinked?: boolean;
     },
   ) {
@@ -764,17 +763,6 @@ class ApiService {
       method: "POST",
       body: JSON.stringify(data || {}),
     });
-=======
-    },
-  ) {
-    return this.request<{ success: boolean; message: string }>(
-      `/api/sessions/${sessionId}/manual-override`,
-      {
-        method: "POST",
-        body: JSON.stringify(data),
-      },
-    );
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
   }
 
   async finalizeSession(sessionId: string) {

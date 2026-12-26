@@ -112,11 +112,7 @@ export default defineConfig(() => {
           ],
         },
         devOptions: {
-<<<<<<< HEAD
           enabled: process.env.DISABLE_HMR !== 'true',
-=======
-          enabled: true,
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
           type: 'module',
         },
       }),

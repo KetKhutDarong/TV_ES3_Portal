@@ -1,38 +1,21 @@
-<<<<<<< HEAD
 import QRCode from "qrcode";
 import crypto from "crypto";
 import { db } from "../config/db.js";
 import { ENV, resolvePublicAppUrl } from "../config/env.js";
 import { ROLES } from "../constants/roles.js";
 import { ATTENDANCE_STATUS, STATUS_CODE_MAP } from "../constants/status.js";
-=======
-import QRCode from 'qrcode';
-import crypto from 'crypto';
-import { db } from '../config/db.js';
-import { ENV, resolvePublicAppUrl } from '../config/env.js';
-import { ROLES } from '../constants/roles.js';
-import { ATTENDANCE_STATUS, STATUS_CODE_MAP } from '../constants/status.js';
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 import {
   getCambodiaNowParts,
   parseCambodiaDateTime,
   normalizeTimeTo24h,
   parseSubjectScheduleSlots,
-<<<<<<< HEAD
 } from "../utils/scheduleUtils.js";
-=======
-} from '../utils/scheduleUtils.js';
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 import {
   sendClassStartedAlert,
   sendLecturerLeaveAlert,
   sendMakeUpScheduledAlert,
   sendRoomChangeAlert,
-<<<<<<< HEAD
 } from "../services/telegramService.js";
-=======
-} from '../services/telegramService.js';
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 
 function resolveAppBaseUrl(req) {
   return resolvePublicAppUrl(req);
@@ -41,11 +24,7 @@ function resolveAppBaseUrl(req) {
 function buildQrCheckinUrl(req, sessionId, qrSecret) {
   const baseUrl = resolveAppBaseUrl(req);
   const qs = new URLSearchParams({
-<<<<<<< HEAD
     checkin: "1",
-=======
-    checkin: '1',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     sid: String(sessionId),
     sec: String(qrSecret),
   });
@@ -53,37 +32,21 @@ function buildQrCheckinUrl(req, sessionId, qrSecret) {
 }
 
 export function computeReceiptCode(record) {
-<<<<<<< HEAD
   const payload = `${record.id}|${record.sessionId}|${record.studentId}|${record.checkInTime || record.updatedAt || ""}`;
   const digest = crypto
     .createHmac("sha256", ENV.QR_TOKEN_SECRET)
     .update(payload)
     .digest("hex")
-=======
-  const payload = `${record.id}|${record.sessionId}|${record.studentId}|${record.checkInTime || record.updatedAt || ''}`;
-  const digest = crypto
-    .createHmac('sha256', ENV.QR_TOKEN_SECRET)
-    .update(payload)
-    .digest('hex')
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     .slice(0, 10)
     .toUpperCase();
   return `RCPT-${digest}`;
 }
 
-<<<<<<< HEAD
 const GPS_MODES = ["OFF", "FLAG", "STRICT"];
 const STATIC_QR_TTL_MS = 24 * 60 * 60 * 1000;
 
 function normalizeRotationIntervalSeconds(raw, defaultValue = 45) {
   if (raw === 0 || raw === "0") return 0;
-=======
-const GPS_MODES = ['OFF', 'FLAG', 'STRICT'];
-const STATIC_QR_TTL_MS = 24 * 60 * 60 * 1000;
-
-function normalizeRotationIntervalSeconds(raw, defaultValue = 45) {
-  if (raw === 0 || raw === '0') return 0;
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
   const parsed = Number(raw);
   if (!Number.isFinite(parsed) || parsed < 0) return defaultValue;
   if (parsed === 0) return 0;
@@ -91,7 +54,6 @@ function normalizeRotationIntervalSeconds(raw, defaultValue = 45) {
 }
 
 function computeQrExpiresAt(baseTs, intervalSec) {
-<<<<<<< HEAD
   return new Date(
     baseTs + (intervalSec === 0 ? STATIC_QR_TTL_MS : intervalSec * 1000),
   ).toISOString();
@@ -106,17 +68,6 @@ function canManageSessions(user) {
 
 function getActorLabel(user) {
   const base = user?.name || user?.nameEnglish || user?.id || "Unknown";
-=======
-  return new Date(baseTs + (intervalSec === 0 ? STATIC_QR_TTL_MS : intervalSec * 1000)).toISOString();
-}
-
-function canManageSessions(user) {
-  return user?.role === ROLES.CLASS_MONITOR || (user?.role === ROLES.STUDENT && Boolean(user?.isSubMonitor));
-}
-
-function getActorLabel(user) {
-  const base = user?.name || user?.nameEnglish || user?.id || 'Unknown';
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
   return user?.role === ROLES.CLASS_MONITOR ? base : `${base} (Sub-Monitor)`;
 }
 
@@ -127,19 +78,14 @@ function calculateDistanceMeters(lat1, lng1, lat2, lng2) {
   const dLng = toRad(lng2 - lng1);
   const a =
     Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-<<<<<<< HEAD
     Math.cos(toRad(lat1)) *
       Math.cos(toRad(lat2)) *
       Math.sin(dLng / 2) *
       Math.sin(dLng / 2);
-=======
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
 function normalizeGpsConfig(input = {}, fallback = {}) {
-<<<<<<< HEAD
   const rawMode = String(
     input.gpsCheckMode ?? fallback.gpsCheckMode ?? "OFF",
   ).toUpperCase();
@@ -147,19 +93,11 @@ function normalizeGpsConfig(input = {}, fallback = {}) {
 
   const parseCoord = (val, min, max) => {
     if (val === undefined || val === null || val === "") return null;
-=======
-  const rawMode = String(input.gpsCheckMode ?? fallback.gpsCheckMode ?? 'OFF').toUpperCase();
-  const gpsCheckMode = GPS_MODES.includes(rawMode) ? rawMode : 'OFF';
-
-  const parseCoord = (val, min, max) => {
-    if (val === undefined || val === null || val === '') return null;
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     const n = Number(val);
     if (!Number.isFinite(n) || n < min || n > max) return null;
     return Number(n.toFixed(6));
   };
 
-<<<<<<< HEAD
   let gpsLat =
     input.gpsLat !== undefined
       ? parseCoord(input.gpsLat, -90, 90)
@@ -173,26 +111,14 @@ function normalizeGpsConfig(input = {}, fallback = {}) {
     input.gpsRadiusMeters !== undefined
       ? Number(input.gpsRadiusMeters)
       : Number(fallback.gpsRadiusMeters);
-=======
-  let gpsLat = input.gpsLat !== undefined ? parseCoord(input.gpsLat, -90, 90) : parseCoord(fallback.gpsLat, -90, 90);
-  let gpsLng = input.gpsLng !== undefined ? parseCoord(input.gpsLng, -180, 180) : parseCoord(fallback.gpsLng, -180, 180);
-
-  const rawRadius = input.gpsRadiusMeters !== undefined ? Number(input.gpsRadiusMeters) : Number(fallback.gpsRadiusMeters);
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
   const gpsRadiusMeters = Number.isFinite(rawRadius)
     ? Math.min(1000, Math.max(50, Math.round(rawRadius)))
     : 200;
 
-<<<<<<< HEAD
   if (gpsCheckMode !== "OFF" && (gpsLat === null || gpsLng === null)) {
     return {
       error:
         'Classroom GPS coordinates are required when GPS verification is enabled. Click "Use My Current Location" or enter valid latitude & longitude.',
-=======
-  if (gpsCheckMode !== 'OFF' && (gpsLat === null || gpsLng === null)) {
-    return {
-      error: 'Classroom GPS coordinates are required when GPS verification is enabled. Click "Use My Current Location" or enter valid latitude & longitude.',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     };
   }
 
@@ -205,7 +131,6 @@ function normalizeGpsConfig(input = {}, fallback = {}) {
 }
 
 function hashDeviceId(rawDeviceId) {
-<<<<<<< HEAD
   if (typeof rawDeviceId !== "string") return null;
   const cleaned = rawDeviceId.trim();
   if (!/^[a-zA-Z0-9_-]{12,128}$/.test(cleaned)) return null;
@@ -213,12 +138,6 @@ function hashDeviceId(rawDeviceId) {
     .createHmac("sha256", ENV.QR_TOKEN_SECRET)
     .update(cleaned)
     .digest("hex");
-=======
-  if (typeof rawDeviceId !== 'string') return null;
-  const cleaned = rawDeviceId.trim();
-  if (!/^[a-zA-Z0-9_-]{12,128}$/.test(cleaned)) return null;
-  const digest = crypto.createHmac('sha256', ENV.QR_TOKEN_SECRET).update(cleaned).digest('hex');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
   return {
     deviceHash: digest,
     deviceTag: `DEV-${digest.slice(0, 6).toUpperCase()}`,
@@ -226,7 +145,6 @@ function hashDeviceId(rawDeviceId) {
 }
 
 function hashClientIp(req) {
-<<<<<<< HEAD
   const raw = String(req.ip || req.socket?.remoteAddress || "").trim();
   if (!raw) return null;
   return crypto
@@ -238,15 +156,6 @@ function hashClientIp(req) {
 
 function sanitizeRecordForClient(record) {
   if (!record || typeof record !== "object") return record;
-=======
-  const raw = String(req.ip || req.socket?.remoteAddress || '').trim();
-  if (!raw) return null;
-  return crypto.createHmac('sha256', ENV.QR_TOKEN_SECRET).update(raw).digest('hex').slice(0, 16);
-}
-
-function sanitizeRecordForClient(record) {
-  if (!record || typeof record !== 'object') return record;
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
   const { deviceHash, ipHash, ...safe } = record;
   return safe;
 }
@@ -277,16 +186,11 @@ export async function getSessions(req, res) {
 
     const enrolledCountBySubject = new Map();
     for (const e of enrollments) {
-<<<<<<< HEAD
       if (e.status === "ENROLLED") {
         enrolledCountBySubject.set(
           e.subjectId,
           (enrolledCountBySubject.get(e.subjectId) || 0) + 1,
         );
-=======
-      if (e.status === 'ENROLLED') {
-        enrolledCountBySubject.set(e.subjectId, (enrolledCountBySubject.get(e.subjectId) || 0) + 1);
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       }
     }
 
@@ -296,7 +200,6 @@ export async function getSessions(req, res) {
     const enriched = sessions.map((s) => {
       const subject = subjectMap.get(s.subjectId);
       const semester = semesterMap.get(s.semesterId);
-<<<<<<< HEAD
       const counts = countsBySession.get(s.id) || {
         present: 0,
         permission: 0,
@@ -307,11 +210,6 @@ export async function getSessions(req, res) {
         ? subject.periods.find(
             (p) => p.period === s.lectureNumber || p.startTime === s.startTime,
           )
-=======
-      const counts = countsBySession.get(s.id) || { present: 0, permission: 0, excused: 0, absent: 0 };
-      const matchedPeriod = Array.isArray(subject?.periods)
-        ? subject.periods.find((p) => p.period === s.lectureNumber || p.startTime === s.startTime)
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         : null;
       const linkedSessions = Array.isArray(s.linkedSessionIds)
         ? s.linkedSessionIds
@@ -319,18 +217,13 @@ export async function getSessions(req, res) {
             .filter(Boolean)
             .map((ls) => ({
               id: ls.id,
-<<<<<<< HEAD
               lectureNumber: ls.lectureNumber || "",
-=======
-              lectureNumber: ls.lectureNumber || '',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
               startTime: ls.startTime,
               endTime: ls.endTime,
               status: ls.status,
             }))
         : [];
 
-<<<<<<< HEAD
       const gpsCheckMode = GPS_MODES.includes(
         String(s.gpsCheckMode || "").toUpperCase(),
       )
@@ -346,16 +239,6 @@ export async function getSessions(req, res) {
       const makeUpForSession = s.makeUpForSessionId
         ? buildCompactSessionSummary(sessionById.get(s.makeUpForSessionId))
         : null;
-=======
-      const gpsCheckMode = GPS_MODES.includes(String(s.gpsCheckMode || '').toUpperCase())
-        ? String(s.gpsCheckMode).toUpperCase()
-        : 'OFF';
-      const gpsCheckEnabled = gpsCheckMode !== 'OFF' && s.gpsLat != null && s.gpsLng != null;
-      const isMonitor = canManageSessions(req.user);
-
-      const makeUpSession = s.makeUpSessionId ? buildCompactSessionSummary(sessionById.get(s.makeUpSessionId)) : null;
-      const makeUpForSession = s.makeUpForSessionId ? buildCompactSessionSummary(sessionById.get(s.makeUpForSessionId)) : null;
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 
       return {
         ...s,
@@ -372,7 +255,6 @@ export async function getSessions(req, res) {
             }),
         gpsCheckMode,
         gpsCheckEnabled,
-<<<<<<< HEAD
         gpsRadiusMeters: Number.isFinite(Number(s.gpsRadiusMeters))
           ? Number(s.gpsRadiusMeters)
           : 200,
@@ -381,20 +263,11 @@ export async function getSessions(req, res) {
         room: s.room || matchedPeriod?.room || subject?.room || "TBA",
         lecturer: subject?.lecturer || "TBA",
         semesterName: semester?.name || "Academic Term",
-=======
-        gpsRadiusMeters: Number.isFinite(Number(s.gpsRadiusMeters)) ? Number(s.gpsRadiusMeters) : 200,
-        subjectCode: subject?.code || 'N/A',
-        subjectName: subject?.name || 'Class Session',
-        room: s.room || matchedPeriod?.room || subject?.room || 'TBA',
-        lecturer: subject?.lecturer || 'TBA',
-        semesterName: semester?.name || 'Academic Term',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         presentCount: counts.present,
         permissionCount: counts.permission,
         excusedCount: counts.excused,
         absentCount: counts.absent,
         totalEnrolled: enrolledCountBySubject.get(s.subjectId) || 0,
-<<<<<<< HEAD
         isExpired:
           Number(s.rotationIntervalSeconds) === 0
             ? false
@@ -403,11 +276,6 @@ export async function getSessions(req, res) {
         linkedSessionIds: Array.isArray(s.linkedSessionIds)
           ? s.linkedSessionIds
           : [],
-=======
-        isExpired: Number(s.rotationIntervalSeconds) === 0 ? false : new Date(s.qrExpiresAt).getTime() < now,
-        autoSyncLinkedSessions: Boolean(s.autoSyncLinkedSessions),
-        linkedSessionIds: Array.isArray(s.linkedSessionIds) ? s.linkedSessionIds : [],
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         linkedSessions,
         isMakeUp: Boolean(s.isMakeUp),
         makeUpForSessionId: s.makeUpForSessionId || null,
@@ -415,19 +283,14 @@ export async function getSessions(req, res) {
         makeUpForTopic: s.makeUpForTopic || null,
         makeUpForSession,
         makeUpSessionId: s.makeUpSessionId || null,
-<<<<<<< HEAD
         makeUpSessionIds: Array.isArray(s.makeUpSessionIds)
           ? s.makeUpSessionIds
           : [],
-=======
-        makeUpSessionIds: Array.isArray(s.makeUpSessionIds) ? s.makeUpSessionIds : [],
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         makeUpSession,
       };
     });
 
     enriched.sort((a, b) => {
-<<<<<<< HEAD
       if (a.status === "ACTIVE" && b.status !== "ACTIVE") return -1;
       if (a.status !== "ACTIVE" && b.status === "ACTIVE") return 1;
       const dateCmp = String(b.sessionDate || "").localeCompare(
@@ -441,17 +304,6 @@ export async function getSessions(req, res) {
         if (timeCmp !== 0) return timeCmp;
       }
       return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
-=======
-      if (a.status === 'ACTIVE' && b.status !== 'ACTIVE') return -1;
-      if (a.status !== 'ACTIVE' && b.status === 'ACTIVE') return 1;
-      const dateCmp = String(b.sessionDate || '').localeCompare(String(a.sessionDate || ''));
-      if (dateCmp !== 0) return dateCmp;
-      if (a.subjectId === b.subjectId) {
-        const timeCmp = String(a.startTime || '').localeCompare(String(b.startTime || ''));
-        if (timeCmp !== 0) return timeCmp;
-      }
-      return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     });
 
     res.json({ success: true, sessions: enriched });
@@ -484,7 +336,6 @@ export async function createSession(req, res) {
       gpsLng,
       gpsRadiusMeters,
     } = req.body;
-<<<<<<< HEAD
     const isCreateCancelled =
       String(requestedStatus || "").toUpperCase() === "CANCELLED";
     if (isCreateCancelled && req.user?.role !== ROLES.CLASS_MONITOR) {
@@ -504,19 +355,6 @@ export async function createSession(req, res) {
           gpsLng: null,
           gpsRadiusMeters: 200,
         }
-=======
-    const isCreateCancelled = String(requestedStatus || '').toUpperCase() === 'CANCELLED';
-    if (isCreateCancelled && req.user?.role !== ROLES.CLASS_MONITOR) {
-      return res.status(403).json({
-        success: false,
-        message: 'Only the Class Monitor can mark a session as Cancelled / Lecturer Leave.',
-      });
-    }
-    const cleanCancelReason = String(cancellationReason || '').trim() || 'Lecturer on leave (No class)';
-
-    const gpsConfig = isCreateCancelled
-      ? { gpsCheckMode: 'OFF', gpsLat: null, gpsLng: null, gpsRadiusMeters: 200 }
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       : normalizeGpsConfig({ gpsCheckMode, gpsLat, gpsLng, gpsRadiusMeters });
     if (gpsConfig.error) {
       return res.status(400).json({
@@ -528,51 +366,32 @@ export async function createSession(req, res) {
     if (!subjectId || !sessionDate || !startTime || !endTime) {
       return res.status(400).json({
         success: false,
-<<<<<<< HEAD
         message: "Subject, Date, Start Time, and End Time are required.",
-=======
-        message: 'Subject, Date, Start Time, and End Time are required.',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       });
     }
 
     const subject = db.findSubjectById(subjectId);
     if (!subject) {
-<<<<<<< HEAD
       return res
         .status(404)
         .json({ success: false, message: "Subject not found." });
-=======
-      return res.status(404).json({ success: false, message: 'Subject not found.' });
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     }
 
     if (subject.isActive === false) {
       return res.status(400).json({
         success: false,
-<<<<<<< HEAD
         message:
           "Cannot create an attendance session for an inactive course. Please activate it first.",
-=======
-        message: 'Cannot create an attendance session for an inactive course. Please activate it first.',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       });
     }
 
     const targetSemesterId = semesterId || subject.semesterId;
     const semester = db.findSemesterById(targetSemesterId);
-<<<<<<< HEAD
     if (semester && semester.status === "COMPLETED") {
       return res.status(400).json({
         success: false,
         message:
           "Cannot create sessions for a completed semester. Completed terms are archived and read-only.",
-=======
-    if (semester && semester.status === 'COMPLETED') {
-      return res.status(400).json({
-        success: false,
-        message: 'Cannot create sessions for a completed semester. Completed terms are archived and read-only.',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       });
     }
 
@@ -580,7 +399,6 @@ export async function createSession(req, res) {
     if (startTime >= endTime) {
       return res.status(400).json({
         success: false,
-<<<<<<< HEAD
         message: "Start time must be strictly before end time.",
       });
     }
@@ -593,23 +411,12 @@ export async function createSession(req, res) {
       return res.status(400).json({
         success: false,
         message: "Check-in opening time must be before check-in closing time.",
-=======
-        message: 'Start time must be strictly before end time.',
-      });
-    }
-
-    if (checkinOpenTime && checkinCloseTime && checkinOpenTime >= checkinCloseTime) {
-      return res.status(400).json({
-        success: false,
-        message: 'Check-in opening time must be before check-in closing time.',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       });
     }
 
     const normalizedStart = normalizeTimeTo24h(startTime) || startTime;
     const normalizedEnd = normalizeTimeTo24h(endTime) || endTime;
 
-<<<<<<< HEAD
     const existingForSubjectAndDate = db
       .getSessions()
       .filter(
@@ -621,14 +428,6 @@ export async function createSession(req, res) {
       45,
     );
     const baseTopic = (topic || "").trim();
-=======
-    const existingForSubjectAndDate = db.getSessions().filter(
-      (s) => s.subjectId === subjectId && s.sessionDate === sessionDate
-    );
-
-    const intervalSec = normalizeRotationIntervalSeconds(rotationIntervalSeconds, 45);
-    const baseTopic = (topic || '').trim();
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     const shouldSyncLinked = Boolean(autoSyncLinkedSessions);
 
     // Helper: derive P1 & P2 slots when Monitor chooses to create both periods
@@ -636,7 +435,6 @@ export async function createSession(req, res) {
       if (!createBothPeriods) {
         return [
           {
-<<<<<<< HEAD
             periodLabel: lectureNumber
               ? String(lectureNumber).trim()
               : undefined,
@@ -649,14 +447,6 @@ export async function createSession(req, res) {
               ? normalizeTimeTo24h(checkinCloseTime) || checkinCloseTime
               : normalizedEnd,
             room: room?.trim() || subject.room || "TBA",
-=======
-            periodLabel: lectureNumber ? String(lectureNumber).trim() : undefined,
-            startTime: normalizedStart,
-            endTime: normalizedEnd,
-            checkinOpenTime: checkinOpenTime ? normalizeTimeTo24h(checkinOpenTime) || checkinOpenTime : normalizedStart,
-            checkinCloseTime: checkinCloseTime ? normalizeTimeTo24h(checkinCloseTime) || checkinCloseTime : normalizedEnd,
-            room: room?.trim() || subject.room || 'TBA',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
           },
         ];
       }
@@ -669,46 +459,27 @@ export async function createSession(req, res) {
           endTime: slot.endTime,
           checkinOpenTime: slot.startTime,
           checkinCloseTime: slot.endTime,
-<<<<<<< HEAD
           room: slot.room || room?.trim() || subject.room || "TBA",
-=======
-          room: slot.room || room?.trim() || subject.room || 'TBA',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         }));
       }
 
       // Single-slot or custom subject: split [normalizedStart, normalizedEnd] cleanly at midpoint
       const toMinutes = (t) => {
-<<<<<<< HEAD
         const [h, m] = String(t).split(":").map(Number);
         return (h || 0) * 60 + (m || 0);
       };
       const toTimeStr = (mins) =>
         `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`;
-=======
-        const [h, m] = String(t).split(':').map(Number);
-        return (h || 0) * 60 + (m || 0);
-      };
-      const toTimeStr = (mins) =>
-        `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 
       const startMins = toMinutes(normalizedStart);
       const endMins = toMinutes(normalizedEnd);
       if (endMins - startMins >= 60) {
         const midMins = Math.floor((startMins + endMins) / 2);
         const midTime = toTimeStr(midMins);
-<<<<<<< HEAD
         const resolvedRoom = room?.trim() || subject.room || "TBA";
         return [
           {
             periodLabel: "P1",
-=======
-        const resolvedRoom = room?.trim() || subject.room || 'TBA';
-        return [
-          {
-            periodLabel: 'P1',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             startTime: normalizedStart,
             endTime: midTime,
             checkinOpenTime: normalizedStart,
@@ -716,11 +487,7 @@ export async function createSession(req, res) {
             room: resolvedRoom,
           },
           {
-<<<<<<< HEAD
             periodLabel: "P2",
-=======
-            periodLabel: 'P2',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             startTime: midTime,
             endTime: normalizedEnd,
             checkinOpenTime: midTime,
@@ -732,17 +499,10 @@ export async function createSession(req, res) {
 
       // Fallback if duration < 60m: use P1 as entered and P2 immediately after for 90m (capped at 23:59)
       const p2End = toTimeStr(Math.min(23 * 60 + 59, endMins + 90));
-<<<<<<< HEAD
       const resolvedRoom = room?.trim() || subject.room || "TBA";
       return [
         {
           periodLabel: "P1",
-=======
-      const resolvedRoom = room?.trim() || subject.room || 'TBA';
-      return [
-        {
-          periodLabel: 'P1',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
           startTime: normalizedStart,
           endTime: normalizedEnd,
           checkinOpenTime: normalizedStart,
@@ -750,11 +510,7 @@ export async function createSession(req, res) {
           room: resolvedRoom,
         },
         {
-<<<<<<< HEAD
           periodLabel: "P2",
-=======
-          periodLabel: 'P2',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
           startTime: normalizedEnd,
           endTime: p2End,
           checkinOpenTime: normalizedEnd,
@@ -768,14 +524,10 @@ export async function createSession(req, res) {
 
     // Prevent overlapping duplicate sessions per period
     const nonOverlappingDefs = periodDefs.filter(
-<<<<<<< HEAD
       (def) =>
         !existingForSubjectAndDate.some(
           (s) => def.startTime < s.endTime && def.endTime > s.startTime,
         ),
-=======
-      (def) => !existingForSubjectAndDate.some((s) => def.startTime < s.endTime && def.endTime > s.startTime)
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     );
 
     if (nonOverlappingDefs.length === 0) {
@@ -788,7 +540,6 @@ export async function createSession(req, res) {
     const baseTs = Date.now();
     const createdSessions = nonOverlappingDefs.map((def, idx) => {
       const qrExpiresAt = computeQrExpiresAt(baseTs, intervalSec);
-<<<<<<< HEAD
       const qrSecret = crypto.randomBytes(24).toString("base64url");
       const secretCode = String(Math.floor(100000 + Math.random() * 900000));
       const secretCodeHash = crypto
@@ -803,28 +554,14 @@ export async function createSession(req, res) {
 
       const cleanBaseTopic = baseTopic
         ? baseTopic.replace(/\s*\((P1|P2)\)\s*$/i, "").trim()
-=======
-      const qrSecret = crypto.randomBytes(24).toString('base64url');
-      const secretCode = String(Math.floor(100000 + Math.random() * 900000));
-      const secretCodeHash = crypto.createHash('sha256').update(secretCode).digest('hex');
-      const suffix = nonOverlappingDefs.length > 1 && def.periodLabel ? `-${def.periodLabel.toLowerCase()}` : '';
-      const sessionId = `ses-${baseTs + idx}${suffix}`;
-
-      const cleanBaseTopic = baseTopic
-        ? baseTopic.replace(/\s*\((P1|P2)\)\s*$/i, '').trim()
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         : `${subject.name} — Scheduled Lecture`;
       const formattedTopic =
         nonOverlappingDefs.length > 1 && def.periodLabel
           ? `${cleanBaseTopic} (${def.periodLabel})`
-<<<<<<< HEAD
           : baseTopic ||
             (def.periodLabel
               ? `Lecture ${def.periodLabel}`
               : "Class Session & Attendance");
-=======
-          : baseTopic || (def.periodLabel ? `Lecture ${def.periodLabel}` : 'Class Session & Attendance');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 
       return {
         id: sessionId,
@@ -837,31 +574,18 @@ export async function createSession(req, res) {
         checkinCloseTime: def.checkinCloseTime,
         room: def.room,
         topic: isCreateCancelled
-<<<<<<< HEAD
           ? `${cleanBaseTopic}${nonOverlappingDefs.length > 1 && def.periodLabel ? ` (${def.periodLabel})` : ""} — Cancelled`
           : formattedTopic,
         lectureNumber: def.periodLabel,
         rotationIntervalSeconds: intervalSec,
         status: isCreateCancelled ? "CANCELLED" : "ACTIVE",
-=======
-          ? `${cleanBaseTopic}${nonOverlappingDefs.length > 1 && def.periodLabel ? ` (${def.periodLabel})` : ''} — Cancelled`
-          : formattedTopic,
-        lectureNumber: def.periodLabel,
-        rotationIntervalSeconds: intervalSec,
-        status: isCreateCancelled ? 'CANCELLED' : 'ACTIVE',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         ...(isCreateCancelled
           ? {
               cancellationReason: cleanCancelReason,
               cancelledAt: new Date(baseTs + idx).toISOString(),
               cancelledById: req.user.id,
-<<<<<<< HEAD
               qrSecret: "",
               secretCode: "",
-=======
-              qrSecret: '',
-              secretCode: '',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
               qrExpiresAt: new Date(baseTs + idx).toISOString(),
             }
           : {
@@ -870,16 +594,12 @@ export async function createSession(req, res) {
               secretCodeHash,
               qrExpiresAt,
             }),
-<<<<<<< HEAD
         autoSyncLinkedSessions:
           nonOverlappingDefs.length > 1
             ? isCreateCancelled
               ? false
               : shouldSyncLinked
             : false,
-=======
-        autoSyncLinkedSessions: nonOverlappingDefs.length > 1 ? (isCreateCancelled ? false : shouldSyncLinked) : false,
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         linkedSessionIds: [],
         gpsCheckMode: gpsConfig.gpsCheckMode,
         gpsLat: gpsConfig.gpsLat,
@@ -899,7 +619,6 @@ export async function createSession(req, res) {
     } else if (createBothPeriods && existingForSubjectAndDate.length > 0) {
       // If one period already existed today and we just created the missing period, link them
       const created = createdSessions[0];
-<<<<<<< HEAD
       const partner = existingForSubjectAndDate.find(
         (s) => s.id !== created.id,
       );
@@ -916,16 +635,6 @@ export async function createSession(req, res) {
           autoSyncLinkedSessions: isCreateCancelled
             ? Boolean(partner.autoSyncLinkedSessions)
             : shouldSyncLinked,
-=======
-      const partner = existingForSubjectAndDate.find((s) => s.id !== created.id);
-      if (partner) {
-        created.linkedSessionIds = [partner.id];
-        created.autoSyncLinkedSessions = isCreateCancelled ? false : shouldSyncLinked;
-        const nextPartnerLinks = Array.from(new Set([...(partner.linkedSessionIds || []), created.id]));
-        db.updateSession(partner.id, {
-          linkedSessionIds: nextPartnerLinks,
-          autoSyncLinkedSessions: isCreateCancelled ? Boolean(partner.autoSyncLinkedSessions) : shouldSyncLinked,
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         });
       }
     }
@@ -941,11 +650,7 @@ export async function createSession(req, res) {
       const nowIso = new Date().toISOString();
       db.addAuditLog({
         id: `aud-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-<<<<<<< HEAD
         action: "SESSION_CANCELLED",
-=======
-        action: 'SESSION_CANCELLED',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         actorId: req.user.id,
         sessionId: primarySession.id,
         reason: `Class Monitor marked ${subject.code} (${sessionDate}) as Cancelled: ${cleanCancelReason}`,
@@ -957,11 +662,7 @@ export async function createSession(req, res) {
           id: `ann-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
           title: `${subject.code} Class Cancelled (${sessionDate})`,
           message: `${subject.name} (${subject.code}) on ${sessionDate} has no class today — ${cleanCancelReason}. No QR attendance check-in is required.`,
-<<<<<<< HEAD
           category: "CANCELLATION",
-=======
-          category: 'CANCELLATION',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
           subjectId: subject.id,
           effectiveDate: sessionDate,
           previousRoom: null,
@@ -973,17 +674,13 @@ export async function createSession(req, res) {
         });
       }
 
-<<<<<<< HEAD
       await db.upsertSessionsToMongo(createdSessions);
       await db.flush();
 
-=======
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       void sendLecturerLeaveAlert({
         subject,
         sessionDate,
         startTime: primarySession.startTime,
-<<<<<<< HEAD
         endTime:
           createdSessions[createdSessions.length - 1]?.endTime ||
           primarySession.endTime,
@@ -992,11 +689,6 @@ export async function createSession(req, res) {
           .map((s) => s.lectureNumber)
           .filter(Boolean)
           .join(" & "),
-=======
-        endTime: createdSessions[createdSessions.length - 1]?.endTime || primarySession.endTime,
-        reason: cleanCancelReason,
-        periodLabel: createdSessions.map((s) => s.lectureNumber).filter(Boolean).join(' & '),
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       }).catch(() => {});
 
       return res.status(201).json({
@@ -1011,20 +703,15 @@ export async function createSession(req, res) {
       });
     }
 
-<<<<<<< HEAD
     const checkinUrl = buildQrCheckinUrl(
       req,
       primarySession.id,
       primarySession.qrSecret,
     );
-=======
-    const checkinUrl = buildQrCheckinUrl(req, primarySession.id, primarySession.qrSecret);
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 
     const qrDataUrl = await QRCode.toDataURL(checkinUrl, {
       width: 480,
       margin: 2,
-<<<<<<< HEAD
       color: { dark: "#0D1424", light: "#ffffff" },
       errorCorrectionLevel: "M",
     });
@@ -1045,12 +732,6 @@ export async function createSession(req, res) {
       });
     }
 
-=======
-      color: { dark: '#0D1424', light: '#ffffff' },
-      errorCorrectionLevel: 'M',
-    });
-
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     void sendClassStartedAlert({
       subject,
       session: primarySession,
@@ -1059,26 +740,14 @@ export async function createSession(req, res) {
       checkinUrl,
     }).catch(() => {});
 
-<<<<<<< HEAD
-=======
-    await db.flush();
-
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     res.status(201).json({
       success: true,
       message:
         createdSessions.length > 1
-<<<<<<< HEAD
           ? `Created ${createdSessions.map((s) => s.lectureNumber || "session").join(" & ")} attendance sessions${
               shouldSyncLinked ? " (1 QR scan marks both Present)." : "."
             }`
           : "Attendance session created successfully.",
-=======
-          ? `Created ${createdSessions.map((s) => s.lectureNumber || 'session').join(' & ')} attendance sessions${
-              shouldSyncLinked ? ' (1 QR scan marks both Present).' : '.'
-            }`
-          : 'Attendance session created successfully.',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       session: primarySession,
       sessions: createdSessions,
       linkedSessions: createdSessions.slice(1),
@@ -1096,23 +765,16 @@ export async function getSessionDetail(req, res) {
   try {
     let session = db.findSessionById(req.params.id);
     if (!session) {
-<<<<<<< HEAD
       session = await db.refreshSessionFromMongo(req.params.id);
     }
     if (!session) {
-=======
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       await db.ensureFreshFromMongo(true);
       session = db.findSessionById(req.params.id);
     }
     if (!session) {
-<<<<<<< HEAD
       return res
         .status(404)
         .json({ success: false, message: "Session not found." });
-=======
-      return res.status(404).json({ success: false, message: 'Session not found.' });
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     }
 
     const subject = db.findSubjectById(session.subjectId);
@@ -1137,7 +799,6 @@ export async function getSessionDetail(req, res) {
     const roster = Array.from(enrolledStudentIds).map((stuId) => {
       const student = allUsers.find((u) => u.id === stuId);
       const rec = sessionRecords.find((r) => r.studentId === stuId);
-<<<<<<< HEAD
       const isEnrolled = enrollments.some(
         (e) => e.studentId === stuId && e.status === "ENROLLED",
       );
@@ -1157,21 +818,6 @@ export async function getSessionDetail(req, res) {
         name: student?.name || "Unknown Student",
         email: student?.email || "N/A",
         phone: student?.phone || "N/A",
-=======
-      const isEnrolled = enrollments.some((e) => e.studentId === stuId && e.status === 'ENROLLED');
-      const joinedDate = student?.joinedDate || null;
-      const isBeforeJoinDate = Boolean(joinedDate && session.sessionDate < joinedDate);
-      const status = rec ? rec.status : 'UNMARKED';
-      const displayCode = rec ? STATUS_CODE_MAP[rec.status] : '-';
-      const sameIpPeers = rec?.ipHash ? Math.max(0, (ipCounts.get(rec.ipHash) || 1) - 1) : 0;
-
-      return {
-        studentId: stuId,
-        studentCode: student?.studentId || 'N/A',
-        name: student?.name || 'Unknown Student',
-        email: student?.email || 'N/A',
-        phone: student?.phone || 'N/A',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         joinedDate,
         isBeforeJoinDate,
         isEnrolled,
@@ -1180,7 +826,6 @@ export async function getSessionDetail(req, res) {
         checkInTime: rec?.checkInTime,
         method: rec?.method,
         notes: rec?.notes,
-<<<<<<< HEAD
         reviewStatus: rec?.reviewStatus || "CLEAR",
         antiProxyFlags: Array.isArray(rec?.antiProxyFlags)
           ? rec.antiProxyFlags
@@ -1193,12 +838,6 @@ export async function getSessionDetail(req, res) {
           typeof rec?.gpsAccuracyMeters === "number"
             ? rec.gpsAccuracyMeters
             : undefined,
-=======
-        reviewStatus: rec?.reviewStatus || 'CLEAR',
-        antiProxyFlags: Array.isArray(rec?.antiProxyFlags) ? rec.antiProxyFlags : [],
-        distanceMeters: typeof rec?.distanceMeters === 'number' ? rec.distanceMeters : undefined,
-        gpsAccuracyMeters: typeof rec?.gpsAccuracyMeters === 'number' ? rec.gpsAccuracyMeters : undefined,
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         deviceTag: rec?.deviceTag || undefined,
         sameIpPeers,
       };
@@ -1210,31 +849,20 @@ export async function getSessionDetail(req, res) {
     let qrDataUrl = null;
     let qrPayload = null;
     let checkinUrl = null;
-<<<<<<< HEAD
     const isExpired =
       Number(session.rotationIntervalSeconds) === 0
         ? false
         : new Date(session.qrExpiresAt).getTime() < Date.now();
 
     if (isMonitor && session.status === "ACTIVE") {
-=======
-    const isExpired = Number(session.rotationIntervalSeconds) === 0 ? false : new Date(session.qrExpiresAt).getTime() < Date.now();
-
-    if (isMonitor && session.status === 'ACTIVE') {
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       checkinUrl = buildQrCheckinUrl(req, session.id, session.qrSecret);
       qrPayload = checkinUrl;
 
       qrDataUrl = await QRCode.toDataURL(checkinUrl, {
         width: 500,
         margin: 2,
-<<<<<<< HEAD
         color: { dark: "#0D1424", light: "#ffffff" },
         errorCorrectionLevel: "M",
-=======
-        color: { dark: '#0D1424', light: '#ffffff' },
-        errorCorrectionLevel: 'M',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       });
     }
 
@@ -1244,23 +872,15 @@ export async function getSessionDetail(req, res) {
           .filter(Boolean)
           .map((ls) => ({
             id: ls.id,
-<<<<<<< HEAD
             lectureNumber: ls.lectureNumber || "",
             startTime: ls.startTime,
             endTime: ls.endTime,
             room: ls.room || subject?.room || "TBA",
-=======
-            lectureNumber: ls.lectureNumber || '',
-            startTime: ls.startTime,
-            endTime: ls.endTime,
-            room: ls.room || subject?.room || 'TBA',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             status: ls.status,
             autoSyncLinkedSessions: Boolean(ls.autoSyncLinkedSessions),
           }))
       : [];
 
-<<<<<<< HEAD
     const gpsCheckMode = GPS_MODES.includes(
       String(session.gpsCheckMode || "").toUpperCase(),
     )
@@ -1270,60 +890,37 @@ export async function getSessionDetail(req, res) {
       gpsCheckMode !== "OFF" &&
       session.gpsLat != null &&
       session.gpsLng != null;
-=======
-    const gpsCheckMode = GPS_MODES.includes(String(session.gpsCheckMode || '').toUpperCase())
-      ? String(session.gpsCheckMode).toUpperCase()
-      : 'OFF';
-    const gpsCheckEnabled = gpsCheckMode !== 'OFF' && session.gpsLat != null && session.gpsLng != null;
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 
     const blockedAttempts = isMonitor
       ? db
           .getAuditLogs()
-<<<<<<< HEAD
           .filter(
             (log) =>
               log.sessionId === session.id &&
               log.action === "PROXY_ATTEMPT_BLOCKED",
           )
-=======
-          .filter((log) => log.sessionId === session.id && log.action === 'PROXY_ATTEMPT_BLOCKED')
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
           .slice(0, 20)
           .map((log) => ({
             id: log.id,
             studentId: log.studentId,
-<<<<<<< HEAD
             studentName: log.studentName || "Unknown Student",
             code: log.code || "BLOCKED",
-=======
-            studentName: log.studentName || 'Unknown Student',
-            code: log.code || 'BLOCKED',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             reason: log.reason,
             timestamp: log.timestamp,
           }))
       : [];
 
-<<<<<<< HEAD
     const flaggedCount = sessionRecords.filter(
       (r) => r.reviewStatus === "FLAGGED",
     ).length;
-=======
-    const flaggedCount = sessionRecords.filter((r) => r.reviewStatus === 'FLAGGED').length;
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 
     const makeUpSession = session.makeUpSessionId
       ? buildCompactSessionSummary(db.findSessionById(session.makeUpSessionId))
       : null;
     const makeUpForSession = session.makeUpForSessionId
-<<<<<<< HEAD
       ? buildCompactSessionSummary(
           db.findSessionById(session.makeUpForSessionId),
         )
-=======
-      ? buildCompactSessionSummary(db.findSessionById(session.makeUpForSessionId))
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       : null;
 
     const visibleRoster = isMonitor
@@ -1347,7 +944,6 @@ export async function getSessionDetail(req, res) {
             }),
         gpsCheckMode,
         gpsCheckEnabled,
-<<<<<<< HEAD
         gpsRadiusMeters: Number.isFinite(Number(session.gpsRadiusMeters))
           ? Number(session.gpsRadiusMeters)
           : 200,
@@ -1360,29 +956,15 @@ export async function getSessionDetail(req, res) {
         linkedSessionIds: Array.isArray(session.linkedSessionIds)
           ? session.linkedSessionIds
           : [],
-=======
-        gpsRadiusMeters: Number.isFinite(Number(session.gpsRadiusMeters)) ? Number(session.gpsRadiusMeters) : 200,
-        subjectCode: subject?.code || 'N/A',
-        subjectName: subject?.name || 'Class Session',
-        room: session.room || subject?.room || 'TBA',
-        lecturer: subject?.lecturer || 'TBA',
-        isExpired,
-        autoSyncLinkedSessions: Boolean(session.autoSyncLinkedSessions),
-        linkedSessionIds: Array.isArray(session.linkedSessionIds) ? session.linkedSessionIds : [],
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         isMakeUp: Boolean(session.isMakeUp),
         makeUpForSessionId: session.makeUpForSessionId || null,
         makeUpForDate: session.makeUpForDate || null,
         makeUpForTopic: session.makeUpForTopic || null,
         makeUpForSession,
         makeUpSessionId: session.makeUpSessionId || null,
-<<<<<<< HEAD
         makeUpSessionIds: Array.isArray(session.makeUpSessionIds)
           ? session.makeUpSessionIds
           : [],
-=======
-        makeUpSessionIds: Array.isArray(session.makeUpSessionIds) ? session.makeUpSessionIds : [],
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         makeUpSession,
       },
       linkedSessions,
@@ -1393,7 +975,6 @@ export async function getSessionDetail(req, res) {
       blockedAttempts,
       summary: {
         totalStudents: roster.length,
-<<<<<<< HEAD
         present: sessionRecords.filter(
           (r) => r.status === ATTENDANCE_STATUS.PRESENT,
         ).length,
@@ -1412,14 +993,6 @@ export async function getSessionDetail(req, res) {
         notJoined: roster.filter(
           (r) => r.status === "UNMARKED" && r.isBeforeJoinDate,
         ).length,
-=======
-        present: sessionRecords.filter((r) => r.status === ATTENDANCE_STATUS.PRESENT).length,
-        permission: sessionRecords.filter((r) => r.status === ATTENDANCE_STATUS.PERMISSION).length,
-        excused: sessionRecords.filter((r) => r.status === ATTENDANCE_STATUS.EXCUSED).length,
-        absent: sessionRecords.filter((r) => r.status === ATTENDANCE_STATUS.ABSENT).length,
-        unmarked: roster.filter((r) => r.status === 'UNMARKED' && !r.isBeforeJoinDate).length,
-        notJoined: roster.filter((r) => r.status === 'UNMARKED' && r.isBeforeJoinDate).length,
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         flagged: flaggedCount,
         blockedAttempts: blockedAttempts.length,
       },
@@ -1433,29 +1006,19 @@ export async function refreshQr(req, res) {
   try {
     let session = db.findSessionById(req.params.id);
     if (!session) {
-<<<<<<< HEAD
       session = await db.refreshSessionFromMongo(req.params.id);
     }
     if (!session) {
-=======
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       await db.ensureFreshFromMongo(true);
       session = db.findSessionById(req.params.id);
     }
     if (!session) {
-<<<<<<< HEAD
       return res
         .status(404)
         .json({ success: false, message: "Session not found." });
     }
 
     if (session.status === "CLOSED" || session.status === "CANCELLED") {
-=======
-      return res.status(404).json({ success: false, message: 'Session not found.' });
-    }
-
-    if (session.status === 'CLOSED' || session.status === 'CANCELLED') {
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       return res.status(400).json({
         success: false,
         message: `Cannot rotate QR code on a ${session.status.toLowerCase()} attendance session.`,
@@ -1466,43 +1029,30 @@ export async function refreshQr(req, res) {
     const { rotationSeconds, extendMinutes } = req.body;
     let durationSeconds = 45;
 
-<<<<<<< HEAD
     if (
       rotationSeconds !== undefined &&
       rotationSeconds !== null &&
       rotationSeconds !== ""
     ) {
-=======
-    if (rotationSeconds !== undefined && rotationSeconds !== null && rotationSeconds !== '') {
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       const parsedRotation = Number(rotationSeconds);
       if (parsedRotation === 0) {
         durationSeconds = 0;
       } else if (Number.isFinite(parsedRotation) && parsedRotation > 0) {
-<<<<<<< HEAD
         durationSeconds = Math.max(
           20,
           Math.min(600, Math.round(parsedRotation)),
         );
-=======
-        durationSeconds = Math.max(20, Math.min(600, Math.round(parsedRotation)));
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       }
     } else if (extendMinutes) {
       const parsedExtend = Number(extendMinutes);
       if (Number.isFinite(parsedExtend) && parsedExtend > 0) {
         durationSeconds = Math.round(parsedExtend * 60);
       }
-<<<<<<< HEAD
     } else if (typeof session.rotationIntervalSeconds === "number") {
-=======
-    } else if (typeof session.rotationIntervalSeconds === 'number') {
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       durationSeconds = session.rotationIntervalSeconds;
     }
 
     // Cryptographic new secret & fresh 6-digit secret verification code
-<<<<<<< HEAD
     const newSecret = crypto.randomBytes(24).toString("base64url");
     const newSecretCode = String(Math.floor(100000 + Math.random() * 900000));
     const newSecretCodeHash = crypto
@@ -1514,14 +1064,6 @@ export async function refreshQr(req, res) {
     const previousGraceUntil = new Date(
       Date.now() + 2 * 60 * 1000,
     ).toISOString();
-=======
-    const newSecret = crypto.randomBytes(24).toString('base64url');
-    const newSecretCode = String(Math.floor(100000 + Math.random() * 900000));
-    const newSecretCodeHash = crypto.createHash('sha256').update(newSecretCode).digest('hex');
-    const newExpiresAt = computeQrExpiresAt(Date.now(), durationSeconds);
-
-    const previousGraceUntil = new Date(Date.now() + 2 * 60 * 1000).toISOString();
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     const updated = db.updateSession(session.id, {
       previousQrSecret: session.qrSecret || null,
       previousSecretCodeHash: session.secretCodeHash || null,
@@ -1538,22 +1080,13 @@ export async function refreshQr(req, res) {
     const qrDataUrl = await QRCode.toDataURL(checkinUrl, {
       width: 500,
       margin: 2,
-<<<<<<< HEAD
       color: { dark: "#0D1424", light: "#ffffff" },
       errorCorrectionLevel: "M",
-=======
-      color: { dark: '#0D1424', light: '#ffffff' },
-      errorCorrectionLevel: 'M',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     });
 
     res.json({
       success: true,
-<<<<<<< HEAD
       message: "QR code refreshed and rotated successfully.",
-=======
-      message: 'QR code refreshed and rotated successfully.',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       session: updated,
       secretCode: newSecretCode,
       qrDataUrl,
@@ -1576,12 +1109,8 @@ export async function studentCheckin(req, res) {
     if (user.role !== ROLES.STUDENT) {
       return res.status(403).json({
         success: false,
-<<<<<<< HEAD
         message:
           "Only registered students are eligible to submit QR attendance.",
-=======
-        message: 'Only registered students are eligible to submit QR attendance.',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       });
     }
 
@@ -1589,29 +1118,21 @@ export async function studentCheckin(req, res) {
     if (user.isActive === false) {
       return res.status(403).json({
         success: false,
-<<<<<<< HEAD
         message:
           "Your student account is deactivated. Please contact the Class Monitor.",
-=======
-        message: 'Your student account is deactivated. Please contact the Class Monitor.',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       });
     }
 
     // 3. Session existence and status
     let session = db.findSessionById(sessionId);
     if (!session) {
-<<<<<<< HEAD
       session = await db.refreshSessionFromMongo(sessionId);
     }
     if (!session) {
-=======
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       await db.ensureFreshFromMongo(true);
       session = db.findSessionById(sessionId);
     }
     if (!session) {
-<<<<<<< HEAD
       return res
         .status(404)
         .json({ success: false, message: "Attendance session not found." });
@@ -1628,72 +1149,39 @@ export async function studentCheckin(req, res) {
       return res.status(400).json({
         success: false,
         message: "Attendance session has been closed by the Class Monitor.",
-=======
-      return res.status(404).json({ success: false, message: 'Attendance session not found.' });
-    }
-
-    if (session.status === 'CANCELLED') {
-      return res.status(400).json({
-        success: false,
-        message: `This class session was cancelled (${session.cancellationReason || 'Lecturer on leave'}). No check-in is required.`,
-      });
-    }
-
-    if (session.status === 'CLOSED') {
-      return res.status(400).json({
-        success: false,
-        message: 'Attendance session has been closed by the Class Monitor.',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       });
     }
 
     // 4. Enrollment Check (Critical Requirement!)
-<<<<<<< HEAD
     const isEnrolled = db.isStudentEnrolled(
       user.id,
       session.subjectId,
       session.semesterId,
     );
-=======
-    const isEnrolled = db.isStudentEnrolled(user.id, session.subjectId, session.semesterId);
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     const subject = db.findSubjectById(session.subjectId);
 
     if (!isEnrolled) {
       return res.status(403).json({
         success: false,
-<<<<<<< HEAD
         message: `You are not enrolled in ${subject?.code || "this course"} (${
           subject?.name || "Class"
-=======
-        message: `You are not enrolled in ${subject?.code || 'this course'} (${
-          subject?.name || 'Class'
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         }). Only enrolled students can record attendance.`,
       });
     }
 
     // 5. QR Token & Secret Code Verification (with 2-minute rotation grace window)
     const { qrSecret, secretCode } = req.body;
-<<<<<<< HEAD
     const requestedSource = String(req.body?.source || "").toUpperCase();
     const nowMs = Date.now();
     const inRotationGrace = Boolean(
       session.previousQrExpiresAt &&
       new Date(session.previousQrExpiresAt).getTime() >= nowMs,
-=======
-    const requestedSource = String(req.body?.source || '').toUpperCase();
-    const nowMs = Date.now();
-    const inRotationGrace = Boolean(
-      session.previousQrExpiresAt && new Date(session.previousQrExpiresAt).getTime() >= nowMs
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     );
 
     const matchesSessionSecret = (targetSession, rawCode) => {
       if (!targetSession || !rawCode) return false;
       const cleanCode = String(rawCode).trim().toUpperCase();
       if (!cleanCode) return false;
-<<<<<<< HEAD
       const codeHash = crypto
         .createHash("sha256")
         .update(cleanCode)
@@ -1717,15 +1205,6 @@ export async function studentCheckin(req, res) {
         targetSession.previousSecretCodeHash &&
         codeHash === targetSession.previousSecretCodeHash
       ) {
-=======
-      const codeHash = crypto.createHash('sha256').update(cleanCode).digest('hex');
-      if (targetSession.secretCode && cleanCode === String(targetSession.secretCode).toUpperCase()) return true;
-      if (targetSession.secretCodeHash && codeHash === targetSession.secretCodeHash) return true;
-      const targetInGrace = Boolean(
-        targetSession.previousQrExpiresAt && new Date(targetSession.previousQrExpiresAt).getTime() >= nowMs
-      );
-      if (targetInGrace && targetSession.previousSecretCodeHash && codeHash === targetSession.previousSecretCodeHash) {
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         return true;
       }
       return false;
@@ -1733,23 +1212,15 @@ export async function studentCheckin(req, res) {
 
     const matchesSecretCode = (rawCode) => {
       if (matchesSessionSecret(session, rawCode)) return true;
-<<<<<<< HEAD
       if (
         session.autoSyncLinkedSessions &&
         Array.isArray(session.linkedSessionIds)
       ) {
-=======
-      if (session.autoSyncLinkedSessions && Array.isArray(session.linkedSessionIds)) {
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         return session.linkedSessionIds.some((linkedId) => {
           const linked = db.findSessionById(linkedId);
           return (
             linked &&
-<<<<<<< HEAD
             linked.status === "ACTIVE" &&
-=======
-            linked.status === 'ACTIVE' &&
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             linked.subjectId === session.subjectId &&
             linked.sessionDate === session.sessionDate &&
             matchesSessionSecret(linked, rawCode)
@@ -1759,18 +1230,13 @@ export async function studentCheckin(req, res) {
       return false;
     };
 
-<<<<<<< HEAD
     const isSecretCodeOnly =
       requestedSource === "SECRET_CODE" && Boolean(secretCode);
-=======
-    const isSecretCodeOnly = requestedSource === 'SECRET_CODE' && Boolean(secretCode);
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 
     if (isSecretCodeOnly) {
       if (!matchesSecretCode(secretCode)) {
         return res.status(400).json({
           success: false,
-<<<<<<< HEAD
           message:
             "Invalid secret verification code. Please enter the current 6-digit code shown on the screen.",
         });
@@ -1784,43 +1250,25 @@ export async function studentCheckin(req, res) {
         qrSecret &&
         session.previousQrSecret &&
         qrSecret === session.previousQrSecret,
-=======
-          message: 'Invalid secret verification code. Please enter the current 6-digit code shown on the screen.',
-        });
-      }
-    } else {
-      const matchesCurrentQr = Boolean(qrSecret && qrSecret === session.qrSecret);
-      const matchesGraceQr = Boolean(
-        inRotationGrace && qrSecret && session.previousQrSecret && qrSecret === session.previousQrSecret
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       );
 
       if (!matchesCurrentQr && !matchesGraceQr) {
         return res.status(400).json({
           success: false,
-<<<<<<< HEAD
           message:
             "Outdated or invalid QR token. Please scan the current code displayed on the monitor screen.",
-=======
-          message: 'Outdated or invalid QR token. Please scan the current code displayed on the monitor screen.',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         });
       }
 
       if (session.secretCode && secretCode && !matchesSecretCode(secretCode)) {
         return res.status(400).json({
           success: false,
-<<<<<<< HEAD
           message:
             "Invalid secret verification code. Please enter the current 6-digit code shown on the screen.",
-=======
-          message: 'Invalid secret verification code. Please enter the current 6-digit code shown on the screen.',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         });
       }
     }
 
-<<<<<<< HEAD
     const resolvedRoom = session.room || subject?.room || "Hall";
 
     // Helper: sync Present (Pr) to unmarked active linked periods (e.g. P1 <-> P2) when autoSyncLinkedSessions is ON
@@ -1831,14 +1279,6 @@ export async function studentCheckin(req, res) {
         !Array.isArray(session.linkedSessionIds) ||
         session.linkedSessionIds.length === 0
       ) {
-=======
-    const resolvedRoom = session.room || subject?.room || 'Hall';
-
-    // Helper: sync Present (Pr) to unmarked active linked periods (e.g. P1 <-> P2) when autoSyncLinkedSessions is ON
-    const syncLinkedPeriods = (cleanSourceMethod, checkInIso, meta = {}) => {
-      const synced = [session.lectureNumber || 'P1'];
-      if (!session.autoSyncLinkedSessions || !Array.isArray(session.linkedSessionIds) || session.linkedSessionIds.length === 0) {
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         return synced;
       }
 
@@ -1846,11 +1286,7 @@ export async function studentCheckin(req, res) {
         const linkedSession = db.findSessionById(linkedId);
         if (
           !linkedSession ||
-<<<<<<< HEAD
           linkedSession.status !== "ACTIVE" ||
-=======
-          linkedSession.status !== 'ACTIVE' ||
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
           linkedSession.subjectId !== session.subjectId ||
           linkedSession.sessionDate !== session.sessionDate
         ) {
@@ -1865,17 +1301,12 @@ export async function studentCheckin(req, res) {
             studentId: user.id,
             status: ATTENDANCE_STATUS.PRESENT,
             method: cleanSourceMethod,
-<<<<<<< HEAD
             notes: `Auto-marked Present via ${session.lectureNumber || "P1"} QR check-in`,
-=======
-            notes: `Auto-marked Present via ${session.lectureNumber || 'P1'} QR check-in`,
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             checkInTime: checkInIso,
             updatedAt: checkInIso,
             deviceHash: meta.deviceHash || undefined,
             deviceTag: meta.deviceTag || undefined,
             ipHash: meta.ipHash || undefined,
-<<<<<<< HEAD
             distanceMeters:
               typeof meta.distanceMeters === "number"
                 ? meta.distanceMeters
@@ -1892,39 +1323,21 @@ export async function studentCheckin(req, res) {
           linkedRec.receiptCode = computeReceiptCode(linkedRec);
           db.setAttendanceRecord(linkedRec);
           synced.push(linkedSession.lectureNumber || "P2");
-=======
-            distanceMeters: typeof meta.distanceMeters === 'number' ? meta.distanceMeters : undefined,
-            gpsAccuracyMeters: typeof meta.gpsAccuracyMeters === 'number' ? meta.gpsAccuracyMeters : undefined,
-            reviewStatus: meta.reviewStatus || 'CLEAR',
-            antiProxyFlags: Array.isArray(meta.antiProxyFlags) ? meta.antiProxyFlags : [],
-          };
-          linkedRec.receiptCode = computeReceiptCode(linkedRec);
-          db.setAttendanceRecord(linkedRec);
-          synced.push(linkedSession.lectureNumber || 'P2');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         }
       }
       return synced;
     };
 
-<<<<<<< HEAD
     const allowedSources = ["DEEP_LINK", "QR_SCAN", "SECRET_CODE"];
     const cleanSource = allowedSources.includes(
       String(req.body?.source || "").toUpperCase(),
     )
       ? String(req.body.source).toUpperCase()
       : "QR_SCAN";
-=======
-    const allowedSources = ['DEEP_LINK', 'QR_SCAN', 'SECRET_CODE'];
-    const cleanSource = allowedSources.includes(String(req.body?.source || '').toUpperCase())
-      ? String(req.body.source).toUpperCase()
-      : 'QR_SCAN';
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 
     // 7. Duplicate Check-in Prevention (Idempotency)
     const existing = db.findRecord(sessionId, user.id);
     if (existing) {
-<<<<<<< HEAD
       const existingCheckInIso =
         existing.checkInTime || existing.updatedAt || new Date().toISOString();
       const newlySynced =
@@ -1941,20 +1354,10 @@ export async function studentCheckin(req, res) {
         newlySynced.length > 1
           ? ` (also synced ${newlySynced.slice(1).join(" & ")})`
           : "";
-=======
-      const existingCheckInIso = existing.checkInTime || existing.updatedAt || new Date().toISOString();
-      const newlySynced =
-        existing.status === ATTENDANCE_STATUS.PRESENT
-          ? syncLinkedPeriods(existing.method || cleanSource, existingCheckInIso, existing)
-          : [];
-      const existingReceiptCode = existing.receiptCode || computeReceiptCode(existing);
-      const syncedExtra = newlySynced.length > 1 ? ` (also synced ${newlySynced.slice(1).join(' & ')})` : '';
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       return res.status(200).json({
         success: true,
         alreadyRecorded: true,
         message: `Attendance was already recorded as ${STATUS_CODE_MAP[existing.status]} at ${
-<<<<<<< HEAD
           existing.checkInTime
             ? new Date(existing.checkInTime).toLocaleTimeString()
             : "earlier"
@@ -1972,27 +1375,11 @@ export async function studentCheckin(req, res) {
         subjectCode: subject?.code || "N/A",
         subjectName: subject?.name || "Class Session",
         topic: session.topic || "Class Session",
-=======
-          existing.checkInTime ? new Date(existing.checkInTime).toLocaleTimeString() : 'earlier'
-        }.${syncedExtra}`,
-        record: sanitizeRecordForClient({ ...existing, receiptCode: existingReceiptCode }),
-        receiptCode: existingReceiptCode,
-        syncedPeriods: newlySynced,
-        reviewStatus: existing.reviewStatus || 'CLEAR',
-        antiProxyFlags: Array.isArray(existing.antiProxyFlags) ? existing.antiProxyFlags : [],
-        subjectCode: subject?.code || 'N/A',
-        subjectName: subject?.name || 'Class Session',
-        topic: session.topic || 'Class Session',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         room: resolvedRoom,
         sessionDate: session.sessionDate,
         startTime: session.startTime,
         endTime: session.endTime,
-<<<<<<< HEAD
         lecturer: subject?.lecturer || "TBA",
-=======
-        lecturer: subject?.lecturer || 'TBA',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         checkInTime: existingCheckInIso,
       });
     }
@@ -2005,7 +1392,6 @@ export async function studentCheckin(req, res) {
 
     if (deviceInfo) {
       const checkSessionIds = [sessionId];
-<<<<<<< HEAD
       if (
         session.autoSyncLinkedSessions &&
         Array.isArray(session.linkedSessionIds)
@@ -2017,12 +1403,6 @@ export async function studentCheckin(req, res) {
             ls.subjectId === session.subjectId &&
             ls.sessionDate === session.sessionDate
           ) {
-=======
-      if (session.autoSyncLinkedSessions && Array.isArray(session.linkedSessionIds)) {
-        for (const lid of session.linkedSessionIds) {
-          const ls = db.findSessionById(lid);
-          if (ls && ls.subjectId === session.subjectId && ls.sessionDate === session.sessionDate) {
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             checkSessionIds.push(lid);
           }
         }
@@ -2030,73 +1410,48 @@ export async function studentCheckin(req, res) {
 
       const conflictingRecord = checkSessionIds
         .flatMap((sid) => db.getRecordsBySession(sid))
-<<<<<<< HEAD
         .find(
           (r) =>
             r.deviceHash === deviceInfo.deviceHash &&
             r.studentId !== user.id &&
             r.status === ATTENDANCE_STATUS.PRESENT,
         );
-=======
-        .find((r) => r.deviceHash === deviceInfo.deviceHash && r.studentId !== user.id && r.status === ATTENDANCE_STATUS.PRESENT);
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 
       if (conflictingRecord) {
         const blockerNow = new Date().toISOString();
         const ownerUser = db.findUserById(conflictingRecord.studentId);
         db.addAuditLog({
           id: `aud-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-<<<<<<< HEAD
           action: "PROXY_ATTEMPT_BLOCKED",
           code: "DEVICE_ALREADY_USED",
-=======
-          action: 'PROXY_ATTEMPT_BLOCKED',
-          code: 'DEVICE_ALREADY_USED',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
           sessionId,
           studentId: user.id,
           studentName: user.nameEnglish || user.name,
           changedById: user.id,
           changedByName: user.nameEnglish || user.name,
           reason: `Blocked same-device check-in (${deviceInfo.deviceTag}) already used by ${
-<<<<<<< HEAD
             ownerUser?.nameEnglish ||
             ownerUser?.name ||
             conflictingRecord.studentId
-=======
-            ownerUser?.nameEnglish || ownerUser?.name || conflictingRecord.studentId
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
           }.`,
           timestamp: blockerNow,
         });
 
         return res.status(403).json({
           success: false,
-<<<<<<< HEAD
           code: "DEVICE_ALREADY_USED",
           message:
             "This device was already used to check in another student for this session. Each student must check in from their own device, or ask the Class Monitor to mark you manually.",
-=======
-          code: 'DEVICE_ALREADY_USED',
-          message:
-            'This device was already used to check in another student for this session. Each student must check in from their own device, or ask the Class Monitor to mark you manually.',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         });
       }
     } else if (req.body?.deviceId !== undefined) {
       antiProxyFlags.push({
-<<<<<<< HEAD
         code: "INVALID_DEVICE_ID",
         label: "Unrecognized device identifier",
-=======
-        code: 'INVALID_DEVICE_ID',
-        label: 'Unrecognized device identifier',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       });
     }
 
     // (b) Optional Per-Session GPS Radius Verification
-<<<<<<< HEAD
     const gpsMode = GPS_MODES.includes(
       String(session.gpsCheckMode || "").toUpperCase(),
     )
@@ -2104,12 +1459,6 @@ export async function studentCheckin(req, res) {
       : "OFF";
     const gpsConfigured =
       gpsMode !== "OFF" && session.gpsLat != null && session.gpsLng != null;
-=======
-    const gpsMode = GPS_MODES.includes(String(session.gpsCheckMode || '').toUpperCase())
-      ? String(session.gpsCheckMode).toUpperCase()
-      : 'OFF';
-    const gpsConfigured = gpsMode !== 'OFF' && session.gpsLat != null && session.gpsLng != null;
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     let distanceMeters;
     let gpsAccuracyMeters;
 
@@ -2117,7 +1466,6 @@ export async function studentCheckin(req, res) {
       const rawLoc = req.body?.location;
       const lat = rawLoc && rawLoc.lat !== undefined ? Number(rawLoc.lat) : NaN;
       const lng = rawLoc && rawLoc.lng !== undefined ? Number(rawLoc.lng) : NaN;
-<<<<<<< HEAD
       const acc =
         rawLoc && rawLoc.accuracyMeters !== undefined
           ? Number(rawLoc.accuracyMeters)
@@ -2150,70 +1498,31 @@ export async function studentCheckin(req, res) {
         distanceMeters = Math.round(
           calculateDistanceMeters(session.gpsLat, session.gpsLng, lat, lng),
         );
-=======
-      const acc = rawLoc && rawLoc.accuracyMeters !== undefined ? Number(rawLoc.accuracyMeters) : NaN;
-      const hasValidLoc =
-        Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
-      const radiusMeters = Number.isFinite(Number(session.gpsRadiusMeters)) ? Number(session.gpsRadiusMeters) : 200;
-
-      if (!hasValidLoc) {
-        if (gpsMode === 'STRICT') {
-          return res.status(400).json({
-            success: false,
-            code: 'GPS_REQUIRED',
-            message:
-              'Classroom location verification is enabled for this session. Please allow location access and try checking in again.',
-          });
-        }
-        antiProxyFlags.push({
-          code: 'GPS_UNAVAILABLE',
-          label: 'Location not shared during check-in',
-        });
-      } else {
-        distanceMeters = Math.round(calculateDistanceMeters(session.gpsLat, session.gpsLng, lat, lng));
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         if (Number.isFinite(acc) && acc >= 0) {
           gpsAccuracyMeters = Math.round(acc);
         }
 
         if (distanceMeters > radiusMeters) {
-<<<<<<< HEAD
           if (gpsMode === "STRICT") {
             const blockerNow = new Date().toISOString();
             db.addAuditLog({
               id: `aud-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
               action: "PROXY_ATTEMPT_BLOCKED",
               code: "OUT_OF_RANGE",
-=======
-          if (gpsMode === 'STRICT') {
-            const blockerNow = new Date().toISOString();
-            db.addAuditLog({
-              id: `aud-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-              action: 'PROXY_ATTEMPT_BLOCKED',
-              code: 'OUT_OF_RANGE',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
               sessionId,
               studentId: user.id,
               studentName: user.nameEnglish || user.name,
               changedById: user.id,
               changedByName: user.nameEnglish || user.name,
               reason: `Blocked out-of-range check-in: ${distanceMeters}m from classroom (limit ${radiusMeters}m${
-<<<<<<< HEAD
                 gpsAccuracyMeters ? `, ±${gpsAccuracyMeters}m` : ""
-=======
-                gpsAccuracyMeters ? `, ±${gpsAccuracyMeters}m` : ''
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
               }).`,
               timestamp: blockerNow,
             });
 
             return res.status(403).json({
               success: false,
-<<<<<<< HEAD
               code: "OUT_OF_RANGE",
-=======
-              code: 'OUT_OF_RANGE',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
               distanceMeters,
               radiusMeters,
               message: `You appear to be ${distanceMeters}m away from the classroom (allowed radius: ${radiusMeters}m). Move closer to the room or ask the Class Monitor to verify you.`,
@@ -2221,11 +1530,7 @@ export async function studentCheckin(req, res) {
           }
 
           antiProxyFlags.push({
-<<<<<<< HEAD
             code: "OUT_OF_RANGE",
-=======
-            code: 'OUT_OF_RANGE',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             label: `Outside classroom radius (${distanceMeters}m away, limit ${radiusMeters}m)`,
             distanceMeters,
             radiusMeters,
@@ -2234,11 +1539,7 @@ export async function studentCheckin(req, res) {
       }
     }
 
-<<<<<<< HEAD
     const reviewStatus = antiProxyFlags.length > 0 ? "FLAGGED" : "CLEAR";
-=======
-    const reviewStatus = antiProxyFlags.length > 0 ? 'FLAGGED' : 'CLEAR';
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 
     // 8. Create attendance record with strict status PRESENT (Pr) and cryptographic receipt code
     const checkInTime = new Date().toISOString();
@@ -2261,7 +1562,6 @@ export async function studentCheckin(req, res) {
     newRecord.receiptCode = computeReceiptCode(newRecord);
 
     db.setAttendanceRecord(newRecord);
-<<<<<<< HEAD
     const syncedPeriods = syncLinkedPeriods(
       cleanSource,
       checkInTime,
@@ -2275,15 +1575,6 @@ export async function studentCheckin(req, res) {
     const successMsg =
       syncedPeriods.length > 1
         ? `Attendance recorded successfully for ${syncedPeriods.join(" & ")}: Present (Pr)${flaggedNote}`
-=======
-    const syncedPeriods = syncLinkedPeriods(cleanSource, checkInTime, newRecord);
-
-    const flaggedNote =
-      reviewStatus === 'FLAGGED' ? ' (flagged for Class Monitor verification)' : '';
-    const successMsg =
-      syncedPeriods.length > 1
-        ? `Attendance recorded successfully for ${syncedPeriods.join(' & ')}: Present (Pr)${flaggedNote}`
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         : `Attendance recorded successfully: Present (Pr)${flaggedNote}`;
 
     res.status(201).json({
@@ -2295,24 +1586,14 @@ export async function studentCheckin(req, res) {
       reviewStatus,
       antiProxyFlags,
       distanceMeters,
-<<<<<<< HEAD
       subjectCode: subject?.code || "N/A",
       subjectName: subject?.name || "Class Session",
       topic: session.topic || "Class Session",
-=======
-      subjectCode: subject?.code || 'N/A',
-      subjectName: subject?.name || 'Class Session',
-      topic: session.topic || 'Class Session',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       room: resolvedRoom,
       sessionDate: session.sessionDate,
       startTime: session.startTime,
       endTime: session.endTime,
-<<<<<<< HEAD
       lecturer: subject?.lecturer || "TBA",
-=======
-      lecturer: subject?.lecturer || 'TBA',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       checkInTime: newRecord.checkInTime,
     });
   } catch (err) {
@@ -2323,16 +1604,11 @@ export async function studentCheckin(req, res) {
 export async function manualOverride(req, res) {
   try {
     const sessionId = req.params.id;
-<<<<<<< HEAD
     const { studentId, status, notes, reason, applyToLinked } = req.body;
-=======
-    const { studentId, status, notes, reason } = req.body;
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 
     if (!studentId || !status) {
       return res.status(400).json({
         success: false,
-<<<<<<< HEAD
         message: "Student ID and status are required.",
       });
     }
@@ -2343,17 +1619,6 @@ export async function manualOverride(req, res) {
         success: false,
         message:
           "A mandatory justification reason is required for manual attendance override.",
-=======
-        message: 'Student ID and status are required.',
-      });
-    }
-
-    const cleanReason = (reason || notes || '').trim();
-    if (!cleanReason) {
-      return res.status(400).json({
-        success: false,
-        message: 'A mandatory justification reason is required for manual attendance override.',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       });
     }
 
@@ -2361,7 +1626,6 @@ export async function manualOverride(req, res) {
     if (!allowedStatuses.includes(status)) {
       return res.status(400).json({
         success: false,
-<<<<<<< HEAD
         message: `Invalid status. Must be one of: ${allowedStatuses.join(", ")}`,
       });
     }
@@ -2380,26 +1644,11 @@ export async function manualOverride(req, res) {
         success: false,
         message:
           "Cannot update student attendance on a cancelled (No Class) session.",
-=======
-        message: `Invalid status. Must be one of: ${allowedStatuses.join(', ')}`,
-      });
-    }
-
-    const session = db.findSessionById(sessionId);
-    if (!session) {
-      return res.status(404).json({ success: false, message: 'Session not found.' });
-    }
-    if (session.status === 'CANCELLED') {
-      return res.status(400).json({
-        success: false,
-        message: 'Cannot update student attendance on a cancelled (No Class) session.',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       });
     }
 
     const student = db.findUserById(studentId);
     if (!student) {
-<<<<<<< HEAD
       return res
         .status(404)
         .json({ success: false, message: "Student not found." });
@@ -2408,20 +1657,12 @@ export async function manualOverride(req, res) {
     const nowIso = new Date().toISOString();
     const existing = db.findRecord(sessionId, studentId);
     const previousStatus = existing ? existing.status : "UNMARKED";
-=======
-      return res.status(404).json({ success: false, message: 'Student not found.' });
-    }
-
-    const existing = db.findRecord(sessionId, studentId);
-    const previousStatus = existing ? existing.status : 'UNMARKED';
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 
     const updatedRecord = {
       id: existing ? existing.id : `rec-${sessionId}-${studentId}`,
       sessionId,
       studentId,
       status,
-<<<<<<< HEAD
       method: "MANUAL_MONITOR",
       notes: cleanReason,
       updatedAt: nowIso,
@@ -2429,12 +1670,6 @@ export async function manualOverride(req, res) {
         status === ATTENDANCE_STATUS.PRESENT
           ? existing?.checkInTime || nowIso
           : undefined,
-=======
-      method: 'MANUAL_MONITOR',
-      notes: cleanReason,
-      updatedAt: new Date().toISOString(),
-      checkInTime: status === ATTENDANCE_STATUS.PRESENT ? existing?.checkInTime || new Date().toISOString() : undefined,
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     };
 
     db.setAttendanceRecord(updatedRecord);
@@ -2450,16 +1685,11 @@ export async function manualOverride(req, res) {
       changedById: req.user.id,
       changedByName: getActorLabel(req.user),
       reason: cleanReason,
-<<<<<<< HEAD
       timestamp: nowIso,
-=======
-      timestamp: new Date().toISOString(),
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     };
 
     db.addAuditLog(auditLog);
 
-<<<<<<< HEAD
     // Optional: also mirror this manual correction to linked sibling session(s) (P1 <-> P2)
     let linkedUpdatedCount = 0;
     const syncedLabels = [];
@@ -2707,13 +1937,6 @@ export async function copyAttendanceToLinked(req, res) {
       targetSessionId: target.id,
       sourceLabel,
       targetLabel,
-=======
-    res.json({
-      success: true,
-      message: `Attendance updated to ${STATUS_CODE_MAP[status]} (${status}).`,
-      record: updatedRecord,
-      auditLog,
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -2726,7 +1949,6 @@ export async function finalizeSession(req, res) {
     const session = db.findSessionById(sessionId);
 
     if (!session) {
-<<<<<<< HEAD
       return res
         .status(404)
         .json({ success: false, message: "Session not found." });
@@ -2735,14 +1957,6 @@ export async function finalizeSession(req, res) {
       return res.status(400).json({
         success: false,
         message: "Cannot finalize a cancelled (No Class) session.",
-=======
-      return res.status(404).json({ success: false, message: 'Session not found.' });
-    }
-    if (session.status === 'CANCELLED') {
-      return res.status(400).json({
-        success: false,
-        message: 'Cannot finalize a cancelled (No Class) session.',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       });
     }
 
@@ -2758,19 +1972,11 @@ export async function finalizeSession(req, res) {
       .getLeaveRequests()
       .filter(
         (r) =>
-<<<<<<< HEAD
           r.status === "APPROVED" &&
           (r.sessionId === sessionId ||
             (!r.sessionId &&
               r.subjectId === session.subjectId &&
               r.targetDate === session.sessionDate)),
-=======
-          r.status === 'APPROVED' &&
-          (r.sessionId === sessionId ||
-            (!r.sessionId &&
-              r.subjectId === session.subjectId &&
-              r.targetDate === session.sessionDate))
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       );
 
     for (const enr of enrollments) {
@@ -2782,27 +1988,17 @@ export async function finalizeSession(req, res) {
           skippedPreJoinCount++;
           continue;
         }
-<<<<<<< HEAD
         const matchedRequest = approvedRequests.find(
           (r) => r.studentId === enr.studentId,
         );
         if (matchedRequest) {
           const statusCode = STATUS_CODE_MAP[matchedRequest.requestType] || "P";
-=======
-        const matchedRequest = approvedRequests.find((r) => r.studentId === enr.studentId);
-        if (matchedRequest) {
-          const statusCode = STATUS_CODE_MAP[matchedRequest.requestType] || 'P';
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
           db.setAttendanceRecord({
             id: `rec-${sessionId}-${enr.studentId}`,
             sessionId,
             studentId: enr.studentId,
             status: matchedRequest.requestType,
-<<<<<<< HEAD
             method: "LEAVE_REQUEST_APPROVED",
-=======
-            method: 'LEAVE_REQUEST_APPROVED',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             notes: `Pre-approved ${statusCode} request: ${matchedRequest.reason}`,
             updatedAt: nowIso,
           });
@@ -2815,13 +2011,8 @@ export async function finalizeSession(req, res) {
             sessionId,
             studentId: enr.studentId,
             status: ATTENDANCE_STATUS.ABSENT,
-<<<<<<< HEAD
             method: "MANUAL_MONITOR",
             notes: "Auto-marked Absent on session finalization",
-=======
-            method: 'MANUAL_MONITOR',
-            notes: 'Auto-marked Absent on session finalization',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             updatedAt: nowIso,
           });
           absentCount++;
@@ -2830,28 +2021,19 @@ export async function finalizeSession(req, res) {
     }
 
     const updated = db.updateSession(sessionId, {
-<<<<<<< HEAD
       status: "CLOSED",
-=======
-      status: 'CLOSED',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       finalizedAt: nowIso,
     });
 
     const skippedNote =
       skippedPreJoinCount > 0
         ? ` Skipped ${skippedPreJoinCount} student(s) who joined after ${session.sessionDate}.`
-<<<<<<< HEAD
         : "";
-=======
-        : '';
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 
     // Audit log for session closure
     db.addAuditLog({
       id: `aud-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
       sessionId,
-<<<<<<< HEAD
       studentId: "ALL_UNMARKED",
       studentName: "Unmarked Enrolled Students",
       previousStatus: "UNMARKED",
@@ -2859,15 +2041,6 @@ export async function finalizeSession(req, res) {
       changedById: req.user.id,
       changedByName: getActorLabel(req.user),
       reason: `Session finalized by ${req.user.role === ROLES.CLASS_MONITOR ? "Class Monitor" : "Sub-Monitor"}. Marked ${absentCount} enrolled student(s) as Absent (A).${skippedNote}`,
-=======
-      studentId: 'ALL_UNMARKED',
-      studentName: 'Unmarked Enrolled Students',
-      previousStatus: 'UNMARKED',
-      newStatus: ATTENDANCE_STATUS.ABSENT,
-      changedById: req.user.id,
-      changedByName: getActorLabel(req.user),
-      reason: `Session finalized by ${req.user.role === ROLES.CLASS_MONITOR ? 'Class Monitor' : 'Sub-Monitor'}. Marked ${absentCount} enrolled student(s) as Absent (A).${skippedNote}`,
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       timestamp: nowIso,
     });
 
@@ -2888,7 +2061,6 @@ export async function cancelSession(req, res) {
     const sessionId = req.params.id;
     const session = db.findSessionById(sessionId);
     if (!session) {
-<<<<<<< HEAD
       return res
         .status(404)
         .json({ success: false, message: "Session not found." });
@@ -2913,22 +2085,6 @@ export async function cancelSession(req, res) {
     } = req.body || {};
     const cleanReason =
       String(reason || "").trim() || "Lecturer on leave (No class)";
-=======
-      return res.status(404).json({ success: false, message: 'Session not found.' });
-    }
-    if (session.status === 'CANCELLED') {
-      return res.status(400).json({ success: false, message: 'Session is already cancelled.' });
-    }
-    if (session.status === 'CLOSED') {
-      return res.status(400).json({
-        success: false,
-        message: 'Finalized (CLOSED) sessions cannot be cancelled directly. Delete the session if it was finalized by mistake.',
-      });
-    }
-
-    const { reason, cancelLinked = true, postAnnouncement = true } = req.body || {};
-    const cleanReason = String(reason || '').trim() || 'Lecturer on leave (No class)';
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     const nowIso = new Date().toISOString();
     const subject = db.findSubjectById(session.subjectId);
 
@@ -2936,11 +2092,7 @@ export async function cancelSession(req, res) {
     if (cancelLinked && Array.isArray(session.linkedSessionIds)) {
       for (const linkedId of session.linkedSessionIds) {
         const partner = db.findSessionById(linkedId);
-<<<<<<< HEAD
         if (partner && partner.status === "ACTIVE") {
-=======
-        if (partner && partner.status === 'ACTIVE') {
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
           targets.push(partner);
         }
       }
@@ -2950,22 +2102,13 @@ export async function cancelSession(req, res) {
     for (const target of targets) {
       db.deleteRecordsBySession(target.id);
       const updated = db.updateSession(target.id, {
-<<<<<<< HEAD
         status: "CANCELLED",
-=======
-        status: 'CANCELLED',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         cancellationReason: cleanReason,
         cancelledAt: nowIso,
         cancelledById: req.user.id,
         autoSyncLinkedSessions: false,
-<<<<<<< HEAD
         qrSecret: "",
         secretCode: "",
-=======
-        qrSecret: '',
-        secretCode: '',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         updatedAt: nowIso,
       });
       cancelledSessions.push(updated);
@@ -2973,17 +2116,10 @@ export async function cancelSession(req, res) {
 
     db.addAuditLog({
       id: `aud-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-<<<<<<< HEAD
       action: "SESSION_CANCELLED",
       actorId: req.user.id,
       sessionId,
       reason: `Class Monitor cancelled ${subject?.code || "session"} (${session.sessionDate}): ${cleanReason}`,
-=======
-      action: 'SESSION_CANCELLED',
-      actorId: req.user.id,
-      sessionId,
-      reason: `Class Monitor cancelled ${subject?.code || 'session'} (${session.sessionDate}): ${cleanReason}`,
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       timestamp: nowIso,
     });
 
@@ -2992,11 +2128,7 @@ export async function cancelSession(req, res) {
         id: `ann-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
         title: `${subject.code} Class Cancelled (${session.sessionDate})`,
         message: `${subject.name} (${subject.code}) on ${session.sessionDate} has no class — ${cleanReason}. No QR attendance check-in is required.`,
-<<<<<<< HEAD
         category: "CANCELLATION",
-=======
-        category: 'CANCELLATION',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         subjectId: subject.id,
         effectiveDate: session.sessionDate,
         previousRoom: null,
@@ -3012,7 +2144,6 @@ export async function cancelSession(req, res) {
       subject,
       sessionDate: session.sessionDate,
       startTime: cancelledSessions[0]?.startTime || session.startTime,
-<<<<<<< HEAD
       endTime:
         cancelledSessions[cancelledSessions.length - 1]?.endTime ||
         session.endTime,
@@ -3021,20 +2152,11 @@ export async function cancelSession(req, res) {
         .map((s) => s.lectureNumber)
         .filter(Boolean)
         .join(" & "),
-=======
-      endTime: cancelledSessions[cancelledSessions.length - 1]?.endTime || session.endTime,
-      reason: cleanReason,
-      periodLabel: cancelledSessions.map((s) => s.lectureNumber).filter(Boolean).join(' & '),
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     }).catch(() => {});
 
     res.json({
       success: true,
-<<<<<<< HEAD
       message: `${cancelledSessions.length > 1 ? "Linked P1 & P2 sessions" : "Session"} marked as Cancelled / No Class.`,
-=======
-      message: `${cancelledSessions.length > 1 ? 'Linked P1 & P2 sessions' : 'Session'} marked as Cancelled / No Class.`,
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       session: cancelledSessions[0],
       cancelledSessions,
     });
@@ -3048,7 +2170,6 @@ export async function restoreSession(req, res) {
     const sessionId = req.params.id;
     const session = db.findSessionById(sessionId);
     if (!session) {
-<<<<<<< HEAD
       return res
         .status(404)
         .json({ success: false, message: "Session not found." });
@@ -3057,30 +2178,15 @@ export async function restoreSession(req, res) {
       return res.status(400).json({
         success: false,
         message: "Only cancelled (No Class) sessions can be restored.",
-=======
-      return res.status(404).json({ success: false, message: 'Session not found.' });
-    }
-    if (session.status !== 'CANCELLED') {
-      return res.status(400).json({
-        success: false,
-        message: 'Only cancelled (No Class) sessions can be restored.',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       });
     }
 
     const semester = db.findSemesterById(session.semesterId);
-<<<<<<< HEAD
     if (semester && semester.status === "COMPLETED") {
       return res.status(400).json({
         success: false,
         message:
           "Cannot restore sessions in a completed semester. Completed terms are archived and read-only.",
-=======
-    if (semester && semester.status === 'COMPLETED') {
-      return res.status(400).json({
-        success: false,
-        message: 'Cannot restore sessions in a completed semester. Completed terms are archived and read-only.',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       });
     }
 
@@ -3097,11 +2203,7 @@ export async function restoreSession(req, res) {
     if (restoreLinked && Array.isArray(session.linkedSessionIds)) {
       for (const linkedId of session.linkedSessionIds) {
         const partner = db.findSessionById(linkedId);
-<<<<<<< HEAD
         if (partner && partner.status === "CANCELLED") {
-=======
-        if (partner && partner.status === 'CANCELLED') {
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
           targets.push(partner);
         }
       }
@@ -3109,49 +2211,32 @@ export async function restoreSession(req, res) {
 
     // Prevent accidentally restoring an original cancelled session while its replacement make-up class still exists
     const targetWithMakeUp = targets.find(
-<<<<<<< HEAD
       (t) =>
         t.makeUpSessionId && Boolean(db.findSessionById(t.makeUpSessionId)),
-=======
-      (t) => t.makeUpSessionId && Boolean(db.findSessionById(t.makeUpSessionId))
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     );
     if (targetWithMakeUp) {
       return res.status(409).json({
         success: false,
-<<<<<<< HEAD
         message:
           "A make-up class is already scheduled for this cancelled session. Delete the make-up session first before restoring the original class.",
-=======
-        message: 'A make-up class is already scheduled for this cancelled session. Delete the make-up session first before restoring the original class.',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       });
     }
 
     const shouldEnableAutoSync =
-<<<<<<< HEAD
       typeof autoSyncLinkedSessions === "boolean"
-=======
-      typeof autoSyncLinkedSessions === 'boolean'
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         ? autoSyncLinkedSessions
         : targets.length > 1 ||
           (Array.isArray(session.linkedSessionIds) &&
             session.linkedSessionIds.some((lid) => {
               const p = db.findSessionById(lid);
-<<<<<<< HEAD
               return (
                 p && p.status === "ACTIVE" && Boolean(p.autoSyncLinkedSessions)
               );
-=======
-              return p && p.status === 'ACTIVE' && Boolean(p.autoSyncLinkedSessions);
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             }));
 
     const restoredSessions = [];
     for (let i = 0; i < targets.length; i++) {
       const target = targets[i];
-<<<<<<< HEAD
       const intervalSec = normalizeRotationIntervalSeconds(
         target.rotationIntervalSeconds,
         45,
@@ -3177,23 +2262,6 @@ export async function restoreSession(req, res) {
           (target.lectureNumber
             ? `Lecture ${target.lectureNumber}`
             : "Class Session & Attendance"),
-=======
-      const intervalSec = normalizeRotationIntervalSeconds(target.rotationIntervalSeconds, 45);
-      const qrExpiresAt = computeQrExpiresAt(nowMs, intervalSec);
-      const qrSecret = crypto.randomBytes(24).toString('base64url');
-      const secretCode = String(Math.floor(100000 + Math.random() * 900000));
-      const secretCodeHash = crypto.createHash('sha256').update(secretCode).digest('hex');
-
-      const cleanedTopic = String(target.topic || '')
-        .replace(/\s*[—-]\s*Cancelled$/i, '')
-        .replace(/\s*[—-]\s*No Class(?=\s*\(P\d+\)|$)/i, '')
-        .replace(/\s{2,}/g, ' ')
-        .trim();
-
-      const updated = db.updateSession(target.id, {
-        status: 'ACTIVE',
-        topic: cleanedTopic || (target.lectureNumber ? `Lecture ${target.lectureNumber}` : 'Class Session & Attendance'),
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         cancellationReason: null,
         cancelledAt: null,
         cancelledById: null,
@@ -3208,12 +2276,8 @@ export async function restoreSession(req, res) {
         qrExpiresAt,
         rotationIntervalSeconds: intervalSec,
         autoSyncLinkedSessions:
-<<<<<<< HEAD
           Array.isArray(target.linkedSessionIds) &&
           target.linkedSessionIds.length > 0
-=======
-          Array.isArray(target.linkedSessionIds) && target.linkedSessionIds.length > 0
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             ? shouldEnableAutoSync
             : false,
         updatedAt: nowIso,
@@ -3228,26 +2292,16 @@ export async function restoreSession(req, res) {
         (s) =>
           s.subjectId === session.subjectId &&
           s.sessionDate === session.sessionDate &&
-<<<<<<< HEAD
           s.status === "CANCELLED",
-=======
-          s.status === 'CANCELLED'
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       );
     if (removeCancellationAnnouncement && subject && !stillCancelledSameDay) {
       const matchingAnnouncements = db
         .getAnnouncements()
         .filter(
           (a) =>
-<<<<<<< HEAD
             a.category === "CANCELLATION" &&
             a.subjectId === subject.id &&
             a.effectiveDate === session.sessionDate,
-=======
-            a.category === 'CANCELLATION' &&
-            a.subjectId === subject.id &&
-            a.effectiveDate === session.sessionDate
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         );
       for (const ann of matchingAnnouncements) {
         if (db.deleteAnnouncement(ann.id)) {
@@ -3258,22 +2312,14 @@ export async function restoreSession(req, res) {
 
     db.addAuditLog({
       id: `aud-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-<<<<<<< HEAD
       action: "SESSION_RESTORED",
       actorId: req.user.id,
       sessionId,
       reason: `Class Monitor restored ${subject?.code || "session"} (${session.sessionDate}) and reopened QR check-in.`,
-=======
-      action: 'SESSION_RESTORED',
-      actorId: req.user.id,
-      sessionId,
-      reason: `Class Monitor restored ${subject?.code || 'session'} (${session.sessionDate}) and reopened QR check-in.`,
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       timestamp: nowIso,
     });
 
     const primarySession = restoredSessions[0];
-<<<<<<< HEAD
     const checkinUrl = buildQrCheckinUrl(
       req,
       primarySession.id,
@@ -3284,14 +2330,6 @@ export async function restoreSession(req, res) {
       margin: 2,
       color: { dark: "#0D1424", light: "#ffffff" },
       errorCorrectionLevel: "M",
-=======
-    const checkinUrl = buildQrCheckinUrl(req, primarySession.id, primarySession.qrSecret);
-    const qrDataUrl = await QRCode.toDataURL(checkinUrl, {
-      width: 480,
-      margin: 2,
-      color: { dark: '#0D1424', light: '#ffffff' },
-      errorCorrectionLevel: 'M',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     });
 
     void sendClassStartedAlert({
@@ -3304,11 +2342,7 @@ export async function restoreSession(req, res) {
 
     res.json({
       success: true,
-<<<<<<< HEAD
       message: `${restoredSessions.length > 1 ? "Linked P1 & P2 sessions" : "Session"} restored. QR check-in is now live!`,
-=======
-      message: `${restoredSessions.length > 1 ? 'Linked P1 & P2 sessions' : 'Session'} restored. QR check-in is now live!`,
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       session: primarySession,
       restoredSessions,
       removedAnnouncementsCount,
@@ -3329,28 +2363,17 @@ function buildCompactSessionSummary(s) {
     sessionDate: s.sessionDate,
     startTime: s.startTime,
     endTime: s.endTime,
-<<<<<<< HEAD
     room: s.room || "TBA",
     status: s.status,
     lectureNumber: s.lectureNumber || "",
     cancellationReason: s.cancellationReason || "",
-=======
-    room: s.room || 'TBA',
-    status: s.status,
-    lectureNumber: s.lectureNumber || '',
-    cancellationReason: s.cancellationReason || '',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
   };
 }
 
 function toMinutes24h(timeStr) {
-<<<<<<< HEAD
   const [h, m] = String(timeStr || "")
     .split(":")
     .map(Number);
-=======
-  const [h, m] = String(timeStr || '').split(':').map(Number);
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
   return (h || 0) * 60 + (m || 0);
 }
 
@@ -3358,11 +2381,7 @@ function formatMinutes24h(totalMins) {
   const clamped = Math.max(0, Math.min(23 * 60 + 59, Math.round(totalMins)));
   const h = Math.floor(clamped / 60);
   const m = clamped % 60;
-<<<<<<< HEAD
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
-=======
-  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 }
 
 export async function scheduleMakeUpSession(req, res) {
@@ -3370,7 +2389,6 @@ export async function scheduleMakeUpSession(req, res) {
     const sessionId = req.params.id;
     const session = db.findSessionById(sessionId);
     if (!session) {
-<<<<<<< HEAD
       return res
         .status(404)
         .json({ success: false, message: "Session not found." });
@@ -3380,56 +2398,32 @@ export async function scheduleMakeUpSession(req, res) {
         success: false,
         message:
           "Only cancelled (Lecturer Leave / No Class) sessions can have a make-up class scheduled.",
-=======
-      return res.status(404).json({ success: false, message: 'Session not found.' });
-    }
-    if (session.status !== 'CANCELLED') {
-      return res.status(400).json({
-        success: false,
-        message: 'Only cancelled (Lecturer Leave / No Class) sessions can have a make-up class scheduled.',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       });
     }
 
     const semester = db.findSemesterById(session.semesterId);
-<<<<<<< HEAD
     if (semester && semester.status === "COMPLETED") {
       return res.status(400).json({
         success: false,
         message:
           "Cannot schedule a make-up class in a completed semester. Completed terms are archived and read-only.",
-=======
-    if (semester && semester.status === 'COMPLETED') {
-      return res.status(400).json({
-        success: false,
-        message: 'Cannot schedule a make-up class in a completed semester. Completed terms are archived and read-only.',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       });
     }
 
     const subject = db.findSubjectById(session.subjectId);
     if (!subject) {
-<<<<<<< HEAD
       return res
         .status(404)
         .json({ success: false, message: "Subject not found." });
-=======
-      return res.status(404).json({ success: false, message: 'Subject not found.' });
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     }
     if (subject.isActive === false) {
       return res.status(400).json({
         success: false,
-<<<<<<< HEAD
         message: "Cannot schedule a make-up class for an inactive course.",
-=======
-        message: 'Cannot schedule a make-up class for an inactive course.',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       });
     }
 
     // Prevent duplicate make-up scheduling while a linked make-up session still exists
-<<<<<<< HEAD
     if (
       session.makeUpSessionId &&
       db.findSessionById(session.makeUpSessionId)
@@ -3438,12 +2432,6 @@ export async function scheduleMakeUpSession(req, res) {
         success: false,
         message:
           "A make-up class is already linked to this cancelled session. Delete the existing make-up session first to reschedule.",
-=======
-    if (session.makeUpSessionId && db.findSessionById(session.makeUpSessionId)) {
-      return res.status(409).json({
-        success: false,
-        message: 'A make-up class is already linked to this cancelled session. Delete the existing make-up session first to reschedule.',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       });
     }
 
@@ -3456,7 +2444,6 @@ export async function scheduleMakeUpSession(req, res) {
       createBothPeriods = true,
       autoSyncLinkedSessions = true,
       postAnnouncement = true,
-<<<<<<< HEAD
       note = "",
     } = req.body || {};
 
@@ -3468,19 +2455,6 @@ export async function scheduleMakeUpSession(req, res) {
       });
     }
     const [yr, mo, dy] = cleanDate.split("-").map(Number);
-=======
-      note = '',
-    } = req.body || {};
-
-    const cleanDate = String(sessionDate || '').trim();
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(cleanDate)) {
-      return res.status(400).json({
-        success: false,
-        message: 'A valid replacement date (YYYY-MM-DD) is required.',
-      });
-    }
-    const [yr, mo, dy] = cleanDate.split('-').map(Number);
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     const parsedCalDate = new Date(Date.UTC(yr, mo - 1, dy));
     if (
       parsedCalDate.getUTCFullYear() !== yr ||
@@ -3489,11 +2463,7 @@ export async function scheduleMakeUpSession(req, res) {
     ) {
       return res.status(400).json({
         success: false,
-<<<<<<< HEAD
         message: "Invalid calendar date for replacement session.",
-=======
-        message: 'Invalid calendar date for replacement session.',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       });
     }
 
@@ -3502,21 +2472,13 @@ export async function scheduleMakeUpSession(req, res) {
     if (!normalizedStart || !normalizedEnd) {
       return res.status(400).json({
         success: false,
-<<<<<<< HEAD
         message: "Valid startTime and endTime (HH:mm) are required.",
-=======
-        message: 'Valid startTime and endTime (HH:mm) are required.',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       });
     }
     if (normalizedStart >= normalizedEnd) {
       return res.status(400).json({
         success: false,
-<<<<<<< HEAD
         message: "Replacement start time must be strictly before end time.",
-=======
-        message: 'Replacement start time must be strictly before end time.',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       });
     }
 
@@ -3527,22 +2489,16 @@ export async function scheduleMakeUpSession(req, res) {
         const partner = db.findSessionById(linkedId);
         if (
           partner &&
-<<<<<<< HEAD
           partner.status === "CANCELLED" &&
           !(
             partner.makeUpSessionId &&
             db.findSessionById(partner.makeUpSessionId)
           )
-=======
-          partner.status === 'CANCELLED' &&
-          !(partner.makeUpSessionId && db.findSessionById(partner.makeUpSessionId))
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         ) {
           targets.push(partner);
         }
       }
     }
-<<<<<<< HEAD
     targets.sort((a, b) =>
       String(a.startTime || "").localeCompare(String(b.startTime || "")),
     );
@@ -3561,21 +2517,6 @@ export async function scheduleMakeUpSession(req, res) {
       .trim();
     const baseMakeUpTopic = rawTopic
       ? rawTopic.replace(/\s*\((P1|P2)\)\s*$/i, "").trim()
-=======
-    targets.sort((a, b) => String(a.startTime || '').localeCompare(String(b.startTime || '')));
-
-    const resolvedRoom = String(room || session.room || subject.room || 'TBA').trim() || 'TBA';
-    const cleanNote = String(note || '').trim().slice(0, 500);
-    const rawTopic = String(topic || '').trim();
-    const cleanedOriginalTopic = String(session.topic || '')
-      .replace(/\s*\((P1|P2)\)\s*/gi, ' ')
-      .replace(/\s*[—-]\s*Cancelled$/i, '')
-      .replace(/\s*[—-]\s*No Class$/i, '')
-      .replace(/\s{2,}/g, ' ')
-      .trim();
-    const baseMakeUpTopic = rawTopic
-      ? rawTopic.replace(/\s*\((P1|P2)\)\s*$/i, '').trim()
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       : `${cleanedOriginalTopic || subject.name} (Make-Up)`;
 
     // Build replacement time slots for 1 or 2+ linked periods
@@ -3587,11 +2528,7 @@ export async function scheduleMakeUpSession(req, res) {
     if (targets.length === 1) {
       slotDefs.push({
         target: targets[0],
-<<<<<<< HEAD
         periodLabel: targets[0].lectureNumber || "",
-=======
-        periodLabel: targets[0].lectureNumber || '',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         startTime: normalizedStart,
         endTime: normalizedEnd,
         room: resolvedRoom,
@@ -3603,117 +2540,73 @@ export async function scheduleMakeUpSession(req, res) {
       const origEnd1 = toMinutes24h(targets[1].endTime);
       const origSpan = origEnd1 - origStart0;
 
-<<<<<<< HEAD
       if (
         origSpan > 0 &&
         origEnd0 > origStart0 &&
         origStart1 >= origEnd0 &&
         Math.abs(origSpan - spanMins) <= 5
       ) {
-=======
-      if (origSpan > 0 && origEnd0 > origStart0 && origStart1 >= origEnd0 && Math.abs(origSpan - spanMins) <= 5) {
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         const p1End = formatMinutes24h(startMins + (origEnd0 - origStart0));
         const p2Start = formatMinutes24h(startMins + (origStart1 - origStart0));
         slotDefs.push(
           {
             target: targets[0],
-<<<<<<< HEAD
             periodLabel: targets[0].lectureNumber || "P1",
-=======
-            periodLabel: targets[0].lectureNumber || 'P1',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             startTime: normalizedStart,
             endTime: p1End,
             room: resolvedRoom,
           },
           {
             target: targets[1],
-<<<<<<< HEAD
             periodLabel: targets[1].lectureNumber || "P2",
             startTime: p2Start,
             endTime: normalizedEnd,
             room: resolvedRoom,
           },
-=======
-            periodLabel: targets[1].lectureNumber || 'P2',
-            startTime: p2Start,
-            endTime: normalizedEnd,
-            room: resolvedRoom,
-          }
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         );
       } else if (spanMins >= 60) {
         const midTime = formatMinutes24h(startMins + Math.floor(spanMins / 2));
         slotDefs.push(
           {
             target: targets[0],
-<<<<<<< HEAD
             periodLabel: targets[0].lectureNumber || "P1",
-=======
-            periodLabel: targets[0].lectureNumber || 'P1',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             startTime: normalizedStart,
             endTime: midTime,
             room: resolvedRoom,
           },
           {
             target: targets[1],
-<<<<<<< HEAD
             periodLabel: targets[1].lectureNumber || "P2",
             startTime: midTime,
             endTime: normalizedEnd,
             room: resolvedRoom,
           },
-=======
-            periodLabel: targets[1].lectureNumber || 'P2',
-            startTime: midTime,
-            endTime: normalizedEnd,
-            room: resolvedRoom,
-          }
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         );
       } else {
         const p2End = formatMinutes24h(Math.min(23 * 60 + 59, endMins + 90));
         slotDefs.push(
           {
             target: targets[0],
-<<<<<<< HEAD
             periodLabel: targets[0].lectureNumber || "P1",
-=======
-            periodLabel: targets[0].lectureNumber || 'P1',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             startTime: normalizedStart,
             endTime: normalizedEnd,
             room: resolvedRoom,
           },
           {
             target: targets[1],
-<<<<<<< HEAD
             periodLabel: targets[1].lectureNumber || "P2",
             startTime: normalizedEnd,
             endTime: p2End,
             room: resolvedRoom,
           },
-=======
-            periodLabel: targets[1].lectureNumber || 'P2',
-            startTime: normalizedEnd,
-            endTime: p2End,
-            room: resolvedRoom,
-          }
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         );
       }
     } else {
       const slice = Math.max(30, Math.floor(spanMins / targets.length));
       targets.forEach((t, idx) => {
         const sM = startMins + idx * slice;
-<<<<<<< HEAD
         const eM =
           idx === targets.length - 1 ? endMins : Math.min(endMins, sM + slice);
-=======
-        const eM = idx === targets.length - 1 ? endMins : Math.min(endMins, sM + slice);
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         slotDefs.push({
           target: t,
           periodLabel: t.lectureNumber || `P${idx + 1}`,
@@ -3727,7 +2620,6 @@ export async function scheduleMakeUpSession(req, res) {
     // Check overlap against existing non-cancelled sessions for the same subject and replacement date
     const existingOnDate = db
       .getSessions()
-<<<<<<< HEAD
       .filter(
         (s) =>
           s.subjectId === subject.id &&
@@ -3738,11 +2630,6 @@ export async function scheduleMakeUpSession(req, res) {
       existingOnDate.some(
         (s) => def.startTime < s.endTime && def.endTime > s.startTime,
       ),
-=======
-      .filter((s) => s.subjectId === subject.id && s.sessionDate === cleanDate && s.status !== 'CANCELLED');
-    const overlapping = slotDefs.find((def) =>
-      existingOnDate.some((s) => def.startTime < s.endTime && def.endTime > s.startTime)
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     );
     if (overlapping) {
       return res.status(400).json({
@@ -3753,7 +2640,6 @@ export async function scheduleMakeUpSession(req, res) {
 
     const baseTs = Date.now();
     const nowIso = new Date(baseTs).toISOString();
-<<<<<<< HEAD
     const intervalSec = normalizeRotationIntervalSeconds(
       session.rotationIntervalSeconds,
       45,
@@ -3780,22 +2666,6 @@ export async function scheduleMakeUpSession(req, res) {
         .createHash("sha256")
         .update(secretCode)
         .digest("hex");
-=======
-    const intervalSec = normalizeRotationIntervalSeconds(session.rotationIntervalSeconds, 45);
-    const shouldSyncLinked = slotDefs.length > 1 ? Boolean(autoSyncLinkedSessions) : false;
-
-    const gpsCheckMode = GPS_MODES.includes(String(session.gpsCheckMode || '').toUpperCase())
-      ? String(session.gpsCheckMode).toUpperCase()
-      : 'OFF';
-
-    const makeUpSessions = slotDefs.map((def, idx) => {
-      const suffix = slotDefs.length > 1 && def.periodLabel ? `-${def.periodLabel.toLowerCase()}` : '';
-      const newId = `ses-${baseTs + idx}-mu${suffix}`;
-      const qrExpiresAt = computeQrExpiresAt(baseTs, intervalSec);
-      const qrSecret = crypto.randomBytes(24).toString('base64url');
-      const secretCode = String(Math.floor(100000 + Math.random() * 900000));
-      const secretCodeHash = crypto.createHash('sha256').update(secretCode).digest('hex');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 
       const formattedTopic =
         slotDefs.length > 1 && def.periodLabel
@@ -3815,11 +2685,7 @@ export async function scheduleMakeUpSession(req, res) {
         topic: formattedTopic,
         lectureNumber: def.periodLabel || undefined,
         rotationIntervalSeconds: intervalSec,
-<<<<<<< HEAD
         status: "ACTIVE",
-=======
-        status: 'ACTIVE',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         qrSecret,
         secretCode,
         secretCodeHash,
@@ -3827,17 +2693,11 @@ export async function scheduleMakeUpSession(req, res) {
         autoSyncLinkedSessions: shouldSyncLinked,
         linkedSessionIds: [],
         gpsCheckMode,
-<<<<<<< HEAD
         gpsLat: gpsCheckMode !== "OFF" ? (session.gpsLat ?? null) : null,
         gpsLng: gpsCheckMode !== "OFF" ? (session.gpsLng ?? null) : null,
         gpsRadiusMeters: Number.isFinite(Number(session.gpsRadiusMeters))
           ? Number(session.gpsRadiusMeters)
           : 200,
-=======
-        gpsLat: gpsCheckMode !== 'OFF' ? session.gpsLat ?? null : null,
-        gpsLng: gpsCheckMode !== 'OFF' ? session.gpsLng ?? null : null,
-        gpsRadiusMeters: Number.isFinite(Number(session.gpsRadiusMeters)) ? Number(session.gpsRadiusMeters) : 200,
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         isMakeUp: true,
         makeUpForSessionId: def.target.id,
         makeUpForDate: def.target.sessionDate,
@@ -3867,11 +2727,7 @@ export async function scheduleMakeUpSession(req, res) {
         makeUpSessionIds: allMakeUpIds,
         makeUpDate: cleanDate,
         updatedAt: nowIso,
-<<<<<<< HEAD
       }),
-=======
-      })
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     );
 
     const primaryMakeUp = makeUpSessions[0];
@@ -3879,7 +2735,6 @@ export async function scheduleMakeUpSession(req, res) {
     const rangeLabel = `${primaryMakeUp.startTime}–${lastMakeUp.endTime}`;
     const periodsLabel =
       makeUpSessions.length > 1
-<<<<<<< HEAD
         ? ` (${makeUpSessions
             .map((m) => m.lectureNumber || "")
             .filter(Boolean)
@@ -3887,25 +2742,14 @@ export async function scheduleMakeUpSession(req, res) {
         : primaryMakeUp.lectureNumber
           ? ` (${primaryMakeUp.lectureNumber})`
           : "";
-=======
-        ? ` (${makeUpSessions.map((m) => m.lectureNumber || '').filter(Boolean).join(' & ')})`
-        : primaryMakeUp.lectureNumber
-        ? ` (${primaryMakeUp.lectureNumber})`
-        : '';
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 
     let announcement = null;
     if (postAnnouncement !== false) {
       announcement = db.addAnnouncement({
         id: `ann-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
         title: `${subject.code} Make-Up Class Scheduled (${cleanDate})`,
-<<<<<<< HEAD
         message: `Make-up class for the missed ${subject.name} (${subject.code}) session on ${session.sessionDate} has been scheduled for ${cleanDate}, ${rangeLabel}${periodsLabel} in Room ${resolvedRoom}.${cleanNote ? ` Note: ${cleanNote}` : ""}`,
         category: "GENERAL",
-=======
-        message: `Make-up class for the missed ${subject.name} (${subject.code}) session on ${session.sessionDate} has been scheduled for ${cleanDate}, ${rangeLabel}${periodsLabel} in Room ${resolvedRoom}.${cleanNote ? ` Note: ${cleanNote}` : ''}`,
-        category: 'GENERAL',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         subjectId: subject.id,
         effectiveDate: cleanDate,
         previousRoom: null,
@@ -3919,18 +2763,13 @@ export async function scheduleMakeUpSession(req, res) {
 
     db.addAuditLog({
       id: `aud-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-<<<<<<< HEAD
       action: "MAKEUP_SESSION_SCHEDULED",
-=======
-      action: 'MAKEUP_SESSION_SCHEDULED',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       actorId: req.user.id,
       sessionId: primaryMakeUp.id,
       reason: `Scheduled make-up class for ${subject.code} missed on ${session.sessionDate} → ${cleanDate} (${rangeLabel}, Room ${resolvedRoom}).`,
       timestamp: nowIso,
     });
 
-<<<<<<< HEAD
     const checkinUrl = buildQrCheckinUrl(
       req,
       primaryMakeUp.id,
@@ -3941,14 +2780,6 @@ export async function scheduleMakeUpSession(req, res) {
       margin: 2,
       color: { dark: "#0D1424", light: "#ffffff" },
       errorCorrectionLevel: "M",
-=======
-    const checkinUrl = buildQrCheckinUrl(req, primaryMakeUp.id, primaryMakeUp.qrSecret);
-    const qrDataUrl = await QRCode.toDataURL(checkinUrl, {
-      width: 480,
-      margin: 2,
-      color: { dark: '#0D1424', light: '#ffffff' },
-      errorCorrectionLevel: 'M',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     });
 
     void sendMakeUpScheduledAlert({
@@ -3963,24 +2794,15 @@ export async function scheduleMakeUpSession(req, res) {
 
     res.status(201).json({
       success: true,
-<<<<<<< HEAD
       message: `${makeUpSessions.length > 1 ? "Linked P1 & P2 make-up sessions" : "Make-up class"} scheduled for ${cleanDate} (${rangeLabel})${announcement ? " and students notified." : "."}`,
-=======
-      message: `${makeUpSessions.length > 1 ? 'Linked P1 & P2 make-up sessions' : 'Make-up class'} scheduled for ${cleanDate} (${rangeLabel})${announcement ? ' and students notified.' : '.'}`,
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       session: {
         ...primaryMakeUp,
         subjectCode: subject.code,
         subjectName: subject.name,
-<<<<<<< HEAD
         lecturer: subject.lecturer || "TBA",
         makeUpForSession: buildCompactSessionSummary(
           updatedOriginals[0] || session,
         ),
-=======
-        lecturer: subject.lecturer || 'TBA',
-        makeUpForSession: buildCompactSessionSummary(updatedOriginals[0] || session),
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       },
       makeUpSessions,
       originalSession: updatedOriginals[0] || null,
@@ -4013,7 +2835,6 @@ export async function updateSession(req, res) {
     } = req.body;
     const session = db.findSessionById(id);
     if (!session) {
-<<<<<<< HEAD
       return res
         .status(404)
         .json({ success: false, message: "Session not found." });
@@ -4029,33 +2850,19 @@ export async function updateSession(req, res) {
           { gpsCheckMode, gpsLat, gpsLng, gpsRadiusMeters },
           session,
         )
-=======
-      return res.status(404).json({ success: false, message: 'Session not found.' });
-    }
-
-    const hasGpsUpdate =
-      gpsCheckMode !== undefined || gpsLat !== undefined || gpsLng !== undefined || gpsRadiusMeters !== undefined;
-    const gpsConfig = hasGpsUpdate
-      ? normalizeGpsConfig({ gpsCheckMode, gpsLat, gpsLng, gpsRadiusMeters }, session)
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       : null;
     if (gpsConfig?.error) {
       return res.status(400).json({ success: false, message: gpsConfig.error });
     }
 
     const nextAutoSync =
-<<<<<<< HEAD
       typeof autoSyncLinkedSessions === "boolean"
-=======
-      typeof autoSyncLinkedSessions === 'boolean'
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         ? autoSyncLinkedSessions
         : Boolean(session.autoSyncLinkedSessions);
 
     const isFullMonitor = req.user?.role === ROLES.CLASS_MONITOR;
     const updates = {
       topic: isFullMonitor && topic ? topic.trim() : session.topic,
-<<<<<<< HEAD
       lectureNumber:
         isFullMonitor && lectureNumber
           ? String(lectureNumber).trim()
@@ -4069,12 +2876,6 @@ export async function updateSession(req, res) {
         isFullMonitor && checkinCloseTime
           ? checkinCloseTime
           : session.checkinCloseTime,
-=======
-      lectureNumber: isFullMonitor && lectureNumber ? String(lectureNumber).trim() : session.lectureNumber,
-      room: isFullMonitor && room ? room.trim() : session.room,
-      checkinOpenTime: isFullMonitor && checkinOpenTime ? checkinOpenTime : session.checkinOpenTime,
-      checkinCloseTime: isFullMonitor && checkinCloseTime ? checkinCloseTime : session.checkinCloseTime,
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       autoSyncLinkedSessions: nextAutoSync,
       ...(gpsConfig
         ? {
@@ -4091,29 +2892,19 @@ export async function updateSession(req, res) {
 
     // Mirror autoSyncLinkedSessions & GPS setting to linked sibling sessions (P1 <-> P2)
     let syncedCount = 0;
-<<<<<<< HEAD
     if (
       Array.isArray(session.linkedSessionIds) &&
       session.linkedSessionIds.length > 0
     ) {
-=======
-    if (Array.isArray(session.linkedSessionIds) && session.linkedSessionIds.length > 0) {
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       for (const linkedId of session.linkedSessionIds) {
         const linked = db.findSessionById(linkedId);
         if (!linked) continue;
 
-<<<<<<< HEAD
         if (typeof autoSyncLinkedSessions === "boolean" || gpsConfig) {
           db.updateSession(linkedId, {
             ...(typeof autoSyncLinkedSessions === "boolean"
               ? { autoSyncLinkedSessions: nextAutoSync }
               : {}),
-=======
-        if (typeof autoSyncLinkedSessions === 'boolean' || gpsConfig) {
-          db.updateSession(linkedId, {
-            ...(typeof autoSyncLinkedSessions === 'boolean' ? { autoSyncLinkedSessions: nextAutoSync } : {}),
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             ...(gpsConfig
               ? {
                   gpsCheckMode: gpsConfig.gpsCheckMode,
@@ -4127,15 +2918,10 @@ export async function updateSession(req, res) {
         }
 
         // Optional: also copy existing PRESENT records from this session to unmarked students in linked ACTIVE session
-<<<<<<< HEAD
         if (nextAutoSync && syncExistingPresent && linked.status === "ACTIVE") {
           const sourceRecords = db
             .getRecordsBySession(id)
             .filter((r) => r.status === ATTENDANCE_STATUS.PRESENT);
-=======
-        if (nextAutoSync && syncExistingPresent && linked.status === 'ACTIVE') {
-          const sourceRecords = db.getRecordsBySession(id).filter((r) => r.status === ATTENDANCE_STATUS.PRESENT);
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
           for (const srcRec of sourceRecords) {
             const existingTarget = db.findRecord(linkedId, srcRec.studentId);
             if (!existingTarget) {
@@ -4145,19 +2931,13 @@ export async function updateSession(req, res) {
                 sessionId: linkedId,
                 studentId: srcRec.studentId,
                 status: ATTENDANCE_STATUS.PRESENT,
-<<<<<<< HEAD
                 method: srcRec.method || "QR_SCAN",
                 notes: `Auto-marked Present via ${session.lectureNumber || "P1"} QR sync`,
-=======
-                method: srcRec.method || 'QR_SCAN',
-                notes: `Auto-marked Present via ${session.lectureNumber || 'P1'} QR sync`,
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                 checkInTime: checkInIso,
                 updatedAt: updates.updatedAt,
                 deviceHash: srcRec.deviceHash || undefined,
                 deviceTag: srcRec.deviceTag || undefined,
                 ipHash: srcRec.ipHash || undefined,
-<<<<<<< HEAD
                 distanceMeters:
                   typeof srcRec.distanceMeters === "number"
                     ? srcRec.distanceMeters
@@ -4170,12 +2950,6 @@ export async function updateSession(req, res) {
                 antiProxyFlags: Array.isArray(srcRec.antiProxyFlags)
                   ? srcRec.antiProxyFlags
                   : [],
-=======
-                distanceMeters: typeof srcRec.distanceMeters === 'number' ? srcRec.distanceMeters : undefined,
-                gpsAccuracyMeters: typeof srcRec.gpsAccuracyMeters === 'number' ? srcRec.gpsAccuracyMeters : undefined,
-                reviewStatus: srcRec.reviewStatus || 'CLEAR',
-                antiProxyFlags: Array.isArray(srcRec.antiProxyFlags) ? srcRec.antiProxyFlags : [],
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
               };
               copiedRec.receiptCode = computeReceiptCode(copiedRec);
               db.setAttendanceRecord(copiedRec);
@@ -4186,13 +2960,8 @@ export async function updateSession(req, res) {
       }
     }
 
-<<<<<<< HEAD
     const prevRoom = String(session.room || "").trim();
     const nextRoom = String(updated.room || "").trim();
-=======
-    const prevRoom = String(session.room || '').trim();
-    const nextRoom = String(updated.room || '').trim();
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     if (room && nextRoom && nextRoom !== prevRoom) {
       const subject = db.findSubjectById(session.subjectId);
       void sendRoomChangeAlert({
@@ -4200,22 +2969,14 @@ export async function updateSession(req, res) {
         sessionDate: updated.sessionDate,
         startTime: updated.startTime,
         endTime: updated.endTime,
-<<<<<<< HEAD
         previousRoom: prevRoom || "TBA",
-=======
-        previousRoom: prevRoom || 'TBA',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         newRoom: nextRoom,
       }).catch(() => {});
     }
 
     res.json({
       success: true,
-<<<<<<< HEAD
       message: "Session updated successfully.",
-=======
-      message: 'Session updated successfully.',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       session: updated,
       syncedCount,
     });
@@ -4227,7 +2988,6 @@ export async function updateSession(req, res) {
 export async function reviewFlaggedAttendance(req, res) {
   try {
     const { id: sessionId, studentId } = req.params;
-<<<<<<< HEAD
     const action = String(req.body?.action || "").toUpperCase();
     const note = String(req.body?.note || "").trim();
 
@@ -4235,21 +2995,11 @@ export async function reviewFlaggedAttendance(req, res) {
       return res.status(400).json({
         success: false,
         message: "Invalid review action. Must be APPROVE or MARK_ABSENT.",
-=======
-    const action = String(req.body?.action || '').toUpperCase();
-    const note = String(req.body?.note || '').trim();
-
-    if (!['APPROVE', 'MARK_ABSENT'].includes(action)) {
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid review action. Must be APPROVE or MARK_ABSENT.',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       });
     }
 
     const session = db.findSessionById(sessionId);
     if (!session) {
-<<<<<<< HEAD
       return res
         .status(404)
         .json({ success: false, message: "Session not found." });
@@ -4258,26 +3008,14 @@ export async function reviewFlaggedAttendance(req, res) {
       return res.status(400).json({
         success: false,
         message: "Cannot review records on a cancelled session.",
-=======
-      return res.status(404).json({ success: false, message: 'Session not found.' });
-    }
-    if (session.status === 'CANCELLED') {
-      return res.status(400).json({
-        success: false,
-        message: 'Cannot review records on a cancelled session.',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       });
     }
 
     const existing = db.findRecord(sessionId, studentId);
     if (!existing) {
-<<<<<<< HEAD
       return res
         .status(404)
         .json({ success: false, message: "Attendance record not found." });
-=======
-      return res.status(404).json({ success: false, message: 'Attendance record not found.' });
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     }
 
     const student = db.findUserById(studentId);
@@ -4285,7 +3023,6 @@ export async function reviewFlaggedAttendance(req, res) {
     const previousStatus = existing.status;
 
     const updatedRecord =
-<<<<<<< HEAD
       action === "APPROVE"
         ? {
             ...existing,
@@ -4294,34 +3031,16 @@ export async function reviewFlaggedAttendance(req, res) {
             reviewedById: req.user.id,
             reviewedAt: nowIso,
             notes: note || existing.notes || "Verified by Class Monitor",
-=======
-      action === 'APPROVE'
-        ? {
-            ...existing,
-            status: ATTENDANCE_STATUS.PRESENT,
-            reviewStatus: 'VERIFIED',
-            reviewedById: req.user.id,
-            reviewedAt: nowIso,
-            notes: note || existing.notes || 'Verified by Class Monitor',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             updatedAt: nowIso,
           }
         : {
             ...existing,
             status: ATTENDANCE_STATUS.ABSENT,
-<<<<<<< HEAD
             method: "MANUAL_MONITOR",
             reviewStatus: "REJECTED",
             reviewedById: req.user.id,
             reviewedAt: nowIso,
             notes: note || "Rejected during anti-proxy review",
-=======
-            method: 'MANUAL_MONITOR',
-            reviewStatus: 'REJECTED',
-            reviewedById: req.user.id,
-            reviewedAt: nowIso,
-            notes: note || 'Rejected during anti-proxy review',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             updatedAt: nowIso,
           };
 
@@ -4329,7 +3048,6 @@ export async function reviewFlaggedAttendance(req, res) {
 
     // Mirror monitor review decision to any linked sibling period auto-synced from the same flagged scan
     let syncedLinkedReviews = 0;
-<<<<<<< HEAD
     if (
       Array.isArray(session.linkedSessionIds) &&
       session.linkedSessionIds.length > 0 &&
@@ -4344,23 +3062,10 @@ export async function reviewFlaggedAttendance(req, res) {
           linkedRec.reviewStatus === "FLAGGED" &&
           linkedRec.checkInTime === existing.checkInTime &&
           String(linkedRec.notes || "").startsWith("Auto-marked Present via")
-=======
-    if (Array.isArray(session.linkedSessionIds) && session.linkedSessionIds.length > 0 && existing.checkInTime) {
-      for (const linkedId of session.linkedSessionIds) {
-        const linkedSession = db.findSessionById(linkedId);
-        if (!linkedSession || linkedSession.status === 'CANCELLED') continue;
-        const linkedRec = db.findRecord(linkedId, studentId);
-        if (
-          linkedRec &&
-          linkedRec.reviewStatus === 'FLAGGED' &&
-          linkedRec.checkInTime === existing.checkInTime &&
-          String(linkedRec.notes || '').startsWith('Auto-marked Present via')
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         ) {
           db.setAttendanceRecord({
             ...linkedRec,
             status: updatedRecord.status,
-<<<<<<< HEAD
             method: action === "APPROVE" ? linkedRec.method : "MANUAL_MONITOR",
             reviewStatus: updatedRecord.reviewStatus,
             reviewedById: req.user.id,
@@ -4368,13 +3073,6 @@ export async function reviewFlaggedAttendance(req, res) {
             notes:
               note ||
               `${updatedRecord.notes} (synced from ${session.lectureNumber || "partner"})`,
-=======
-            method: action === 'APPROVE' ? linkedRec.method : 'MANUAL_MONITOR',
-            reviewStatus: updatedRecord.reviewStatus,
-            reviewedById: req.user.id,
-            reviewedAt: nowIso,
-            notes: note || `${updatedRecord.notes} (synced from ${session.lectureNumber || 'partner'})`,
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             updatedAt: nowIso,
           });
           syncedLinkedReviews++;
@@ -4384,14 +3082,10 @@ export async function reviewFlaggedAttendance(req, res) {
 
     db.addAuditLog({
       id: `aud-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-<<<<<<< HEAD
       action:
         action === "APPROVE"
           ? "ATTENDANCE_FLAG_APPROVED"
           : "ATTENDANCE_FLAG_REJECTED",
-=======
-      action: action === 'APPROVE' ? 'ATTENDANCE_FLAG_APPROVED' : 'ATTENDANCE_FLAG_REJECTED',
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       sessionId,
       studentId,
       studentName: student?.nameEnglish || student?.name || studentId,
@@ -4401,30 +3095,18 @@ export async function reviewFlaggedAttendance(req, res) {
       changedByName: getActorLabel(req.user),
       reason:
         note ||
-<<<<<<< HEAD
         (action === "APPROVE"
           ? `${req.user.role === ROLES.CLASS_MONITOR ? "Monitor" : "Sub-Monitor"} verified student presence in classroom.`
           : `${req.user.role === ROLES.CLASS_MONITOR ? "Monitor" : "Sub-Monitor"} rejected flagged check-in and marked Absent (A).`),
-=======
-        (action === 'APPROVE'
-          ? `${req.user.role === ROLES.CLASS_MONITOR ? 'Monitor' : 'Sub-Monitor'} verified student presence in classroom.`
-          : `${req.user.role === ROLES.CLASS_MONITOR ? 'Monitor' : 'Sub-Monitor'} rejected flagged check-in and marked Absent (A).`),
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       timestamp: nowIso,
     });
 
     res.json({
       success: true,
       message:
-<<<<<<< HEAD
         action === "APPROVE"
           ? `Check-in verified and marked Present (Pr)${syncedLinkedReviews > 0 ? " (synced with linked period)." : "."}`
           : `Flagged check-in rejected and marked Absent (A)${syncedLinkedReviews > 0 ? " (synced with linked period)." : "."}`,
-=======
-        action === 'APPROVE'
-          ? `Check-in verified and marked Present (Pr)${syncedLinkedReviews > 0 ? ' (synced with linked period).' : '.'}`
-          : `Flagged check-in rejected and marked Absent (A)${syncedLinkedReviews > 0 ? ' (synced with linked period).' : '.'}`,
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       record: sanitizeRecordForClient(updatedRecord),
       syncedLinkedReviews,
     });
@@ -4438,18 +3120,13 @@ export async function deleteSession(req, res) {
     const { id } = req.params;
     const session = db.findSessionById(id);
     if (!session) {
-<<<<<<< HEAD
       return res
         .status(404)
         .json({ success: false, message: "Session not found." });
-=======
-      return res.status(404).json({ success: false, message: 'Session not found.' });
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     }
 
     const success = db.deleteSession(id);
     if (!success) {
-<<<<<<< HEAD
       return res
         .status(404)
         .json({ success: false, message: "Failed to delete session." });
@@ -4460,24 +3137,13 @@ export async function deleteSession(req, res) {
       Array.isArray(session.linkedSessionIds) &&
       session.linkedSessionIds.length > 0
     ) {
-=======
-      return res.status(404).json({ success: false, message: 'Failed to delete session.' });
-    }
-
-    // Remove dangling references from any linked sibling sessions
-    if (Array.isArray(session.linkedSessionIds) && session.linkedSessionIds.length > 0) {
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       for (const linkedId of session.linkedSessionIds) {
         const partner = db.findSessionById(linkedId);
         if (partner && Array.isArray(partner.linkedSessionIds)) {
           db.updateSession(linkedId, {
-<<<<<<< HEAD
             linkedSessionIds: partner.linkedSessionIds.filter(
               (lid) => lid !== id,
             ),
-=======
-            linkedSessionIds: partner.linkedSessionIds.filter((lid) => lid !== id),
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
           });
         }
       }
@@ -4486,7 +3152,6 @@ export async function deleteSession(req, res) {
     // Clear dangling make-up references on original cancelled session(s) when a make-up session is deleted
     for (const s of db.getSessions()) {
       const hasPrimaryMatch = s.makeUpSessionId === id;
-<<<<<<< HEAD
       const hasListMatch =
         Array.isArray(s.makeUpSessionIds) && s.makeUpSessionIds.includes(id);
       if (hasPrimaryMatch || hasListMatch) {
@@ -4497,15 +3162,6 @@ export async function deleteSession(req, res) {
           !hasPrimaryMatch && s.makeUpSessionId
             ? db.findSessionById(s.makeUpSessionId)
             : null;
-=======
-      const hasListMatch = Array.isArray(s.makeUpSessionIds) && s.makeUpSessionIds.includes(id);
-      if (hasPrimaryMatch || hasListMatch) {
-        const nextIds = (Array.isArray(s.makeUpSessionIds) ? s.makeUpSessionIds : []).filter(
-          (mid) => mid !== id && Boolean(db.findSessionById(mid))
-        );
-        const existingPrimary =
-          !hasPrimaryMatch && s.makeUpSessionId ? db.findSessionById(s.makeUpSessionId) : null;
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         const nextPrimaryId = existingPrimary ? existingPrimary.id : null;
         db.updateSession(s.id, {
           makeUpSessionId: nextPrimaryId,
@@ -4522,7 +3178,6 @@ export async function deleteSession(req, res) {
 
     db.addAuditLog({
       id: `audit-${Date.now()}`,
-<<<<<<< HEAD
       action: "SESSION_DELETED",
       actorId: req.user.id,
       sessionId: id,
@@ -4534,16 +3189,6 @@ export async function deleteSession(req, res) {
       success: true,
       message: "Attendance session deleted successfully.",
     });
-=======
-      action: 'SESSION_DELETED',
-      actorId: req.user.id,
-      sessionId: id,
-      reason: `Class Monitor deleted session for ${session.topic || 'Class Session'} (${session.sessionDate})`,
-      timestamp: new Date().toISOString(),
-    });
-
-    res.json({ success: true, message: 'Attendance session deleted successfully.' });
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }

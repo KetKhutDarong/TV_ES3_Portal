@@ -1,12 +1,6 @@
-<<<<<<< HEAD
 import React, { useState, useEffect, useRef } from "react";
 import { api, SessionItem } from "../services/api.js";
 import { useAuth } from "../context/AuthContext.js";
-=======
-import React, { useState, useEffect, useRef } from 'react';
-import { api, SessionItem } from '../services/api.js';
-import { useAuth } from '../context/AuthContext.js';
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 import {
   Camera,
   KeyRound,
@@ -18,7 +12,6 @@ import {
   CheckCircle2,
   Upload,
   MapPin,
-<<<<<<< HEAD
 } from "lucide-react";
 import confetti from "canvas-confetti";
 import { Html5Qrcode } from "html5-qrcode";
@@ -27,19 +20,11 @@ import {
   CheckinReceiptCard,
   CheckinReceiptData,
 } from "../components/CheckinReceiptCard.js";
-=======
-} from 'lucide-react';
-import confetti from 'canvas-confetti';
-import { Html5Qrcode } from 'html5-qrcode';
-import { Button, PageHeader } from '../components/common/index.js';
-import { CheckinReceiptCard, CheckinReceiptData } from '../components/CheckinReceiptCard.js';
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 import {
   parseQrPayload,
   getPendingCheckin,
   clearPendingCheckin,
   CheckinSource,
-<<<<<<< HEAD
 } from "../utils/qrPayload.js";
 import {
   startCompatibleQrScanner,
@@ -66,18 +51,6 @@ export const StudentScannerView: React.FC<StudentScannerViewProps> = ({
   const [activeSessions, setActiveSessions] = useState<SessionItem[]>([]);
   const [selectedSessionId, setSelectedSessionId] = useState<string>("");
   const [secretCodeInput, setSecretCodeInput] = useState<string>("");
-=======
-} from '../utils/qrPayload.js';
-import { startCompatibleQrScanner, scanQrFromImageFile } from '../utils/qrScanner.js';
-import { getOrCreateDeviceId, getCurrentLocationSafe, GpsLocationPayload } from '../utils/deviceId.js';
-
-export const StudentScannerView: React.FC = () => {
-  const { user, showToast, tr, language } = useAuth();
-  const [activeTab, setActiveTab] = useState<'camera' | 'code'>('camera');
-  const [activeSessions, setActiveSessions] = useState<SessionItem[]>([]);
-  const [selectedSessionId, setSelectedSessionId] = useState<string>('');
-  const [secretCodeInput, setSecretCodeInput] = useState<string>('');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
   const [isLoadingSessions, setIsLoadingSessions] = useState<boolean>(true);
   const [isVerifying, setIsVerifying] = useState<boolean>(false);
   const [showFullReceipt, setShowFullReceipt] = useState<boolean>(false);
@@ -90,7 +63,6 @@ export const StudentScannerView: React.FC = () => {
     source?: CheckinSource;
   } | null>(null);
 
-<<<<<<< HEAD
   const [scanStatus, setScanStatus] = useState<
     "IDLE" | "SCANNING" | "PENDING_CODE" | "VERIFYING" | "SUCCESS" | "ERROR"
   >("IDLE");
@@ -177,39 +149,13 @@ export const StudentScannerView: React.FC = () => {
       const res = await api.getSessions();
       if (res.success) {
         const actives = res.sessions.filter((s) => s.status === "ACTIVE");
-=======
-  const [scanStatus, setScanStatus] = useState<'IDLE' | 'SCANNING' | 'PENDING_CODE' | 'VERIFYING' | 'SUCCESS' | 'ERROR'>('IDLE');
-  const [cameraError, setCameraError] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [scanResult, setScanResult] = useState<CheckinReceiptData | null>(null);
-  const [flaggedFlags, setFlaggedFlags] = useState<Array<{ code: string; label: string }>>([]);
-  const [pendingSessionInfo, setPendingSessionInfo] = useState<SessionItem | null>(null);
-  const [retryKey, setRetryKey] = useState<number>(0);
-  const [isScanningFile, setIsScanningFile] = useState<boolean>(false);
-
-  const qrRegionId = 'student-page-qr-region';
-  const html5QrCodeRef = useRef<Html5Qrcode | null>(null);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-
-  const fetchActiveSessions = async (forceRefresh = false) => {
-    try {
-      if (forceRefresh) api.invalidateCache('/api/sessions');
-      setIsLoadingSessions(true);
-      const res = await api.getSessions();
-      if (res.success) {
-        const actives = res.sessions.filter((s) => s.status === 'ACTIVE');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         setActiveSessions(actives);
         if (actives.length > 0 && !selectedSessionId) {
           setSelectedSessionId(actives[0].id);
         }
       }
     } catch (err: any) {
-<<<<<<< HEAD
       console.warn("Failed to fetch active sessions:", err.message);
-=======
-      console.warn('Failed to fetch active sessions:', err.message);
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     } finally {
       setIsLoadingSessions(false);
     }
@@ -217,7 +163,6 @@ export const StudentScannerView: React.FC = () => {
 
   useEffect(() => {
     fetchActiveSessions();
-<<<<<<< HEAD
   }, []);
 
   useEffect(() => {
@@ -227,12 +172,6 @@ export const StudentScannerView: React.FC = () => {
       setActiveTab("camera");
       setShowFullReceipt(false);
       setErrorMessage(null);
-=======
-    const queued = getPendingCheckin();
-    if (queued) {
-      clearPendingCheckin();
-      setActiveTab('camera');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       if (queued.embeddedCode) {
         setSecretCodeInput(queued.embeddedCode);
       }
@@ -240,19 +179,11 @@ export const StudentScannerView: React.FC = () => {
         sessionId: queued.sessionId,
         qrSecret: queued.qrSecret,
         suggestedCode: queued.embeddedCode,
-<<<<<<< HEAD
         source: queued.source || "DEEP_LINK",
       });
       setScanStatus("PENDING_CODE");
     }
   }, [pendingCheckinSeq]);
-=======
-        source: queued.source || 'DEEP_LINK',
-      });
-      setScanStatus('PENDING_CODE');
-    }
-  }, []);
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 
   // Preload GPS settings for scanned session so iOS Safari can request location directly inside the button tap
   useEffect(() => {
@@ -280,7 +211,6 @@ export const StudentScannerView: React.FC = () => {
     };
   }, [pendingScan?.sessionId, activeSessions]);
 
-<<<<<<< HEAD
   const hasGpsActiveSession = activeSessions.some((s) => s.gpsCheckEnabled);
   const hasStrictGpsSession = activeSessions.some(
     (s) => s.gpsCheckEnabled && s.gpsCheckMode === "STRICT",
@@ -321,11 +251,6 @@ export const StudentScannerView: React.FC = () => {
       isLoadingSessions ||
       needsLocationGate
     ) {
-=======
-  // Initialize camera scanner when on camera tab and not showing success or pending code
-  useEffect(() => {
-    if (activeTab !== 'camera' || scanStatus === 'SUCCESS' || scanStatus === 'PENDING_CODE') {
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       stopCamera();
       return;
     }
@@ -336,11 +261,7 @@ export const StudentScannerView: React.FC = () => {
       try {
         setCameraError(null);
         setErrorMessage(null);
-<<<<<<< HEAD
         setScanStatus("SCANNING");
-=======
-        setScanStatus('SCANNING');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 
         const scanner = new Html5Qrcode(qrRegionId);
         html5QrCodeRef.current = scanner;
@@ -358,7 +279,6 @@ export const StudentScannerView: React.FC = () => {
           {
             fps: 10,
             aspectRatio: 1.0,
-<<<<<<< HEAD
           },
         );
       } catch (err: any) {
@@ -370,19 +290,6 @@ export const StudentScannerView: React.FC = () => {
                 "Unable to access camera. Please allow camera permissions in your browser or enter the 6-digit Secret Code manually.",
                 "មិនអាចបើកកាមេរ៉ាបានទេ។ សូមអនុញ្ញាតសិទ្ធិកាមេរ៉ាក្នុងកម្មវិធីរុករក ឬបញ្ចូលកូដសម្ងាត់ ៦ ខ្ទង់ដោយផ្ទាល់។",
               ),
-=======
-          }
-        );
-      } catch (err: any) {
-        if (isMounted) {
-          setScanStatus('ERROR');
-          setCameraError(
-            err.message ||
-              tr(
-                'Unable to access camera. Please allow camera permissions in your browser or enter the 6-digit Secret Code manually.',
-                'មិនអាចបើកកាមេរ៉ាបានទេ។ សូមអនុញ្ញាតសិទ្ធិកាមេរ៉ាក្នុងកម្មវិធីរុករក ឬបញ្ចូលកូដសម្ងាត់ ៦ ខ្ទង់ដោយផ្ទាល់។'
-              )
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
           );
         }
       }
@@ -395,7 +302,6 @@ export const StudentScannerView: React.FC = () => {
       clearTimeout(timeout);
       stopCamera();
     };
-<<<<<<< HEAD
   }, [
     activeTab,
     scanStatus === "SUCCESS",
@@ -404,9 +310,6 @@ export const StudentScannerView: React.FC = () => {
     needsLocationGate,
     retryKey,
   ]);
-=======
-  }, [activeTab, scanStatus === 'SUCCESS', scanStatus === 'PENDING_CODE', retryKey]);
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 
   const stopCamera = async () => {
     if (html5QrCodeRef.current) {
@@ -416,11 +319,7 @@ export const StudentScannerView: React.FC = () => {
         }
         html5QrCodeRef.current.clear();
       } catch (err) {
-<<<<<<< HEAD
         console.warn("Error stopping scanner:", err);
-=======
-        console.warn('Error stopping scanner:', err);
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       }
       html5QrCodeRef.current = null;
     }
@@ -432,21 +331,12 @@ export const StudentScannerView: React.FC = () => {
 
       const parsed = parseQrPayload(text);
       if (!parsed || !parsed.sessionId) {
-<<<<<<< HEAD
         setScanStatus("ERROR");
         setErrorMessage(
           tr(
             "Unrecognized QR code payload. Please scan the official classroom QR code.",
             "កូដ QR មិនត្រឹមត្រូវទេ។ សូមស្កេនកូដ QR ផ្លូវការនៅក្នុងថ្នាក់រៀន។",
           ),
-=======
-        setScanStatus('ERROR');
-        setErrorMessage(
-          tr(
-            'Unrecognized QR code payload. Please scan the official classroom QR code.',
-            'កូដ QR មិនត្រឹមត្រូវទេ។ សូមស្កេនកូដ QR ផ្លូវការនៅក្នុងថ្នាក់រៀន។'
-          )
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         );
         return;
       }
@@ -455,7 +345,6 @@ export const StudentScannerView: React.FC = () => {
         parsed.sessionId,
         parsed.qrSecret,
         parsed.embeddedCode,
-<<<<<<< HEAD
         parsed.source || "QR_SCAN",
       );
     } catch (err: any) {
@@ -464,23 +353,12 @@ export const StudentScannerView: React.FC = () => {
         err.message ||
           tr("QR verification failed.", "ការផ្ទៀងផ្ទាត់ QR បរាជ័យ។"),
       );
-=======
-        parsed.source || 'QR_SCAN'
-      );
-    } catch (err: any) {
-      setScanStatus('ERROR');
-      setErrorMessage(err.message || tr('QR verification failed.', 'ការផ្ទៀងផ្ទាត់ QR បរាជ័យ។'));
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     }
   };
 
   const handleQrFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-<<<<<<< HEAD
     e.target.value = "";
-=======
-    e.target.value = '';
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     if (!file) return;
 
     try {
@@ -490,21 +368,12 @@ export const StudentScannerView: React.FC = () => {
       const decodedText = await scanQrFromImageFile(`${qrRegionId}-file`, file);
       await handleQrDecoded(decodedText);
     } catch {
-<<<<<<< HEAD
       setScanStatus("ERROR");
       setErrorMessage(
         tr(
           "No valid QR code found in that image. Try a clearer photo or enter the 6-digit Secret Code.",
           "រកមិនឃើញកូដ QR ត្រឹមត្រូវក្នុងរូបភាពនោះទេ។ សូមថតឱ្យច្បាស់ ឬបញ្ចូលកូដសម្ងាត់ ៦ ខ្ទង់។",
         ),
-=======
-      setScanStatus('ERROR');
-      setErrorMessage(
-        tr(
-          'No valid QR code found in that image. Try a clearer photo or enter the 6-digit Secret Code.',
-          'រកមិនឃើញកូដ QR ត្រឹមត្រូវក្នុងរូបភាពនោះទេ។ សូមថតឱ្យច្បាស់ ឬបញ្ចូលកូដសម្ងាត់ ៦ ខ្ទង់។'
-        )
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       );
     } finally {
       setIsScanningFile(false);
@@ -519,11 +388,7 @@ export const StudentScannerView: React.FC = () => {
       pendingScan.sessionId,
       pendingScan.qrSecret,
       secretCodeInput.trim() || undefined,
-<<<<<<< HEAD
       pendingScan.source || "QR_SCAN",
-=======
-      pendingScan.source || 'QR_SCAN'
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     );
   };
 
@@ -531,7 +396,6 @@ export const StudentScannerView: React.FC = () => {
     sessionId: string,
     qrSecret?: string,
     secretCode?: string,
-<<<<<<< HEAD
     source: CheckinSource = "QR_SCAN",
   ) => {
     // Reuse fresh pre-captured GPS fix, or request location synchronously inside the click handler
@@ -546,18 +410,6 @@ export const StudentScannerView: React.FC = () => {
 
     setIsVerifying(true);
     setScanStatus("VERIFYING");
-=======
-    source: CheckinSource = 'QR_SCAN'
-  ) => {
-    // Capture known GPS requirement synchronously inside the click handler so iOS Safari keeps the user gesture
-    let targetSession =
-      activeSessions.find((s) => s.id === sessionId) ||
-      (pendingSessionInfo?.id === sessionId ? pendingSessionInfo : undefined);
-    const gpsPromise = targetSession?.gpsCheckEnabled ? getCurrentLocationSafe(8000) : null;
-
-    setIsVerifying(true);
-    setScanStatus('VERIFYING');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     setErrorMessage(null);
 
     try {
@@ -572,7 +424,6 @@ export const StudentScannerView: React.FC = () => {
           // Proceed normally; backend enforces GPS_REQUIRED if needed
         }
       }
-<<<<<<< HEAD
       let location: GpsLocationPayload | null = freshLoc;
 
       if (targetSession?.gpsCheckEnabled) {
@@ -591,20 +442,6 @@ export const StudentScannerView: React.FC = () => {
               "Location verification is required for this session. Please enable location permissions in your browser and try again.",
               "វគ្គសិក្សានេះតម្រូវឱ្យផ្ទៀងផ្ទាត់ទីតាំង។ សូមអនុញ្ញាតទីតាំង (Location) ក្នុងកម្មវិធីរុករក ហើយព្យាយាមម្តងទៀត។",
             ),
-=======
-      let location: GpsLocationPayload | null = null;
-
-      if (targetSession?.gpsCheckEnabled) {
-        const gpsRes = await (gpsPromise || getCurrentLocationSafe(8000));
-        location = gpsRes.location;
-        if (!location && targetSession.gpsCheckMode === 'STRICT') {
-          setScanStatus('ERROR');
-          setErrorMessage(
-            tr(
-              'Location verification is required for this session. Please enable location permissions in your browser and try again.',
-              'វគ្គសិក្សានេះតម្រូវឱ្យផ្ទៀងផ្ទាត់ទីតាំង។ សូមអនុញ្ញាតទីតាំង (Location) ក្នុងកម្មវិធីរុករក ហើយព្យាយាមម្តងទៀត។'
-            )
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
           );
           return;
         }
@@ -612,7 +449,6 @@ export const StudentScannerView: React.FC = () => {
 
       let res;
       try {
-<<<<<<< HEAD
         res = await api.studentCheckin(
           sessionId,
           qrSecret,
@@ -622,16 +458,10 @@ export const StudentScannerView: React.FC = () => {
         );
       } catch (firstErr: any) {
         if (firstErr?.code === "GPS_REQUIRED" && !location) {
-=======
-        res = await api.studentCheckin(sessionId, qrSecret, secretCode, source, { deviceId, location });
-      } catch (firstErr: any) {
-        if (firstErr?.code === 'GPS_REQUIRED' && !location) {
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
           const retryGps = await getCurrentLocationSafe(9000);
           if (!retryGps.location) {
             throw firstErr;
           }
-<<<<<<< HEAD
           saveCachedLocation(retryGps.location);
           setGpsStatus("granted");
           res = await api.studentCheckin(
@@ -644,19 +474,12 @@ export const StudentScannerView: React.FC = () => {
               location: retryGps.location,
             },
           );
-=======
-          res = await api.studentCheckin(sessionId, qrSecret, secretCode, source, {
-            deviceId,
-            location: retryGps.location,
-          });
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         } else {
           throw firstErr;
         }
       }
 
       if (res.success) {
-<<<<<<< HEAD
         setFlaggedFlags(
           Array.isArray(res.antiProxyFlags) ? res.antiProxyFlags : [],
         );
@@ -672,20 +495,6 @@ export const StudentScannerView: React.FC = () => {
           subjectName: res.subjectName || tr("Class Session", "វេនសិក្សា"),
           topic: res.topic,
           room: res.room || tr("Hall", "បន្ទប់រៀន"),
-=======
-        setFlaggedFlags(Array.isArray(res.antiProxyFlags) ? res.antiProxyFlags : []);
-        setScanResult({
-          receiptCode: res.receiptCode || `RCPT-${sessionId.slice(-8).toUpperCase()}`,
-          status: (res.record?.status as any) || 'PRESENT',
-          alreadyRecorded: res.alreadyRecorded,
-          message: res.message,
-          studentName: displayName || tr('Student', 'និស្សិត'),
-          studentId: user?.studentId,
-          subjectCode: res.subjectCode,
-          subjectName: res.subjectName || tr('Class Session', 'វេនសិក្សា'),
-          topic: res.topic,
-          room: res.room || tr('Hall', 'បន្ទប់រៀន'),
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
           sessionDate: res.sessionDate,
           startTime: res.startTime,
           endTime: res.endTime,
@@ -694,15 +503,9 @@ export const StudentScannerView: React.FC = () => {
           method: res.record?.method || source,
           reviewStatus: res.reviewStatus,
         });
-<<<<<<< HEAD
         setScanStatus("SUCCESS");
 
         if (res.reviewStatus !== "FLAGGED") {
-=======
-        setScanStatus('SUCCESS');
-
-        if (res.reviewStatus !== 'FLAGGED') {
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
           try {
             confetti({
               particleCount: 80,
@@ -713,7 +516,6 @@ export const StudentScannerView: React.FC = () => {
         }
 
         showToast(
-<<<<<<< HEAD
           res.message ||
             tr(
               "Attendance verified successfully!",
@@ -740,18 +542,6 @@ export const StudentScannerView: React.FC = () => {
             "ការផ្ទៀងផ្ទាត់ត្រូវបានបដិសេធដោយម៉ាស៊ីនមេ។",
           ),
       );
-=======
-          res.message || tr('Attendance verified successfully!', 'បានផ្ទៀងផ្ទាត់វត្តមានដោយជោគជ័យ!'),
-          res.reviewStatus === 'FLAGGED' ? 'info' : 'success'
-        );
-      } else {
-        setScanStatus('ERROR');
-        setErrorMessage(res.message || tr('Attendance verification failed.', 'ការផ្ទៀងផ្ទាត់វត្តមានបរាជ័យ។'));
-      }
-    } catch (err: any) {
-      setScanStatus('ERROR');
-      setErrorMessage(err.message || tr('Verification rejected by the server.', 'ការផ្ទៀងផ្ទាត់ត្រូវបានបដិសេធដោយម៉ាស៊ីនមេ។'));
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     } finally {
       setIsVerifying(false);
     }
@@ -760,7 +550,6 @@ export const StudentScannerView: React.FC = () => {
   const handleManualCodeSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedSessionId) {
-<<<<<<< HEAD
       showToast(
         tr(
           "Please select an active session.",
@@ -768,30 +557,19 @@ export const StudentScannerView: React.FC = () => {
         ),
         "error",
       );
-=======
-      showToast(tr('Please select an active session.', 'សូមជ្រើសរើសវេនសិក្សាដែលកំពុងបើក។'), 'error');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       return;
     }
     if (!secretCodeInput.trim()) {
       showToast(
         tr(
-<<<<<<< HEAD
           "Please enter the 6-digit Secret Code displayed on the monitor.",
           "សូមបញ្ចូលកូដសម្ងាត់ ៦ ខ្ទង់ដែលបង្ហាញលើអេក្រង់ប្រធានថ្នាក់។",
         ),
         "info",
-=======
-          'Please enter the 6-digit Secret Code displayed on the monitor.',
-          'សូមបញ្ចូលកូដសម្ងាត់ ៦ ខ្ទង់ដែលបង្ហាញលើអេក្រង់ប្រធានថ្នាក់។'
-        ),
-        'info'
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       );
       return;
     }
 
-<<<<<<< HEAD
     await submitCheckIn(
       selectedSessionId,
       undefined,
@@ -802,29 +580,17 @@ export const StudentScannerView: React.FC = () => {
 
   const handleReset = () => {
     setScanStatus("IDLE");
-=======
-    await submitCheckIn(selectedSessionId, undefined, secretCodeInput.trim(), 'SECRET_CODE');
-  };
-
-  const handleReset = () => {
-    setScanStatus('IDLE');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     setPendingScan(null);
     setPendingSessionInfo(null);
     setScanResult(null);
     setFlaggedFlags([]);
     setErrorMessage(null);
-<<<<<<< HEAD
     setSecretCodeInput("");
-=======
-    setSecretCodeInput('');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     setShowFullReceipt(false);
   };
 
   const pendingGpsSession =
     activeSessions.find((s) => s.id === pendingScan?.sessionId) ||
-<<<<<<< HEAD
     (pendingSessionInfo?.id === pendingScan?.sessionId
       ? pendingSessionInfo
       : undefined);
@@ -834,13 +600,6 @@ export const StudentScannerView: React.FC = () => {
 
   const displayName =
     language === "km"
-=======
-    (pendingSessionInfo?.id === pendingScan?.sessionId ? pendingSessionInfo : undefined);
-  const selectedCodeSession = activeSessions.find((s) => s.id === selectedSessionId);
-
-  const displayName =
-    language === 'km'
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       ? user?.nameKhmer || user?.nameEnglish || user?.name
       : user?.nameEnglish || user?.name;
 
@@ -848,18 +607,13 @@ export const StudentScannerView: React.FC = () => {
     <div className="space-y-6">
       {/* Page Header */}
       <PageHeader
-<<<<<<< HEAD
         title={tr("Scan Classroom Attendance", "ស្កេនកត់វត្តមានក្នុងថ្នាក់រៀន")}
-=======
-        title={tr('Scan Classroom Attendance', 'ស្កេនកត់វត្តមានក្នុងថ្នាក់រៀន')}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         actions={
           <Button
             variant="outline"
             size="sm"
             onClick={() => fetchActiveSessions(true)}
             isLoading={isLoadingSessions}
-<<<<<<< HEAD
             leftIcon={
               <RefreshCw
                 className={`w-3.5 h-3.5 ${isLoadingSessions ? "animate-spin" : ""}`}
@@ -867,11 +621,6 @@ export const StudentScannerView: React.FC = () => {
             }
           >
             {tr("Refresh Sessions", "ផ្ទុកវេនសិក្សាឡើងវិញ")}
-=======
-            leftIcon={<RefreshCw className={`w-3.5 h-3.5 ${isLoadingSessions ? 'animate-spin' : ''}`} />}
-          >
-            {tr('Refresh Sessions', 'ផ្ទុកវេនសិក្សាឡើងវិញ')}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
           </Button>
         }
       />
@@ -883,7 +632,6 @@ export const StudentScannerView: React.FC = () => {
           <div className="flex border-b border-[#263247] bg-[#07090D]">
             <button
               onClick={() => {
-<<<<<<< HEAD
                 setActiveTab("camera");
                 handleReset();
               }}
@@ -895,24 +643,10 @@ export const StudentScannerView: React.FC = () => {
             >
               <Camera className="w-4 h-4 text-[#3B82F6]" />
               <span>{tr("Camera Scanner", "ស្កេនតាមកាមេរ៉ា")}</span>
-=======
-                setActiveTab('camera');
-                handleReset();
-              }}
-              className={`flex-1 py-3.5 px-4 text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
-                activeTab === 'camera'
-                  ? 'border-b-2 border-[#3B82F6] text-[#F8FAFC] bg-[#0D1424]'
-                  : 'text-[#94A3B8] hover:text-[#F8FAFC]'
-              }`}
-            >
-              <Camera className="w-4 h-4 text-[#3B82F6]" />
-              <span>{tr('Camera Scanner', 'ស្កេនតាមកាមេរ៉ា')}</span>
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             </button>
 
             <button
               onClick={() => {
-<<<<<<< HEAD
                 setActiveTab("code");
                 handleReset();
               }}
@@ -924,28 +658,11 @@ export const StudentScannerView: React.FC = () => {
             >
               <KeyRound className="w-4 h-4 text-[#00C896]" />
               <span>{tr("Secret Code Entry", "បញ្ចូលកូដសម្ងាត់")}</span>
-=======
-                setActiveTab('code');
-                handleReset();
-              }}
-              className={`flex-1 py-3.5 px-4 text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
-                activeTab === 'code'
-                  ? 'border-b-2 border-[#3B82F6] text-[#F8FAFC] bg-[#0D1424]'
-                  : 'text-[#94A3B8] hover:text-[#F8FAFC]'
-              }`}
-            >
-              <KeyRound className="w-4 h-4 text-[#00C896]" />
-              <span>{tr('Secret Code Entry', 'បញ្ចូលកូដសម្ងាត់')}</span>
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             </button>
           </div>
 
           {/* Success Receipt View (Camera, Deep Link, or Secret Code) */}
-<<<<<<< HEAD
           {scanStatus === "SUCCESS" && scanResult ? (
-=======
-          {scanStatus === 'SUCCESS' && scanResult ? (
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             <div className="p-6">
               {showFullReceipt ? (
                 <div className="space-y-4 max-w-md mx-auto">
@@ -956,32 +673,19 @@ export const StudentScannerView: React.FC = () => {
                     fullWidth
                     onClick={() => setShowFullReceipt(false)}
                   >
-<<<<<<< HEAD
                     {tr("Hide Full Receipt", "លាក់បង្កាន់ដៃលម្អិត")}
-=======
-                    {tr('Hide Full Receipt', 'លាក់បង្កាន់ដៃលម្អិត')}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   </Button>
                 </div>
               ) : (
                 <div className="bg-[#07090D] border border-[#263247] rounded-xl p-6 text-center space-y-4 max-w-md mx-auto">
                   <div
                     className={`w-14 h-14 rounded-full flex items-center justify-center mx-auto border ${
-<<<<<<< HEAD
                       scanResult.reviewStatus === "FLAGGED"
                         ? "bg-[#F59E0B]/15 border-[#F59E0B]/30 text-[#F59E0B]"
                         : "bg-[#00C896]/15 border-[#00C896]/30 text-[#00C896]"
                     }`}
                   >
                     {scanResult.reviewStatus === "FLAGGED" ? (
-=======
-                      scanResult.reviewStatus === 'FLAGGED'
-                        ? 'bg-[#F59E0B]/15 border-[#F59E0B]/30 text-[#F59E0B]'
-                        : 'bg-[#00C896]/15 border-[#00C896]/30 text-[#00C896]'
-                    }`}
-                  >
-                    {scanResult.reviewStatus === 'FLAGGED' ? (
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                       <AlertTriangle className="w-7 h-7" />
                     ) : (
                       <CheckCircle2 className="w-7 h-7" />
@@ -989,7 +693,6 @@ export const StudentScannerView: React.FC = () => {
                   </div>
                   <div>
                     <h3 className="text-base font-bold text-[#F8FAFC]">
-<<<<<<< HEAD
                       {scanResult.reviewStatus === "FLAGGED"
                         ? tr(
                             "Attendance Recorded — Pending Review",
@@ -1037,40 +740,6 @@ export const StudentScannerView: React.FC = () => {
                           ))}
                         </div>
                       )}
-=======
-                      {scanResult.reviewStatus === 'FLAGGED'
-                        ? tr('Attendance Recorded — Pending Review', 'បានកត់ត្រាវត្តមាន — រង់ចាំត្រួតពិនិត្យ')
-                        : tr('Attendance Recorded Successfully!', 'បានកត់ត្រាវត្តមានដោយជោគជ័យ!')}
-                    </h3>
-                    <p
-                      className={`text-xs font-semibold mt-1 ${
-                        scanResult.reviewStatus === 'FLAGGED' ? 'text-[#F59E0B]' : 'text-[#00C896]'
-                      }`}
-                    >
-                      {scanResult.subjectCode ? `${scanResult.subjectCode} · ` : ''}
-                      {scanResult.subjectName}
-                    </p>
-                    <p className="text-xs text-[#94A3B8] mt-1">
-                      {scanResult.message || tr('Status: Present (Pr)', 'ស្ថានភាព៖ មានវត្តមាន (Pr)')}
-                    </p>
-                    {scanResult.reviewStatus === 'FLAGGED' && flaggedFlags.length > 0 && (
-                      <div className="mt-3 p-3 rounded-lg bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-left space-y-1">
-                        {flaggedFlags.map((flag, i) => (
-                          <div key={`${flag.code}-${i}`} className="text-[11px] text-[#FCD34D] flex items-start gap-2">
-                            <MapPin className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#F59E0B]" />
-                            <span>
-                              {flag.code === 'GPS_UNAVAILABLE'
-                                ? tr(
-                                    'Location was not shared. Next time, turn on Location Services and tap "Allow" when your browser asks (iPhone: Settings → Privacy → Location Services → Safari).',
-                                    'ទីតាំងមិនត្រូវបានចែករំលែកទេ។ លើកក្រោយ សូមបើក Location Services ហើយចុច «Allow» ពេល Browser សួរ (iPhone: Settings → Privacy → Location Services → Safari)។'
-                                  )
-                                : flag.label}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   </div>
                   <div className="pt-2 flex flex-col gap-2">
                     <Button
@@ -1080,25 +749,17 @@ export const StudentScannerView: React.FC = () => {
                       onClick={handleReset}
                       leftIcon={<RotateCcw className="w-4 h-4" />}
                     >
-<<<<<<< HEAD
                       {tr("Scan Another", "ស្កេនម្តងទៀត")}
-=======
-                      {tr('Scan Another', 'ស្កេនម្តងទៀត')}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     </Button>
                     <button
                       type="button"
                       onClick={() => setShowFullReceipt(true)}
                       className="text-xs text-[#3B82F6] hover:underline pt-1 cursor-pointer"
                     >
-<<<<<<< HEAD
                       {tr(
                         "View full receipt details",
                         "មើលព័ត៌មានបង្កាន់ដៃលម្អិត",
                       )}
-=======
-                      {tr('View full receipt details', 'មើលព័ត៌មានបង្កាន់ដៃលម្អិត')}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     </button>
                   </div>
                 </div>
@@ -1107,7 +768,6 @@ export const StudentScannerView: React.FC = () => {
           ) : null}
 
           {/* Tab 1: Camera Scanner */}
-<<<<<<< HEAD
           {scanStatus !== "SUCCESS" && activeTab === "camera" && (
             <div className="p-6">
               {scanStatus === "PENDING_CODE" ? (
@@ -1116,61 +776,35 @@ export const StudentScannerView: React.FC = () => {
                   onSubmit={handleConfirmCheckin}
                   className="py-6 flex flex-col items-center text-center"
                 >
-=======
-          {scanStatus !== 'SUCCESS' && activeTab === 'camera' && (
-            <div className="p-6">
-              {scanStatus === 'PENDING_CODE' ? (
-                /* QR Decoded -> Secret Code Confirmation step */
-                <form onSubmit={handleConfirmCheckin} className="py-6 flex flex-col items-center text-center">
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   <div className="w-14 h-14 rounded-full bg-[#3B82F6]/15 border border-[#3B82F6]/40 flex items-center justify-center text-[#3B82F6] mb-3">
                     <KeyRound className="w-7 h-7" />
                   </div>
 
                   <h3 className="text-lg font-bold text-[#F8FAFC]">
-<<<<<<< HEAD
                     {tr("QR Code Detected!", "បានរកឃើញកូដ QR!")}
                   </h3>
                   <p className="text-xs text-[#94A3B8] max-w-md mt-1">
                     {tr(
                       "Please confirm or enter the 6-digit Secret Code currently projected on the classroom screen.",
                       "សូមបញ្ជាក់ ឬបញ្ចូលកូដសម្ងាត់ ៦ ខ្ទង់ ដែលកំពុងបង្ហាញលើអេក្រង់ថ្នាក់រៀន។",
-=======
-                    {tr('QR Code Detected!', 'បានរកឃើញកូដ QR!')}
-                  </h3>
-                  <p className="text-xs text-[#94A3B8] max-w-md mt-1">
-                    {tr(
-                      'Please confirm or enter the 6-digit Secret Code currently projected on the classroom screen.',
-                      'សូមបញ្ជាក់ ឬបញ្ចូលកូដសម្ងាត់ ៦ ខ្ទង់ ដែលកំពុងបង្ហាញលើអេក្រង់ថ្នាក់រៀន។'
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     )}
                   </p>
 
                   <div className="w-full max-w-xs mt-5 space-y-3">
                     <div>
                       <label className="block text-xs font-semibold text-[#94A3B8] uppercase tracking-wider mb-1.5 text-left">
-<<<<<<< HEAD
                         {tr("Session Secret Code", "កូដសម្ងាត់វេនសិក្សា")}
-=======
-                        {tr('Session Secret Code', 'កូដសម្ងាត់វេនសិក្សា')}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                       </label>
                       <input
                         type="text"
                         inputMode="numeric"
                         autoComplete="one-time-code"
                         maxLength={6}
-<<<<<<< HEAD
                         placeholder={tr("e.g. 748291", "ឧ. 748291")}
                         value={secretCodeInput}
                         onChange={(e) =>
                           setSecretCodeInput(e.target.value.replace(/\s+/g, ""))
                         }
-=======
-                        placeholder={tr('e.g. 748291', 'ឧ. 748291')}
-                        value={secretCodeInput}
-                        onChange={(e) => setSecretCodeInput(e.target.value.replace(/\s+/g, ''))}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                         className="w-full text-center tracking-widest text-2xl font-mono font-bold bg-[#1E293B] border border-[#263247] rounded-xl px-4 py-3 text-[#00C896] placeholder-slate-600 focus:outline-none focus:border-[#3B82F6]"
                         required
                         autoFocus
@@ -1178,7 +812,6 @@ export const StudentScannerView: React.FC = () => {
                     </div>
 
                     {pendingGpsSession?.gpsCheckEnabled && (
-<<<<<<< HEAD
                       <div className="space-y-1.5">
                         <div
                           className={`p-3 rounded-xl border text-[11px] flex items-center justify-between gap-2 text-left ${
@@ -1226,16 +859,6 @@ export const StudentScannerView: React.FC = () => {
                             {getGpsErrorMessage(gpsErrorCode, tr)}
                           </div>
                         )}
-=======
-                      <div className="p-2.5 rounded-xl bg-[#3B82F6]/10 border border-[#3B82F6]/30 text-[11px] text-[#93C5FD] flex items-start gap-2 text-left">
-                        <MapPin className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#3B82F6]" />
-                        <span>
-                          {tr(
-                            'GPS classroom check is ON. Tap "Allow" when your phone asks to share Location.',
-                            'វគ្គនេះបើកផ្ទៀងផ្ទាត់ទីតាំង GPS។ សូមចុច «Allow» ពេលទូរស័ព្ទសួរសុំទីតាំង។'
-                          )}
-                        </span>
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                       </div>
                     )}
 
@@ -1247,14 +870,10 @@ export const StudentScannerView: React.FC = () => {
                       isLoading={isVerifying}
                       leftIcon={<Check className="w-4 h-4" />}
                     >
-<<<<<<< HEAD
                       {tr(
                         "Confirm & Mark Present (Pr)",
                         "បញ្ជាក់ និងកត់មានវត្តមាន (Pr)",
                       )}
-=======
-                      {tr('Confirm & Mark Present (Pr)', 'បញ្ជាក់ និងកត់មានវត្តមាន (Pr)')}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     </Button>
 
                     <button
@@ -1262,14 +881,10 @@ export const StudentScannerView: React.FC = () => {
                       onClick={handleReset}
                       className="text-xs text-[#94A3B8] hover:text-[#F8FAFC] underline pt-2 cursor-pointer"
                     >
-<<<<<<< HEAD
                       {tr(
                         "Rescan with Camera Scanner",
                         "ស្កេនកូដ QR ដោយកាមេរ៉ាឡើងវិញ",
                       )}
-=======
-                      {tr('Rescan QR code', 'ស្កេនកូដ QR ឡើងវិញ')}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     </button>
                   </div>
                 </form>
@@ -1285,7 +900,6 @@ export const StudentScannerView: React.FC = () => {
                   />
                   <div id={`${qrRegionId}-file`} className="hidden" />
 
-<<<<<<< HEAD
                   {isLoadingSessions ? (
                     <div className="w-full py-12 flex flex-col items-center justify-center gap-2 text-xs text-[#94A3B8]">
                       <RefreshCw className="w-6 h-6 text-[#3B82F6] animate-spin" />
@@ -1364,22 +978,15 @@ export const StudentScannerView: React.FC = () => {
                       </div>
                     </div>
                   ) : cameraError ? (
-=======
-                  {cameraError ? (
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     <div className="w-full p-4 bg-rose-500/10 border border-rose-500/30 rounded-xl text-center space-y-3">
                       <div className="w-12 h-12 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center mx-auto">
                         <AlertTriangle className="w-6 h-6" />
                       </div>
                       <h4 className="text-sm font-bold text-[#F8FAFC]">
-<<<<<<< HEAD
                         {tr(
                           "Camera Access Required",
                           "ទាមទារសិទ្ធិប្រើប្រាស់កាមេរ៉ា",
                         )}
-=======
-                        {tr('Camera Access Required', 'ទាមទារសិទ្ធិប្រើប្រាស់កាមេរ៉ា')}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                       </h4>
                       <p className="text-xs text-[#94A3B8] leading-relaxed max-w-md mx-auto">
                         {cameraError}
@@ -1390,19 +997,11 @@ export const StudentScannerView: React.FC = () => {
                           size="xs"
                           onClick={() => {
                             setCameraError(null);
-<<<<<<< HEAD
                             setScanStatus("IDLE");
                             setRetryKey((k) => k + 1);
                           }}
                         >
                           {tr("Retry Camera", "សាកល្បងកាមេរ៉ាម្តងទៀត")}
-=======
-                            setScanStatus('IDLE');
-                            setRetryKey((k) => k + 1);
-                          }}
-                        >
-                          {tr('Retry Camera', 'សាកល្បងកាមេរ៉ាម្តងទៀត')}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                         </Button>
                         <Button
                           variant="outline"
@@ -1411,7 +1010,6 @@ export const StudentScannerView: React.FC = () => {
                           onClick={() => fileInputRef.current?.click()}
                           leftIcon={<Upload className="w-3.5 h-3.5" />}
                         >
-<<<<<<< HEAD
                           {tr("Upload / Take QR Photo", "ផ្ទុកឡើង ឬថតរូប QR")}
                         </Button>
                         <Button
@@ -1420,18 +1018,11 @@ export const StudentScannerView: React.FC = () => {
                           onClick={() => setActiveTab("code")}
                         >
                           {tr("Use Secret Code", "ប្រើកូដសម្ងាត់")}
-=======
-                          {tr('Upload / Take QR Photo', 'ផ្ទុកឡើង ឬថតរូប QR')}
-                        </Button>
-                        <Button variant="primary" size="xs" onClick={() => setActiveTab('code')}>
-                          {tr('Use Secret Code', 'ប្រើកូដសម្ងាត់')}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                         </Button>
                       </div>
                     </div>
                   ) : (
                     <div className="w-full flex flex-col items-center">
-<<<<<<< HEAD
                       {hasGpsActiveSession && (
                         <div
                           className={`w-full max-w-sm mb-3 px-3 py-2 rounded-xl border text-[11px] flex items-center justify-between gap-2 ${
@@ -1466,22 +1057,16 @@ export const StudentScannerView: React.FC = () => {
                         </div>
                       )}
 
-=======
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                       <div className="relative w-full max-w-sm aspect-square bg-black border-2 border-solid border-[#1E293B] rounded-2xl overflow-hidden flex items-center justify-center">
                         <div id={qrRegionId} className="w-full h-full" />
                         {(isVerifying || isScanningFile) && (
                           <div className="absolute inset-0 bg-[#07090D]/80 backdrop-blur-xs flex flex-col items-center justify-center text-[#F8FAFC]">
                             <RefreshCw className="w-8 h-8 text-[#3B82F6] animate-spin mb-2" />
                             <span className="text-xs font-semibold">
-<<<<<<< HEAD
                               {tr(
                                 "Verifying Attendance...",
                                 "កំពុងផ្ទៀងផ្ទាត់វត្តមាន...",
                               )}
-=======
-                              {tr('Verifying Attendance...', 'កំពុងផ្ទៀងផ្ទាត់វត្តមាន...')}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                             </span>
                           </div>
                         )}
@@ -1489,14 +1074,10 @@ export const StudentScannerView: React.FC = () => {
 
                       <div className="mt-4 flex flex-col items-center gap-2.5 text-center">
                         <p className="text-xs text-[#94A3B8]">
-<<<<<<< HEAD
                           {tr(
                             "Center the projector QR code in the viewport.",
                             "ដាក់កូដ QR ពីអេក្រង់ឱ្យចំកណ្តាលស៊ុម។",
                           )}
-=======
-                          {tr('Center the projector QR code in the viewport.', 'ដាក់កូដ QR ពីអេក្រង់ឱ្យចំកណ្តាលស៊ុម។')}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                         </p>
                         <Button
                           type="button"
@@ -1506,11 +1087,7 @@ export const StudentScannerView: React.FC = () => {
                           onClick={() => fileInputRef.current?.click()}
                           leftIcon={<Upload className="w-3.5 h-3.5" />}
                         >
-<<<<<<< HEAD
                           {tr("Upload / Take QR Photo", "ផ្ទុកឡើង ឬថតរូប QR")}
-=======
-                          {tr('Upload / Take QR Photo', 'ផ្ទុកឡើង ឬថតរូប QR')}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                         </Button>
                       </div>
                     </div>
@@ -1526,20 +1103,12 @@ export const StudentScannerView: React.FC = () => {
                         type="button"
                         onClick={() => {
                           setErrorMessage(null);
-<<<<<<< HEAD
                           setScanStatus("IDLE");
-=======
-                          setScanStatus('IDLE');
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                           setRetryKey((k) => k + 1);
                         }}
                         className="px-2.5 py-1 bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 font-semibold rounded-lg shrink-0 cursor-pointer transition-colors"
                       >
-<<<<<<< HEAD
                         {tr("Scan Again", "ស្កេនម្តងទៀត")}
-=======
-                        {tr('Scan Again', 'ស្កេនម្តងទៀត')}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                       </button>
                     </div>
                   )}
@@ -1549,7 +1118,6 @@ export const StudentScannerView: React.FC = () => {
           )}
 
           {/* Tab 2: Secret Code Entry */}
-<<<<<<< HEAD
           {scanStatus !== "SUCCESS" && activeTab === "code" && (
             <form
               onSubmit={handleManualCodeSubmit}
@@ -1568,17 +1136,6 @@ export const StudentScannerView: React.FC = () => {
                       "No active attendance sessions currently open.",
                       "មិនមានវេនកត់វត្តមានណាមួយកំពុងបើកនៅពេលនេះទេ។",
                     )}
-=======
-          {scanStatus !== 'SUCCESS' && activeTab === 'code' && (
-            <form onSubmit={handleManualCodeSubmit} className="p-6 space-y-4 max-w-md mx-auto">
-              <div>
-                <label className="block text-xs font-semibold text-[#94A3B8] uppercase tracking-wider mb-1.5">
-                  {tr('Select Active Classroom Session', 'ជ្រើសរើសវេនសិក្សាដែលកំពុងបើក')}
-                </label>
-                {activeSessions.length === 0 ? (
-                  <div className="p-3 bg-[#1E293B] border border-[#263247] rounded-xl text-xs text-[#94A3B8]">
-                    {tr('No active attendance sessions currently open.', 'មិនមានវេនកត់វត្តមានណាមួយកំពុងបើកនៅពេលនេះទេ។')}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   </div>
                 ) : (
                   <select
@@ -1589,13 +1146,9 @@ export const StudentScannerView: React.FC = () => {
                     {activeSessions.map((s) => (
                       <option key={s.id} value={s.id}>
                         {s.subjectCode}
-<<<<<<< HEAD
                         {s.lectureNumber ? ` · ${s.lectureNumber}` : ""} ·{" "}
                         {s.subjectName} ({s.startTime}-{s.endTime} ·{" "}
                         {s.room || tr("Hall", "បន្ទប់")})
-=======
-                        {s.lectureNumber ? ` · ${s.lectureNumber}` : ''} · {s.subjectName} ({s.startTime}-{s.endTime} · {s.room || tr('Hall', 'បន្ទប់')})
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                       </option>
                     ))}
                   </select>
@@ -1604,49 +1157,33 @@ export const StudentScannerView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-semibold text-[#94A3B8] uppercase tracking-wider mb-1.5">
-<<<<<<< HEAD
                   {tr(
                     "6-Digit Session Secret Code",
                     "កូដសម្ងាត់វេនសិក្សា ៦ ខ្ទង់",
                   )}
-=======
-                  {tr('6-Digit Session Secret Code', 'កូដសម្ងាត់វេនសិក្សា ៦ ខ្ទង់')}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                 </label>
                 <input
                   type="text"
                   inputMode="numeric"
                   autoComplete="one-time-code"
                   maxLength={6}
-<<<<<<< HEAD
                   placeholder={tr("e.g. 849201", "ឧ. 849201")}
                   value={secretCodeInput}
                   onChange={(e) =>
                     setSecretCodeInput(e.target.value.replace(/\s+/g, ""))
                   }
-=======
-                  placeholder={tr('e.g. 849201', 'ឧ. 849201')}
-                  value={secretCodeInput}
-                  onChange={(e) => setSecretCodeInput(e.target.value.replace(/\s+/g, ''))}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   className="w-full text-center tracking-widest text-2xl font-mono font-bold bg-[#1E293B] border border-[#263247] rounded-xl px-4 py-3 text-[#00C896] placeholder-slate-600 focus:outline-none focus:border-[#3B82F6]"
                   required
                 />
                 <p className="text-[11px] text-[#94A3B8] mt-1 text-center">
                   {tr(
-<<<<<<< HEAD
                     "Displayed on the monitor alongside the rotating QR code.",
                     "បង្ហាញនៅលើអេក្រង់ជាមួយនឹងកូដ QR ដែលផ្លាស់ប្តូរ។",
-=======
-                    'Displayed on the monitor alongside the rotating QR code.',
-                    'បង្ហាញនៅលើអេក្រង់ជាមួយនឹងកូដ QR ដែលផ្លាស់ប្តូរ។'
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   )}
                 </p>
               </div>
 
               {selectedCodeSession?.gpsCheckEnabled && (
-<<<<<<< HEAD
                 <div className="space-y-1.5">
                   <div
                     className={`p-3 rounded-xl border text-[11px] flex items-center justify-between gap-2 text-left ${
@@ -1693,16 +1230,6 @@ export const StudentScannerView: React.FC = () => {
                       {getGpsErrorMessage(gpsErrorCode, tr)}
                     </div>
                   )}
-=======
-                <div className="p-2.5 rounded-xl bg-[#3B82F6]/10 border border-[#3B82F6]/30 text-[11px] text-[#93C5FD] flex items-start gap-2 text-left">
-                  <MapPin className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#3B82F6]" />
-                  <span>
-                    {tr(
-                      'GPS classroom check is ON. Tap "Allow" when your phone asks to share Location.',
-                      'វគ្គនេះបើកផ្ទៀងផ្ទាត់ទីតាំង GPS។ សូមចុច «Allow» ពេលទូរស័ព្ទសួរសុំទីតាំង។'
-                    )}
-                  </span>
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                 </div>
               )}
 
@@ -1722,14 +1249,10 @@ export const StudentScannerView: React.FC = () => {
                 disabled={activeSessions.length === 0}
                 leftIcon={<Check className="w-4 h-4" />}
               >
-<<<<<<< HEAD
                 {tr(
                   "Verify & Submit Attendance",
                   "ផ្ទៀងផ្ទាត់ និងបញ្ជូនវត្តមាន",
                 )}
-=======
-                {tr('Verify & Submit Attendance', 'ផ្ទៀងផ្ទាត់ និងបញ្ជូនវត្តមាន')}
->>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
               </Button>
             </form>
           )}
