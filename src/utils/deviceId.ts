@@ -183,8 +183,18 @@ export function getGpsErrorMessage(
     );
   }
   return tr(
-    "Location permission is blocked or turned off. If using Telegram, tap ⋯ and choose Open in Safari / Chrome. iPhone: Settings → Privacy & Security → Location Services → Safari Websites → While Using the App. Android: tap the lock/tune icon in the address bar → Permissions → Location → Allow.",
-    "សិទ្ធិទីតាំងត្រូវបានបិទ។ ប្រសិនបើបើកក្នុង Telegram សូមចុច ⋯ ហើយជ្រើស Open in Safari / Chrome។ iPhone: Settings → Privacy & Security → Location Services → Safari Websites → While Using the App។ Android: ចុចរូបសោលើរបារអាសយដ្ឋាន → Permissions → Location → Allow។",
+    'Location is blocked on this phone/browser (e.g. if "Don\'t Allow" or "Never Allow" was tapped).\n' +
+      "• iPhone Safari: tap ≡ (or aA) next to the URL → Website Settings → Location → Allow.\n" +
+      "• If still blocked: iPhone Settings → Privacy & Security → Location Services → Safari Websites → While Using the App.\n" +
+      "• Android Chrome: tap the tune/lock icon next to the URL → Permissions → Location → Allow (or Reset).\n" +
+      "• Telegram: tap ⋯ → Open in Safari / Chrome.\n" +
+      'Then tap "Try Again & Allow Location" and choose "Allow While Using" (or "Allow this time").',
+    "សិទ្ធិទីតាំងត្រូវបានបិទ (ឧ. បានចុច «Don't Allow» ឬ «Never Allow»)៖\n" +
+      "• iPhone Safari៖ ចុច ≡ (ឬ aA) ក្បែរអាសយដ្ឋានវេបសាយ → Website Settings → Location → Allow។\n" +
+      "• បើនៅតែបិទ៖ iPhone Settings → Privacy & Security → Location Services → Safari Websites → While Using the App។\n" +
+      "• Android Chrome៖ ចុចរូបសោ/កំណត់ ក្បែរអាសយដ្ឋាន → Permissions → Location → Allow (ឬ Reset)។\n" +
+      "• Telegram៖ ចុច ⋯ → Open in Safari / Chrome។\n" +
+      "បន្ទាប់មកចុច «ព្យាយាមម្តងទៀត និងអនុញ្ញាតទីតាំង» ហើយជ្រើស «Allow While Using» ឬ «Allow this time»។",
   );
 }
 

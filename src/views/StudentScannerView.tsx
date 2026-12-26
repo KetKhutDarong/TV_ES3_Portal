@@ -242,6 +242,22 @@ export const StudentScannerView: React.FC<StudentScannerViewProps> = ({
     };
   }, [hasGpsActiveSession]);
 
+  // If a student fixes Location in Phone/Browser Settings and switches back, auto-unlock without extra tap
+  useEffect(() => {
+    if (!hasGpsActiveSession) return;
+    const handleVisibility = () => {
+      if (document.visibilityState !== "visible") return;
+      queryGeolocationPermissionState().then((perm) => {
+        if (perm === "granted" && !getFreshCachedLocation()) {
+          void requestLocationAccess(true);
+        }
+      });
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () =>
+      document.removeEventListener("visibilitychange", handleVisibility);
+  }, [hasGpsActiveSession]);
+
   // Initialize camera scanner only after sessions load and location gate (if required) is satisfied
   useEffect(() => {
     if (
@@ -783,10 +799,10 @@ export const StudentScannerView: React.FC<StudentScannerViewProps> = ({
                   <h3 className="text-lg font-bold text-[#F8FAFC]">
                     {tr("QR Code Detected!", "បានរកឃើញកូដ QR!")}
                   </h3>
-                  <p className="text-xs text-[#94A3B8] max-w-md mt-1">
+                  <p className="text-xs text-[#94A3B8] max-w-md mt-1 leading-relaxed">
                     {tr(
-                      "Please confirm or enter the 6-digit Secret Code currently projected on the classroom screen.",
-                      "សូមបញ្ជាក់ ឬបញ្ចូលកូដសម្ងាត់ ៦ ខ្ទង់ ដែលកំពុងបង្ហាញលើអេក្រង់ថ្នាក់រៀន។",
+                      "Your Phone Camera already scanned this QR code. Enter the 6-digit Secret Code shown on screen, or open the Camera Scanner below to scan again.",
+                      "កាមេរ៉ាទូរស័ព្ទបានស្កេនកូដ QR នេះរួចហើយ។ សូមបញ្ចូលកូដសម្ងាត់ ៦ ខ្ទង់លើអេក្រង់ ឬបើកកាមេរ៉ាស្កេនខាងក្រោមដើម្បីស្កេនម្តងទៀត។",
                     )}
                   </p>
 
@@ -855,7 +871,7 @@ export const StudentScannerView: React.FC<StudentScannerViewProps> = ({
                         </div>
                         {(gpsStatus === "denied" ||
                           gpsStatus === "unavailable") && (
-                          <div className="p-2.5 rounded-lg bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-[11px] text-[#FCD34D] text-left leading-relaxed">
+                          <div className="p-2.5 rounded-lg bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-[11px] text-[#FCD34D] text-left leading-relaxed whitespace-pre-line">
                             {getGpsErrorMessage(gpsErrorCode, tr)}
                           </div>
                         )}
@@ -876,16 +892,16 @@ export const StudentScannerView: React.FC<StudentScannerViewProps> = ({
                       )}
                     </Button>
 
-                    <button
+                    <Button
                       type="button"
+                      variant="outline"
+                      size="md"
+                      fullWidth
                       onClick={handleReset}
-                      className="text-xs text-[#94A3B8] hover:text-[#F8FAFC] underline pt-2 cursor-pointer"
+                      leftIcon={<Camera className="w-4 h-4" />}
                     >
-                      {tr(
-                        "Rescan with Camera Scanner",
-                        "ស្កេនកូដ QR ដោយកាមេរ៉ាឡើងវិញ",
-                      )}
-                    </button>
+                      {tr("Open Camera Scanner", "បើកកាមេរ៉ាស្កេន QR")}
+                    </Button>
                   </div>
                 </form>
               ) : (
@@ -937,7 +953,7 @@ export const StudentScannerView: React.FC<StudentScannerViewProps> = ({
 
                       {(gpsStatus === "denied" ||
                         gpsStatus === "unavailable") && (
-                        <div className="p-3 rounded-xl bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-[11px] text-[#FCD34D] text-left leading-relaxed">
+                        <div className="p-3 rounded-xl bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-[11px] text-[#FCD34D] text-left leading-relaxed whitespace-pre-line">
                           {getGpsErrorMessage(gpsErrorCode, tr)}
                         </div>
                       )}
@@ -1226,7 +1242,7 @@ export const StudentScannerView: React.FC<StudentScannerViewProps> = ({
                     )}
                   </div>
                   {(gpsStatus === "denied" || gpsStatus === "unavailable") && (
-                    <div className="p-2.5 rounded-lg bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-[11px] text-[#FCD34D] text-left leading-relaxed">
+                    <div className="p-2.5 rounded-lg bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-[11px] text-[#FCD34D] text-left leading-relaxed whitespace-pre-line">
                       {getGpsErrorMessage(gpsErrorCode, tr)}
                     </div>
                   )}

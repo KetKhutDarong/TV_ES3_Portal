@@ -181,6 +181,22 @@ export const StudentScannerModal: React.FC<StudentScannerModalProps> = ({
     };
   }, [hasGpsActiveSession]);
 
+  // If a student fixes Location in Phone/Browser Settings and switches back, auto-unlock without extra tap
+  useEffect(() => {
+    if (!hasGpsActiveSession) return;
+    const handleVisibility = () => {
+      if (document.visibilityState !== "visible") return;
+      queryGeolocationPermissionState().then((perm) => {
+        if (perm === "granted" && !getFreshCachedLocation()) {
+          void requestLocationAccess(true);
+        }
+      });
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () =>
+      document.removeEventListener("visibilitychange", handleVisibility);
+  }, [hasGpsActiveSession]);
+
   // Initialize camera scanner only after sessions load and location gate (if required) is satisfied
   useEffect(() => {
     if (
@@ -743,7 +759,7 @@ export const StudentScannerModal: React.FC<StudentScannerModalProps> = ({
                     )}
                   </div>
                   {(gpsStatus === "denied" || gpsStatus === "unavailable") && (
-                    <div className="p-2.5 rounded-lg bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-[11px] text-[#FCD34D] text-left leading-relaxed">
+                    <div className="p-2.5 rounded-lg bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-[11px] text-[#FCD34D] text-left leading-relaxed whitespace-pre-line">
                       {getGpsErrorMessage(gpsErrorCode, tr)}
                     </div>
                   )}
@@ -862,7 +878,7 @@ export const StudentScannerModal: React.FC<StudentScannerModalProps> = ({
 
                       {(gpsStatus === "denied" ||
                         gpsStatus === "unavailable") && (
-                        <div className="p-2.5 rounded-xl bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-[11px] text-[#FCD34D] text-left leading-relaxed">
+                        <div className="p-2.5 rounded-xl bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-[11px] text-[#FCD34D] text-left leading-relaxed whitespace-pre-line">
                           {getGpsErrorMessage(gpsErrorCode, tr)}
                         </div>
                       )}
@@ -1100,7 +1116,7 @@ export const StudentScannerModal: React.FC<StudentScannerModalProps> = ({
                       </div>
                       {(gpsStatus === "denied" ||
                         gpsStatus === "unavailable") && (
-                        <div className="p-2.5 rounded-lg bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-[11px] text-[#FCD34D] text-left leading-relaxed">
+                        <div className="p-2.5 rounded-lg bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-[11px] text-[#FCD34D] text-left leading-relaxed whitespace-pre-line">
                           {getGpsErrorMessage(gpsErrorCode, tr)}
                         </div>
                       )}
