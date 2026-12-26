@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import React, { useState } from "react";
 import { useAuth } from "../context/AuthContext.js";
 import { api } from "../services/api.js";
@@ -12,6 +13,17 @@ import {
   extractOpenScannerIntentFromUrl,
 } from "../utils/qrPayload.js";
 import { PWAInstallButton } from "../components/PWAInstallButton.js";
+=======
+import React, { useState } from 'react';
+import { useAuth } from '../context/AuthContext.js';
+import { api } from '../services/api.js';
+import { Mail, ArrowRight, Sparkles, QrCode } from 'lucide-react';
+import { ForgotPasswordModal } from '../components/ForgotPasswordModal.js';
+import { MandatoryPasswordChangeModal } from '../components/MandatoryPasswordChangeModal.js';
+import { Button, Input, PasswordInput } from '../components/common/index.js';
+import { getPendingCheckin, extractCheckinParamsFromUrl } from '../utils/qrPayload.js';
+import { PWAInstallButton } from '../components/PWAInstallButton.js';
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 
 interface LoginViewProps {
   onGoToActivate?: () => void;
@@ -26,6 +38,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onGoToActivate }) => {
   const [loginError, setLoginError] = useState<string | null>(null);
 
   // Login form state (clean empty inputs; no pre-filled credentials)
+<<<<<<< HEAD
   const [identifier, setIdentifier] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const hasQueuedCheckin = Boolean(
@@ -36,16 +49,25 @@ export const LoginView: React.FC<LoginViewProps> = ({ onGoToActivate }) => {
     (hasOpenScannerIntent() ||
       extractOpenScannerIntentFromUrl(window.location.search)),
   );
+=======
+  const [identifier, setIdentifier] = useState<string>('');
+  const [password, setPassword] = useState<string>('');
+  const hasQueuedCheckin = Boolean(getPendingCheckin() || extractCheckinParamsFromUrl(window.location.search));
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 
   const handleGoToActivation = () => {
     if (onGoToActivate) {
       onGoToActivate();
     } else {
+<<<<<<< HEAD
       window.history.replaceState(
         {},
         document.title,
         `${window.location.pathname}?activate=true`,
       );
+=======
+      window.history.replaceState({}, document.title, `${window.location.pathname}?activate=true`);
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     }
   };
 
@@ -55,15 +77,25 @@ export const LoginView: React.FC<LoginViewProps> = ({ onGoToActivate }) => {
     if (!identifier.trim()) {
       setLoginError(
         tr(
+<<<<<<< HEAD
           "Please enter your Student ID or email address.",
           "សូមបញ្ចូលលេខសម្គាល់និស្សិត ឬអាសយដ្ឋានអ៊ីមែលរបស់អ្នក។",
         ),
+=======
+          'Please enter your Student ID or email address.',
+          'សូមបញ្ចូលលេខសម្គាល់និស្សិត ឬអាសយដ្ឋានអ៊ីមែលរបស់អ្នក។'
+        )
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       );
       return;
     }
     if (!password.trim()) {
       setLoginError(
+<<<<<<< HEAD
         tr("Please enter your password.", "សូមបញ្ចូលពាក្យសម្ងាត់របស់អ្នក។"),
+=======
+        tr('Please enter your password.', 'សូមបញ្ចូលពាក្យសម្ងាត់របស់អ្នក។')
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       );
       return;
     }
@@ -87,27 +119,45 @@ export const LoginView: React.FC<LoginViewProps> = ({ onGoToActivate }) => {
         throw new Error(
           res.message ||
             tr(
+<<<<<<< HEAD
               "Authentication succeeded but user profile was missing.",
               "ការផ្ទៀងផ្ទាត់បានជោគជ័យ ប៉ុន្តែព័ត៌មានគណនីបាត់បង់។",
             ),
+=======
+              'Authentication succeeded but user profile was missing.',
+              'ការផ្ទៀងផ្ទាត់បានជោគជ័យ ប៉ុន្តែព័ត៌មានគណនីបាត់បង់។'
+            )
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         );
       }
     } catch (err: any) {
       const msg =
         err.message ||
         tr(
+<<<<<<< HEAD
           "Login failed. Please check your credentials.",
           "ការចូលប្រើប្រាស់បរាជ័យ។ សូមពិនិត្យមើលព័ត៌មានសម្ងាត់របស់អ្នក។",
         );
       setLoginError(msg);
       showToast(msg, "error");
+=======
+          'Login failed. Please check your credentials.',
+          'ការចូលប្រើប្រាស់បរាជ័យ។ សូមពិនិត្យមើលព័ត៌មានសម្ងាត់របស់អ្នក។'
+        );
+      setLoginError(msg);
+      showToast(msg, 'error');
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     } finally {
       setIsLoading(false);
     }
   };
 
   const isPendingActivationError =
+<<<<<<< HEAD
     loginError && loginError.toLowerCase().includes("not been activated");
+=======
+    loginError && loginError.toLowerCase().includes('not been activated');
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 
   return (
     <div className="min-h-screen bg-[#07090D] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative text-[#F8FAFC]">
@@ -121,10 +171,17 @@ export const LoginView: React.FC<LoginViewProps> = ({ onGoToActivate }) => {
       <div className="absolute top-4 right-4 flex items-center gap-2 z-10">
         <PWAInstallButton />
         <button
+<<<<<<< HEAD
           onClick={() => setLanguage(language === "en" ? "km" : "en")}
           className="px-3 py-1.5 text-xs font-semibold text-[#F8FAFC] bg-[#0D1424] border border-[#263247] rounded-lg hover:bg-[#1E293B] hover:border-[#3B82F6]/50 transition-colors cursor-pointer shadow-sm"
         >
           {language === "en" ? "ភាសាខ្មែរ (KM)" : "English (EN)"}
+=======
+          onClick={() => setLanguage(language === 'en' ? 'km' : 'en')}
+          className="px-3 py-1.5 text-xs font-semibold text-[#F8FAFC] bg-[#0D1424] border border-[#263247] rounded-lg hover:bg-[#1E293B] hover:border-[#3B82F6]/50 transition-colors cursor-pointer shadow-sm"
+        >
+          {language === 'en' ? 'ភាសាខ្មែរ (KM)' : 'English (EN)'}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         </button>
       </div>
 
@@ -140,7 +197,13 @@ export const LoginView: React.FC<LoginViewProps> = ({ onGoToActivate }) => {
           <h1 className="text-2xl font-bold tracking-tight text-[#F8FAFC]">
             {t.appName}
           </h1>
+<<<<<<< HEAD
           <p className="mt-1 text-xs text-[#94A3B8]">{t.subtitle}</p>
+=======
+          <p className="mt-1 text-xs text-[#94A3B8]">
+            {t.subtitle}
+          </p>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         </div>
       </div>
 
@@ -148,21 +211,35 @@ export const LoginView: React.FC<LoginViewProps> = ({ onGoToActivate }) => {
         <div className="bg-[#0D1424] py-6 px-6 sm:px-8 shadow-xl border border-[#263247] rounded-xl">
           <div className="mb-5 pb-3 border-b border-[#263247]">
             <h2 className="text-base font-bold text-[#F8FAFC]">
+<<<<<<< HEAD
               {tr("Sign In to Your Account", "ចូលប្រើប្រាស់គណនីរបស់អ្នក")}
             </h2>
             <p className="text-xs text-[#94A3B8] mt-0.5">
               {tr(
                 "Enter your Student ID or registered university email",
                 "បញ្ចូលលេខសម្គាល់និស្សិត ឬ អ៊ីមែលសាកលវិទ្យាល័យដែលបានចុះឈ្មោះ",
+=======
+              {tr('Sign In to Your Account', 'ចូលប្រើប្រាស់គណនីរបស់អ្នក')}
+            </h2>
+            <p className="text-xs text-[#94A3B8] mt-0.5">
+              {tr(
+                'Enter your Student ID or registered university email',
+                'បញ្ចូលលេខសម្គាល់និស្សិត ឬ អ៊ីមែលសាកលវិទ្យាល័យដែលបានចុះឈ្មោះ'
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
               )}
             </p>
           </div>
 
+<<<<<<< HEAD
           {(hasQueuedCheckin || hasPendingScannerOpen) && (
+=======
+          {hasQueuedCheckin && (
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             <div className="mb-4 p-3 bg-[#00C896]/10 border border-[#00C896]/30 rounded-xl flex items-start gap-2.5 text-xs text-[#F8FAFC]">
               <QrCode className="w-4 h-4 text-[#00C896] shrink-0 mt-0.5" />
               <div>
                 <div className="font-semibold text-[#00C896]">
+<<<<<<< HEAD
                   {hasQueuedCheckin
                     ? tr(
                         "Classroom QR Check-in Queued",
@@ -183,6 +260,15 @@ export const LoginView: React.FC<LoginViewProps> = ({ onGoToActivate }) => {
                         "Sign in once in this browser (Safari/Chrome) to go straight to the camera attendance scanner.",
                         "សូមចូលគណនីម្តងក្នុងកម្មវិធីរុករកនេះ (Safari/Chrome) ដើម្បីបើកកាមេរ៉ាស្កេនវត្តមានភ្លាមៗ។",
                       )}
+=======
+                  {tr('Classroom QR Check-in Queued', 'បានរក្សាទុកកូដ QR ចុះវត្តមាន')}
+                </div>
+                <p className="text-[11px] text-[#94A3B8] mt-0.5">
+                  {tr(
+                    'Sign in to jump straight to the 6-digit Secret Code verification step.',
+                    'សូមចូលគណនីដើម្បីបន្តទៅកាន់ការបញ្ចូលកូដសម្ងាត់ ៦ ខ្ទង់ភ្លាមៗ។'
+                  )}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                 </p>
               </div>
             </div>
@@ -199,9 +285,13 @@ export const LoginView: React.FC<LoginViewProps> = ({ onGoToActivate }) => {
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#00C896] hover:bg-[#00b085] text-[#07090D] font-bold text-xs rounded-lg transition-colors cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
+<<<<<<< HEAD
                     <span>
                       {tr("Activate Account Now", "បើកដំណើរការគណនីឥឡូវនេះ")}
                     </span>
+=======
+                    <span>{tr('Activate Account Now', 'បើកដំណើរការគណនីឥឡូវនេះ')}</span>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   </button>
                 </div>
               )}
@@ -210,6 +300,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onGoToActivate }) => {
 
           <form onSubmit={handleLoginSubmit} noValidate className="space-y-4">
             <Input
+<<<<<<< HEAD
               label={tr("Student ID or Email", "លេខសម្គាល់និស្សិត ឬ អ៊ីមែល")}
               required
               autoComplete="username"
@@ -217,6 +308,12 @@ export const LoginView: React.FC<LoginViewProps> = ({ onGoToActivate }) => {
                 "e.g. STU-1001 or user@university.edu",
                 "ឧ. STU-1001 ឬ user@university.edu",
               )}
+=======
+              label={tr('Student ID or Email', 'លេខសម្គាល់និស្សិត ឬ អ៊ីមែល')}
+              required
+              autoComplete="username"
+              placeholder={tr('e.g. STU-1001 or user@university.edu', 'ឧ. STU-1001 ឬ user@university.edu')}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
               leftIcon={<Mail className="w-4 h-4" />}
@@ -224,9 +321,13 @@ export const LoginView: React.FC<LoginViewProps> = ({ onGoToActivate }) => {
 
             <div className="space-y-1">
               <div className="flex items-center justify-between">
+<<<<<<< HEAD
                 <span className="text-xs font-semibold text-[#94A3B8]">
                   {t.password} *
                 </span>
+=======
+                <span className="text-xs font-semibold text-[#94A3B8]">{t.password} *</span>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                 <button
                   type="button"
                   onClick={() => setShowForgotModal(true)}
@@ -238,10 +339,14 @@ export const LoginView: React.FC<LoginViewProps> = ({ onGoToActivate }) => {
               <PasswordInput
                 required
                 autoComplete="current-password"
+<<<<<<< HEAD
                 placeholder={tr(
                   "Enter your account password",
                   "បញ្ចូលពាក្យសម្ងាត់គណនីរបស់អ្នក",
                 )}
+=======
+                placeholder={tr('Enter your account password', 'បញ្ចូលពាក្យសម្ងាត់គណនីរបស់អ្នក')}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
@@ -261,12 +366,21 @@ export const LoginView: React.FC<LoginViewProps> = ({ onGoToActivate }) => {
             <div className="p-3 bg-gradient-to-r from-[#00C896]/10 to-[#3B82F6]/10 border border-[#00C896]/30 rounded-xl flex items-center justify-between gap-2 mt-4">
               <div className="min-w-0">
                 <div className="text-xs font-bold text-[#F8FAFC]">
+<<<<<<< HEAD
                   {tr("New Student Account?", "គណនីនិស្សិតថ្មីមែនទេ?")}
                 </div>
                 <div className="text-[11px] text-[#94A3B8]">
                   {tr(
                     "Activate with Student ID & Personal Email",
                     "បើកដំណើរការជាមួយលេខសម្គាល់និស្សិត និងអ៊ីមែលផ្ទាល់ខ្លួន",
+=======
+                  {tr('New Student Account?', 'គណនីនិស្សិតថ្មីមែនទេ?')}
+                </div>
+                <div className="text-[11px] text-[#94A3B8]">
+                  {tr(
+                    'Activate with Student ID & Personal Email',
+                    'បើកដំណើរការជាមួយលេខសម្គាល់និស្សិត និងអ៊ីមែលផ្ទាល់ខ្លួន'
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   )}
                 </div>
               </div>
@@ -275,7 +389,11 @@ export const LoginView: React.FC<LoginViewProps> = ({ onGoToActivate }) => {
                 onClick={handleGoToActivation}
                 className="shrink-0 px-3 py-1.5 bg-[#00C896] hover:bg-[#00b085] text-[#07090D] font-bold text-xs rounded-lg transition-colors cursor-pointer shadow-sm"
               >
+<<<<<<< HEAD
                 {tr("Activate Account", "បើកដំណើរការគណនី")}
+=======
+                {tr('Activate Account', 'បើកដំណើរការគណនី')}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
               </button>
             </div>
           </form>

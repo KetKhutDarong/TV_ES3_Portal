@@ -1493,13 +1493,21 @@
       "failedActivationAttempts": 0,
       "activationLockedUntil": null,
       "mustChangePassword": false,
+<<<<<<< HEAD
       "tokenVersion": 21,
+=======
+      "tokenVersion": 19,
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       "department": "Computer Science & Engineering",
       "classGroup": "",
       "profilePicture": null,
       "nameKhmer": "កេតឃុត ដារ៉ុង",
       "gender": "MALE",
+<<<<<<< HEAD
       "updatedAt": "2026-12-23T15:39:49.451Z"
+=======
+      "updatedAt": "2026-12-23T03:32:50.436Z"
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     },
     {
       "id": "usr-b20241508",
@@ -5928,6 +5936,7 @@
       "previousSecretCodeHash": "0fd1f0e3e050f34edce6e3ce21a2292334f650ce3308a0982022a01d03dd536a",
       "previousQrExpiresAt": "2026-12-23T06:24:48.200Z",
       "updatedAt": "2026-12-23T06:20:46.784Z"
+<<<<<<< HEAD
     },
     {
       "id": "ses-1798114563164-p2",
@@ -5989,6 +5998,8 @@
       "previousQrSecret": "eVYl6-yhlcZZxIAgTAL3GF6Jc5-DHdrN",
       "previousSecretCodeHash": "2eab9a80f29c3f5a3070ba7e5081706930de3186b1b3180a0264b6ae23120cb3",
       "previousQrExpiresAt": "2026-12-26T01:34:45.467Z"
+=======
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     }
   ],
   "attendanceRecords": [
@@ -39106,12 +39117,17 @@
       "method": "DEEP_LINK",
       "notes": "Auto-marked Present via P1 QR check-in",
       "checkInTime": "2026-12-23T06:23:19.936Z",
+<<<<<<< HEAD
       "updatedAt": "2026-12-23T15:09:03.601Z",
+=======
+      "updatedAt": "2026-12-23T06:23:19.936Z",
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       "deviceHash": "d247b8dd8486bb1933f7f9d289dff77b4c08072351ab0780b534a9fec36f159b",
       "deviceTag": "DEV-D247B8",
       "ipHash": "eec20c7753710ef4",
       "distanceMeters": null,
       "gpsAccuracyMeters": null,
+<<<<<<< HEAD
       "reviewStatus": "VERIFIED",
       "antiProxyFlags": [
         {
@@ -39136,6 +39152,8 @@
       "ipHash": "ded5cb75d04dbb23",
       "distanceMeters": null,
       "gpsAccuracyMeters": null,
+=======
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       "reviewStatus": "FLAGGED",
       "antiProxyFlags": [
         {
@@ -39143,6 +39161,7 @@
           "label": "Location not shared during check-in"
         }
       ],
+<<<<<<< HEAD
       "receiptCode": "RCPT-47FC0764B8"
     },
     {
@@ -39167,10 +39186,14 @@
         }
       ],
       "receiptCode": "RCPT-BEB2A74361"
+=======
+      "receiptCode": "RCPT-546D26D4D2"
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     }
   ],
   "auditLogs": [
     {
+<<<<<<< HEAD
       "id": "aud-1798112241015-724",
       "action": "HOLIDAY_DELETED",
       "actorId": "usr-monitor-01",
@@ -39218,6 +39241,8 @@
       "timestamp": "2026-12-23T15:09:03.601Z"
     },
     {
+=======
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       "id": "audit-1797996770452",
       "action": "USER_LOGGED_OUT",
       "actorId": "usr-monitor-01",

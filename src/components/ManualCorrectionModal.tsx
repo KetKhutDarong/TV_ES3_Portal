@@ -1,17 +1,30 @@
+<<<<<<< HEAD
 import React, { useState } from "react";
 import { api } from "../services/api.js";
 import { useAuth } from "../context/AuthContext.js";
 import { X, ShieldAlert, Check } from "lucide-react";
 import { StatusBadge } from "./StatusBadge.js";
 import { Button } from "./common/Button.js";
+=======
+import React, { useState } from 'react';
+import { api } from '../services/api.js';
+import { useAuth } from '../context/AuthContext.js';
+import { X, ShieldAlert, Check } from 'lucide-react';
+import { StatusBadge } from './StatusBadge.js';
+import { Button } from './common/Button.js';
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 
 interface ManualCorrectionModalProps {
   sessionId: string;
   studentId: string;
   studentName: string;
   studentCode?: string;
+<<<<<<< HEAD
   currentStatus: "PRESENT" | "PERMISSION" | "EXCUSED" | "ABSENT" | "UNMARKED";
   linkedSessionLabel?: string;
+=======
+  currentStatus: 'PRESENT' | 'PERMISSION' | 'EXCUSED' | 'ABSENT' | 'UNMARKED';
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
   onClose: () => void;
   onSuccess: () => void;
 }
@@ -22,16 +35,26 @@ export const ManualCorrectionModal: React.FC<ManualCorrectionModalProps> = ({
   studentName,
   studentCode,
   currentStatus,
+<<<<<<< HEAD
   linkedSessionLabel,
+=======
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
   onClose,
   onSuccess,
 }) => {
   const { showToast, tr } = useAuth();
+<<<<<<< HEAD
   const [selectedStatus, setSelectedStatus] = useState<
     "PRESENT" | "PERMISSION" | "EXCUSED" | "ABSENT"
   >(currentStatus === "UNMARKED" ? "PRESENT" : currentStatus);
   const [reason, setReason] = useState<string>("");
   const [applyToLinked, setApplyToLinked] = useState<boolean>(false);
+=======
+  const [selectedStatus, setSelectedStatus] = useState<'PRESENT' | 'PERMISSION' | 'EXCUSED' | 'ABSENT'>(
+    currentStatus === 'UNMARKED' ? 'PRESENT' : currentStatus
+  );
+  const [reason, setReason] = useState<string>('');
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -39,10 +62,17 @@ export const ManualCorrectionModal: React.FC<ManualCorrectionModalProps> = ({
     if (!reason.trim()) {
       showToast(
         tr(
+<<<<<<< HEAD
           "Please provide a brief reason or justification for this correction.",
           "សូមបញ្ចូលមូលហេតុ ឬការបញ្ជាក់សង្ខេបសម្រាប់ការកែតម្រូវនេះ។",
         ),
         "error",
+=======
+          'Please provide a brief reason or justification for this correction.',
+          'សូមបញ្ចូលមូលហេតុ ឬការបញ្ជាក់សង្ខេបសម្រាប់ការកែតម្រូវនេះ។'
+        ),
+        'error'
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       );
       return;
     }
@@ -53,14 +83,21 @@ export const ManualCorrectionModal: React.FC<ManualCorrectionModalProps> = ({
         studentId,
         status: selectedStatus,
         reason: reason.trim(),
+<<<<<<< HEAD
         applyToLinked: Boolean(linkedSessionLabel && applyToLinked),
       });
       if (res.success) {
         showToast(res.message, "success");
+=======
+      });
+      if (res.success) {
+        showToast(res.message, 'success');
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         onSuccess();
         onClose();
       }
     } catch (err: any) {
+<<<<<<< HEAD
       showToast(
         err.message ||
           tr(
@@ -69,18 +106,27 @@ export const ManualCorrectionModal: React.FC<ManualCorrectionModalProps> = ({
           ),
         "error",
       );
+=======
+      showToast(err.message || tr('Failed to update attendance status.', 'មិនអាចកែប្រែស្ថានភាពវត្តមានបានទេ។'), 'error');
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const statusOptions: Array<{
+<<<<<<< HEAD
     value: "PRESENT" | "PERMISSION" | "EXCUSED" | "ABSENT";
     code: "Pr" | "P" | "E" | "A";
+=======
+    value: 'PRESENT' | 'PERMISSION' | 'EXCUSED' | 'ABSENT';
+    code: 'Pr' | 'P' | 'E' | 'A';
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     title: string;
     desc: string;
   }> = [
     {
+<<<<<<< HEAD
       value: "PRESENT",
       code: "Pr",
       title: tr("Present (Pr)", "វត្តមាន (Pr)"),
@@ -115,6 +161,30 @@ export const ManualCorrectionModal: React.FC<ManualCorrectionModalProps> = ({
         "Unexcused absence without prior permission.",
         "អវត្តមានដោយគ្មានការអនុញ្ញាតជាមុន។",
       ),
+=======
+      value: 'PRESENT',
+      code: 'Pr',
+      title: tr('Present (Pr)', 'វត្តមាន (Pr)'),
+      desc: tr('Student verified physically present in lecture.', 'និស្សិតត្រូវបានផ្ទៀងផ្ទាត់ថាមានវត្តមានផ្ទាល់ក្នុងថ្នាក់។'),
+    },
+    {
+      value: 'PERMISSION',
+      code: 'P',
+      title: tr('Permission (P)', 'សុំច្បាប់ (P)'),
+      desc: tr('Official advance leave granted.', 'មានច្បាប់អនុញ្ញាតជាផ្លូវការជាមុន។'),
+    },
+    {
+      value: 'EXCUSED',
+      code: 'E',
+      title: tr('Excused (E)', 'លើកលែង (E)'),
+      desc: tr('Documented medical or administrative note.', 'មានលិខិតបញ្ជាក់ពេទ្យ ឬលិខិតរដ្ឋបាល។'),
+    },
+    {
+      value: 'ABSENT',
+      code: 'A',
+      title: tr('Absent (A)', 'អវត្តមាន (A)'),
+      desc: tr('Unexcused absence without prior permission.', 'អវត្តមានដោយគ្មានការអនុញ្ញាតជាមុន។'),
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     },
   ];
 
@@ -126,7 +196,11 @@ export const ManualCorrectionModal: React.FC<ManualCorrectionModalProps> = ({
           <div className="flex items-center gap-2">
             <ShieldAlert className="w-4 h-4 text-[#F59E0B]" />
             <h3 className="text-sm font-bold text-[#F8FAFC]">
+<<<<<<< HEAD
               {tr("Manual Attendance Correction", "ការកែតម្រូវវត្តមានដោយដៃ")}
+=======
+              {tr('Manual Attendance Correction', 'ការកែតម្រូវវត្តមានដោយដៃ')}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             </h3>
           </div>
           <button
@@ -141,6 +215,7 @@ export const ManualCorrectionModal: React.FC<ManualCorrectionModalProps> = ({
           <div className="bg-[#1E293B] p-3 rounded-xl border border-[#263247] flex items-center justify-between text-xs">
             <div>
               <p className="font-semibold text-[#F8FAFC]">{studentName}</p>
+<<<<<<< HEAD
               <p className="text-[#3B82F6] font-mono mt-0.5">
                 {studentCode || studentId}
               </p>
@@ -149,16 +224,26 @@ export const ManualCorrectionModal: React.FC<ManualCorrectionModalProps> = ({
               <span className="text-[11px] text-[#94A3B8]">
                 {tr("Current:", "បច្ចុប្បន្ន៖")}
               </span>
+=======
+              <p className="text-[#3B82F6] font-mono mt-0.5">{studentCode || studentId}</p>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="text-[11px] text-[#94A3B8]">{tr('Current:', 'បច្ចុប្បន្ន៖')}</span>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
               <StatusBadge status={currentStatus} size="sm" showLabel />
             </div>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-[#94A3B8] uppercase tracking-wider mb-2">
+<<<<<<< HEAD
               {tr(
                 "Select Corrected Status",
                 "ជ្រើសរើសស្ថានភាពដែលត្រូវកែតម្រូវ",
               )}
+=======
+              {tr('Select Corrected Status', 'ជ្រើសរើសស្ថានភាពដែលត្រូវកែតម្រូវ')}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             </label>
             <div className="grid grid-cols-2 gap-2">
               {statusOptions.map((opt) => (
@@ -168,6 +253,7 @@ export const ManualCorrectionModal: React.FC<ManualCorrectionModalProps> = ({
                   onClick={() => setSelectedStatus(opt.value)}
                   className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                     selectedStatus === opt.value
+<<<<<<< HEAD
                       ? "border-[#3B82F6] bg-[#3B82F6]/10 ring-1 ring-[#3B82F6]"
                       : "border-[#263247] hover:border-slate-500 bg-[#1E293B]/70"
                   }`}
@@ -181,6 +267,17 @@ export const ManualCorrectionModal: React.FC<ManualCorrectionModalProps> = ({
                   <p className="text-[10px] text-[#94A3B8] leading-tight">
                     {opt.desc}
                   </p>
+=======
+                      ? 'border-[#3B82F6] bg-[#3B82F6]/10 ring-1 ring-[#3B82F6]'
+                      : 'border-[#263247] hover:border-slate-500 bg-[#1E293B]/70'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="font-semibold text-xs text-[#F8FAFC]">{opt.title}</span>
+                    <StatusBadge status={opt.code} size="sm" />
+                  </div>
+                  <p className="text-[10px] text-[#94A3B8] leading-tight">{opt.desc}</p>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                 </button>
               ))}
             </div>
@@ -188,8 +285,12 @@ export const ManualCorrectionModal: React.FC<ManualCorrectionModalProps> = ({
 
           <div>
             <label className="block text-xs font-semibold text-[#94A3B8] uppercase tracking-wider mb-1.5">
+<<<<<<< HEAD
               {tr("Reason / Justification", "មូលហេតុ / ការបញ្ជាក់")}{" "}
               <span className="text-rose-400">*</span>
+=======
+              {tr('Reason / Justification', 'មូលហេតុ / ការបញ្ជាក់')} <span className="text-rose-400">*</span>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             </label>
             <textarea
               required
@@ -197,19 +298,30 @@ export const ManualCorrectionModal: React.FC<ManualCorrectionModalProps> = ({
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder={tr(
+<<<<<<< HEAD
                 "e.g. Present in classroom, camera scan failure; or Dean-approved sports tournament permission",
                 "ឧ. មានវត្តមានក្នុងថ្នាក់ ប៉ុន្តែកាមេរ៉ាមិនអាចស្កេនបាន ឬមានច្បាប់អនុញ្ញាតចូលរួមប្រកួតកីឡា",
+=======
+                'e.g. Present in classroom, camera scan failure; or Dean-approved sports tournament permission',
+                'ឧ. មានវត្តមានក្នុងថ្នាក់ ប៉ុន្តែកាមេរ៉ាមិនអាចស្កេនបាន ឬមានច្បាប់អនុញ្ញាតចូលរួមប្រកួតកីឡា'
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
               )}
               className="w-full text-xs p-3 bg-[#1E293B] border border-[#263247] rounded-xl text-[#F8FAFC] placeholder-slate-500 focus:border-[#3B82F6] focus:outline-none"
             />
             <p className="text-[10px] text-[#94A3B8] mt-1">
               {tr(
+<<<<<<< HEAD
                 "This reason will be permanently recorded in the immutable audit ledger.",
                 "មូលហេតុនេះនឹងត្រូវបានកត់ត្រាជាអចិន្ត្រៃយ៍ក្នុងកំណត់ត្រាសវនកម្ម។",
+=======
+                'This reason will be permanently recorded in the immutable audit ledger.',
+                'មូលហេតុនេះនឹងត្រូវបានកត់ត្រាជាអចិន្ត្រៃយ៍ក្នុងកំណត់ត្រាសវនកម្ម។'
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
               )}
             </p>
           </div>
 
+<<<<<<< HEAD
           {linkedSessionLabel && (
             <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#1E293B]/70 border border-[#3B82F6]/30 cursor-pointer hover:border-[#3B82F6]/60 transition-colors">
               <input
@@ -238,6 +350,11 @@ export const ManualCorrectionModal: React.FC<ManualCorrectionModalProps> = ({
           <div className="pt-3 flex items-center justify-end gap-2.5 border-t border-[#263247]">
             <Button variant="secondary" size="sm" onClick={onClose}>
               {tr("Cancel", "បោះបង់")}
+=======
+          <div className="pt-3 flex items-center justify-end gap-2.5 border-t border-[#263247]">
+            <Button variant="secondary" size="sm" onClick={onClose}>
+              {tr('Cancel', 'បោះបង់')}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             </Button>
             <Button
               type="submit"
@@ -246,7 +363,11 @@ export const ManualCorrectionModal: React.FC<ManualCorrectionModalProps> = ({
               isLoading={isSubmitting}
               leftIcon={<Check className="w-4 h-4" />}
             >
+<<<<<<< HEAD
               {tr("Confirm Correction", "បញ្ជាក់ការកែតម្រូវ")}
+=======
+              {tr('Confirm Correction', 'បញ្ជាក់ការកែតម្រូវ')}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             </Button>
           </div>
         </form>

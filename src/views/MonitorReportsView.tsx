@@ -1,6 +1,12 @@
+<<<<<<< HEAD
 import React, { useState, useEffect, useRef } from 'react';
 import { api } from '../services/api.js';
 import { useAuth } from '../context/AuthContext.js';
+=======
+import React, { useState, useEffect, useRef } from "react";
+import { api } from "../services/api.js";
+import { useAuth } from "../context/AuthContext.js";
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 import {
   FileSpreadsheet,
   FileText,
@@ -17,16 +23,28 @@ import {
   Calendar,
   RotateCcw,
   Layers,
+<<<<<<< HEAD
 } from 'lucide-react';
 import { StatusBadge } from '../components/StatusBadge.js';
 
 export const MonitorReportsView: React.FC = () => {
   const { showToast, tr } = useAuth();
   const [activeTab, setActiveTab] = useState<'history' | 'statistics' | 'alerts' | 'exports'>('history');
+=======
+} from "lucide-react";
+import { StatusBadge } from "../components/StatusBadge.js";
+
+export const MonitorReportsView: React.FC = () => {
+  const { showToast, tr } = useAuth();
+  const [activeTab, setActiveTab] = useState<
+    "history" | "statistics" | "alerts" | "exports"
+  >("history");
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 
   // Common Academic metadata
   const [semesters, setSemesters] = useState<any[]>([]);
   const [subjects, setSubjects] = useState<any[]>([]);
+<<<<<<< HEAD
   const [selectedSemester, setSelectedSemester] = useState<string>('');
   const [selectedSubject, setSelectedSubject] = useState<string>('');
 
@@ -38,6 +56,31 @@ export const MonitorReportsView: React.FC = () => {
   const [historyStatusFilter, setHistoryStatusFilter] = useState<string>('');
   const [historyStartDate, setHistoryStartDate] = useState<string>('');
   const [historyEndDate, setHistoryEndDate] = useState<string>('');
+=======
+  const [selectedSemester, setSelectedSemester] = useState<string>("");
+  const [selectedSubject, setSelectedSubject] = useState<string>("");
+
+  // 1. History State
+  const [historyRecords, setHistoryRecords] = useState<any[]>([]);
+  const [historyPagination, setHistoryPagination] = useState({
+    page: 1,
+    limit: 25,
+    total: 0,
+    totalPages: 1,
+  });
+  const [historySummary, setHistorySummary] = useState({
+    total: 0,
+    present: 0,
+    permission: 0,
+    excused: 0,
+    absent: 0,
+    attendanceRate: 100,
+  });
+  const [historySearch, setHistorySearch] = useState<string>("");
+  const [historyStatusFilter, setHistoryStatusFilter] = useState<string>("");
+  const [historyStartDate, setHistoryStartDate] = useState<string>("");
+  const [historyEndDate, setHistoryEndDate] = useState<string>("");
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
   const [isLoadingHistory, setIsLoadingHistory] = useState<boolean>(false);
 
   // 2. Statistics State
@@ -50,17 +93,29 @@ export const MonitorReportsView: React.FC = () => {
   const [isLoadingAlerts, setIsLoadingAlerts] = useState<boolean>(false);
 
   // 4. Exports & Student Attendance Report State
+<<<<<<< HEAD
   const [reportAcademicYear, setReportAcademicYear] = useState<string>('');
   const [reportStartDate, setReportStartDate] = useState<string>('');
   const [reportEndDate, setReportEndDate] = useState<string>('');
   const [studentReport, setStudentReport] = useState<any | null>(null);
   const [isLoadingReport, setIsLoadingReport] = useState<boolean>(false);
   const [isExporting, setIsExporting] = useState<'excel' | 'pdf' | 'csv' | null>(null);
+=======
+  const [reportAcademicYear, setReportAcademicYear] = useState<string>("");
+  const [reportStartDate, setReportStartDate] = useState<string>("");
+  const [reportEndDate, setReportEndDate] = useState<string>("");
+  const [studentReport, setStudentReport] = useState<any | null>(null);
+  const [isLoadingReport, setIsLoadingReport] = useState<boolean>(false);
+  const [isExporting, setIsExporting] = useState<
+    "excel" | "pdf" | "csv" | null
+  >(null);
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
 
   // Full Semester Combined Report (All Subjects — Landscape Excel & PDF)
   const [combinedReport, setCombinedReport] = useState<any | null>(null);
   const [isLoadingCombined, setIsLoadingCombined] = useState<boolean>(false);
   const [combinedError, setCombinedError] = useState<string | null>(null);
+<<<<<<< HEAD
   const [isExportingCombined, setIsExportingCombined] = useState<'excel' | 'pdf' | null>(null);
   const [showCombinedPreview, setShowCombinedPreview] = useState<boolean>(false);
   const combinedReqIdRef = useRef<number>(0);
@@ -69,12 +124,30 @@ export const MonitorReportsView: React.FC = () => {
   const [exportType, setExportType] = useState<'semester' | 'subject' | 'session' | 'monthly'>('semester');
   const [exportSessionId, setExportSessionId] = useState<string>('');
   const [exportMonth, setExportMonth] = useState<string>(new Date().toISOString().slice(0, 7));
+=======
+  const [isExportingCombined, setIsExportingCombined] = useState<
+    "excel" | "pdf" | null
+  >(null);
+  const [showCombinedPreview, setShowCombinedPreview] =
+    useState<boolean>(false);
+  const combinedReqIdRef = useRef<number>(0);
+
+  // Legacy Matrix Export State
+  const [exportType, setExportType] = useState<
+    "semester" | "subject" | "session" | "monthly"
+  >("semester");
+  const [exportSessionId, setExportSessionId] = useState<string>("");
+  const [exportMonth, setExportMonth] = useState<string>(
+    new Date().toISOString().slice(0, 7),
+  );
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
   const [allSessions, setAllSessions] = useState<any[]>([]);
   const [matrixData, setMatrixData] = useState<any>(null);
   const [showMatrixPreview, setShowMatrixPreview] = useState<boolean>(false);
 
   // Initial loads
   useEffect(() => {
+<<<<<<< HEAD
     Promise.all([api.getSemesters(), api.getSubjects(), api.getSessions()]).then(([semRes, subRes, sessRes]) => {
       if (semRes.success) {
         setSemesters(semRes.semesters);
@@ -103,6 +176,41 @@ export const MonitorReportsView: React.FC = () => {
         if (sessRes.sessions.length > 0) setExportSessionId(sessRes.sessions[0].id);
       }
     }).catch(() => {});
+=======
+    Promise.all([api.getSemesters(), api.getSubjects(), api.getSessions()])
+      .then(([semRes, subRes, sessRes]) => {
+        if (semRes.success) {
+          setSemesters(semRes.semesters);
+          const active = semRes.semesters.find((s) => s.isActive);
+          if (active) {
+            setSelectedSemester(active.id);
+            if (active.academicYear) setReportAcademicYear(active.academicYear);
+          } else if (semRes.semesters[0]?.academicYear) {
+            setReportAcademicYear(semRes.semesters[0].academicYear);
+          }
+        }
+        if (subRes.success) {
+          setSubjects(subRes.subjects);
+          if (subRes.subjects.length > 0) {
+            const activeSem = semRes?.semesters?.find((s: any) => s.isActive);
+            const firstSub = activeSem
+              ? subRes.subjects.find(
+                  (sb: any) => sb.semesterId === activeSem.id,
+                )
+              : subRes.subjects[0];
+            if (firstSub) {
+              setSelectedSubject(firstSub.id);
+            }
+          }
+        }
+        if (sessRes.success) {
+          setAllSessions(sessRes.sessions);
+          if (sessRes.sessions.length > 0)
+            setExportSessionId(sessRes.sessions[0].id);
+        }
+      })
+      .catch(() => {});
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
   }, []);
 
   // Sync selected subject when semester changes to ensure it always belongs to that semester
@@ -117,7 +225,11 @@ export const MonitorReportsView: React.FC = () => {
           setSelectedSubject(validSubs[0].id);
         }
       } else {
+<<<<<<< HEAD
         setSelectedSubject('');
+=======
+        setSelectedSubject("");
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       }
     }
   }, [selectedSemester, subjects]);
@@ -143,7 +255,18 @@ export const MonitorReportsView: React.FC = () => {
         setHistorySummary(res.summary);
       }
     } catch (err: any) {
+<<<<<<< HEAD
       showToast(err.message || tr('Failed to load attendance history', 'បរាជ័យក្នុងការផ្ទុកប្រវត្តិវត្តមាន'), 'error');
+=======
+      showToast(
+        err.message ||
+          tr(
+            "Failed to load attendance history",
+            "បរាជ័យក្នុងការផ្ទុកប្រវត្តិវត្តមាន",
+          ),
+        "error",
+      );
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     } finally {
       setIsLoadingHistory(false);
     }
@@ -161,7 +284,15 @@ export const MonitorReportsView: React.FC = () => {
         setStatisticsData(res);
       }
     } catch (err: any) {
+<<<<<<< HEAD
       showToast(err.message || tr('Failed to aggregate statistics', 'បរាជ័យក្នុងការបូកសរុបស្ថិតិ'), 'error');
+=======
+      showToast(
+        err.message ||
+          tr("Failed to aggregate statistics", "បរាជ័យក្នុងការបូកសរុបស្ថិតិ"),
+        "error",
+      );
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     } finally {
       setIsLoadingStats(false);
     }
@@ -179,7 +310,18 @@ export const MonitorReportsView: React.FC = () => {
         setAlertsData(res);
       }
     } catch (err: any) {
+<<<<<<< HEAD
       showToast(err.message || tr('Failed to fetch low-attendance alerts', 'បរាជ័យក្នុងការទាញយកការជូនដំណឹងវត្តមានទាប'), 'error');
+=======
+      showToast(
+        err.message ||
+          tr(
+            "Failed to fetch low-attendance alerts",
+            "បរាជ័យក្នុងការទាញយកការជូនដំណឹងវត្តមានទាប",
+          ),
+        "error",
+      );
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     } finally {
       setIsLoadingAlerts(false);
     }
@@ -204,7 +346,11 @@ export const MonitorReportsView: React.FC = () => {
         setStudentReport(res);
       }
     } catch (err: any) {
+<<<<<<< HEAD
       console.error('Failed to load student attendance report preview:', err);
+=======
+      console.error("Failed to load student attendance report preview:", err);
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     } finally {
       setIsLoadingReport(false);
     }
@@ -239,19 +385,39 @@ export const MonitorReportsView: React.FC = () => {
         setCombinedReport(res);
       } else {
         setCombinedReport(null);
+<<<<<<< HEAD
         setCombinedError(res.message || tr('Failed to load combined report.', 'បរាជ័យក្នុងការផ្ទុករបាយការណ៍រួម។'));
       }
     } catch (err: any) {
       if (reqId !== combinedReqIdRef.current) return;
       console.error('Failed to load combined semester report preview:', err);
+=======
+        setCombinedError(
+          res.message ||
+            tr(
+              "Failed to load combined report.",
+              "បរាជ័យក្នុងការផ្ទុករបាយការណ៍រួម។",
+            ),
+        );
+      }
+    } catch (err: any) {
+      if (reqId !== combinedReqIdRef.current) return;
+      console.error("Failed to load combined semester report preview:", err);
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       setCombinedReport(null);
       setShowCombinedPreview(false);
       setCombinedError(
         err?.message ||
           tr(
+<<<<<<< HEAD
             'Unable to load combined report for the selected filters.',
             'មិនអាចផ្ទុករបាយការណ៍រួមសម្រាប់តម្រងដែលបានជ្រើសបានទេ។'
           )
+=======
+            "Unable to load combined report for the selected filters.",
+            "មិនអាចផ្ទុករបាយការណ៍រួមសម្រាប់តម្រងដែលបានជ្រើសបានទេ។",
+          ),
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       );
     } finally {
       if (reqId === combinedReqIdRef.current) {
@@ -261,10 +427,17 @@ export const MonitorReportsView: React.FC = () => {
   };
 
   useEffect(() => {
+<<<<<<< HEAD
     if (activeTab === 'history') fetchHistory(1);
     if (activeTab === 'statistics') fetchStatistics();
     if (activeTab === 'alerts') fetchAlerts();
     if (activeTab === 'exports') {
+=======
+    if (activeTab === "history") fetchHistory(1);
+    if (activeTab === "statistics") fetchStatistics();
+    if (activeTab === "alerts") fetchAlerts();
+    if (activeTab === "exports") {
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       fetchStudentReport();
       fetchCombinedReport();
       fetchMatrix();
@@ -279,27 +452,60 @@ export const MonitorReportsView: React.FC = () => {
   ]);
 
   useEffect(() => {
+<<<<<<< HEAD
     if (activeTab === 'alerts') fetchAlerts();
   }, [alertThreshold]);
 
   // Handle Export for Student Attendance Report (Excel, PDF, CSV)
   const handleExportStudentReport = async (format: 'excel' | 'pdf' | 'csv') => {
+=======
+    if (activeTab === "alerts") fetchAlerts();
+  }, [alertThreshold]);
+
+  // Handle Export for Student Attendance Report (Excel, PDF, CSV)
+  const handleExportStudentReport = async (format: "excel" | "pdf" | "csv") => {
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     if (isExporting) return;
     if (!selectedSubject) {
       showToast(
         tr(
+<<<<<<< HEAD
           'A subject must be selected before exporting. Please choose a subject.',
           'ត្រូវតែជ្រើសរើសមុខវិជ្ជាមុនពេលនាំចេញ។ សូមជ្រើសរើសមុខវិជ្ជាមួយ។'
         ),
         'error'
+=======
+          "A subject must be selected before exporting. Please choose a subject.",
+          "ត្រូវតែជ្រើសរើសមុខវិជ្ជាមុនពេលនាំចេញ។ សូមជ្រើសរើសមុខវិជ្ជាមួយ។",
+        ),
+        "error",
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       );
       return;
     }
     try {
       setIsExporting(format);
+<<<<<<< HEAD
       const label = format === 'excel' ? 'Excel (.xlsx)' : format === 'pdf' ? 'PDF (.pdf)' : 'CSV (.csv)';
       const subjectName = studentReport?.subjectName || tr('Subject', 'មុខវិជ្ជា');
       showToast(tr(`Generating ${label} for ${subjectName}...`, `កំពុងបង្កើត ${label} សម្រាប់ ${subjectName}...`), 'info');
+=======
+      const label =
+        format === "excel"
+          ? "Excel (.xlsx)"
+          : format === "pdf"
+            ? "PDF (.pdf)"
+            : "CSV (.csv)";
+      const subjectName =
+        studentReport?.subjectName || tr("Subject", "មុខវិជ្ជា");
+      showToast(
+        tr(
+          `Generating ${label} for ${subjectName}...`,
+          `កំពុងបង្កើត ${label} សម្រាប់ ${subjectName}...`,
+        ),
+        "info",
+      );
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       await api.downloadStudentAttendanceReport(format, {
         academicYear: reportAcademicYear || undefined,
         semesterId: selectedSemester || undefined,
@@ -307,14 +513,34 @@ export const MonitorReportsView: React.FC = () => {
         startDate: reportStartDate || undefined,
         endDate: reportEndDate || undefined,
       });
+<<<<<<< HEAD
       showToast(tr(`Successfully exported ${subjectName} ${label}!`, `បាននាំចេញ ${subjectName} ${label} ដោយជោគជ័យ!`), 'success');
     } catch (err: any) {
       showToast(err.message || tr(`Failed to export ${format.toUpperCase()}`, `បរាជ័យក្នុងការនាំចេញ ${format.toUpperCase()}`), 'error');
+=======
+      showToast(
+        tr(
+          `Successfully exported ${subjectName} ${label}!`,
+          `បាននាំចេញ ${subjectName} ${label} ដោយជោគជ័យ!`,
+        ),
+        "success",
+      );
+    } catch (err: any) {
+      showToast(
+        err.message ||
+          tr(
+            `Failed to export ${format.toUpperCase()}`,
+            `បរាជ័យក្នុងការនាំចេញ ${format.toUpperCase()}`,
+          ),
+        "error",
+      );
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     } finally {
       setIsExporting(null);
     }
   };
 
+<<<<<<< HEAD
   const handleExportCombinedReport = async (format: 'excel' | 'pdf') => {
     if (isExportingCombined) return;
     try {
@@ -326,6 +552,20 @@ export const MonitorReportsView: React.FC = () => {
           `កំពុងបង្កើតរបាយការណ៍រួមគ្រប់មុខវិជ្ជា ${label}...`
         ),
         'info'
+=======
+  const handleExportCombinedReport = async (format: "excel" | "pdf") => {
+    if (isExportingCombined) return;
+    try {
+      setIsExportingCombined(format);
+      const label =
+        format === "excel" ? "Landscape Excel (.xlsx)" : "Landscape PDF (.pdf)";
+      showToast(
+        tr(
+          `Generating combined all-subjects ${label}...`,
+          `កំពុងបង្កើតរបាយការណ៍រួមគ្រប់មុខវិជ្ជា ${label}...`,
+        ),
+        "info",
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       );
       await api.downloadCombinedSemesterReport(format, {
         academicYear: reportAcademicYear || undefined,
@@ -336,18 +576,30 @@ export const MonitorReportsView: React.FC = () => {
       showToast(
         tr(
           `Combined semester ${label} exported successfully!`,
+<<<<<<< HEAD
           `បាននាំចេញរបាយការណ៍រួម ${label} ដោយជោគជ័យ!`
         ),
         'success'
+=======
+          `បាននាំចេញរបាយការណ៍រួម ${label} ដោយជោគជ័យ!`,
+        ),
+        "success",
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       );
     } catch (err: any) {
       showToast(
         err.message ||
           tr(
             `Failed to export combined ${format.toUpperCase()}`,
+<<<<<<< HEAD
             `បរាជ័យក្នុងការនាំចេញរបាយការណ៍រួម ${format.toUpperCase()}`
           ),
         'error'
+=======
+            `បរាជ័យក្នុងការនាំចេញរបាយការណ៍រួម ${format.toUpperCase()}`,
+          ),
+        "error",
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
       );
     } finally {
       setIsExportingCombined(null);
@@ -355,6 +607,7 @@ export const MonitorReportsView: React.FC = () => {
   };
 
   // Legacy Export handlers
+<<<<<<< HEAD
   const buildExportUrl = (format: 'excel' | 'csv' | 'pdf') => {
     const params = new URLSearchParams();
     params.set('type', exportType);
@@ -362,36 +615,95 @@ export const MonitorReportsView: React.FC = () => {
     if (selectedSubject) params.set('subjectId', selectedSubject);
     if (exportType === 'session' && exportSessionId) params.set('sessionId', exportSessionId);
     if (exportType === 'monthly' && exportMonth) params.set('month', exportMonth);
+=======
+  const buildExportUrl = (format: "excel" | "csv" | "pdf") => {
+    const params = new URLSearchParams();
+    params.set("type", exportType);
+    if (selectedSemester) params.set("semesterId", selectedSemester);
+    if (selectedSubject) params.set("subjectId", selectedSubject);
+    if (exportType === "session" && exportSessionId)
+      params.set("sessionId", exportSessionId);
+    if (exportType === "monthly" && exportMonth)
+      params.set("month", exportMonth);
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     return `/api/export/${format}?${params.toString()}`;
   };
 
   const handleDownloadExcel = async () => {
     try {
+<<<<<<< HEAD
       const url = buildExportUrl('excel');
       showToast(tr('Exporting official Excel workbook (.xlsx)...', 'កំពុងនាំចេញឯកសារ Excel ផ្លូវការ (.xlsx)...'), 'info');
       await api.downloadAuthenticatedFile(url, 'Attendance_Report.xlsx');
     } catch (err: any) {
       showToast(err.message || tr('Export failed.', 'ការនាំចេញបានបរាជ័យ។'), 'error');
+=======
+      const url = buildExportUrl("excel");
+      showToast(
+        tr(
+          "Exporting official Excel workbook (.xlsx)...",
+          "កំពុងនាំចេញឯកសារ Excel ផ្លូវការ (.xlsx)...",
+        ),
+        "info",
+      );
+      await api.downloadAuthenticatedFile(url, "Attendance_Report.xlsx");
+    } catch (err: any) {
+      showToast(
+        err.message || tr("Export failed.", "ការនាំចេញបានបរាជ័យ។"),
+        "error",
+      );
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     }
   };
 
   const handleDownloadCsv = async () => {
     try {
+<<<<<<< HEAD
       const url = buildExportUrl('csv');
       showToast(tr('Exporting UTF-8 CSV register...', 'កំពុងនាំចេញបញ្ជី UTF-8 CSV...'), 'info');
       await api.downloadAuthenticatedFile(url, 'Attendance_Report.csv');
     } catch (err: any) {
       showToast(err.message || tr('Export failed.', 'ការនាំចេញបានបរាជ័យ។'), 'error');
+=======
+      const url = buildExportUrl("csv");
+      showToast(
+        tr("Exporting UTF-8 CSV register...", "កំពុងនាំចេញបញ្ជី UTF-8 CSV..."),
+        "info",
+      );
+      await api.downloadAuthenticatedFile(url, "Attendance_Report.csv");
+    } catch (err: any) {
+      showToast(
+        err.message || tr("Export failed.", "ការនាំចេញបានបរាជ័យ។"),
+        "error",
+      );
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     }
   };
 
   const handleDownloadPdf = async () => {
     try {
+<<<<<<< HEAD
       const url = buildExportUrl('pdf');
       showToast(tr('Generating official PDF register...', 'កំពុងបង្កើតបញ្ជី PDF ផ្លូវការ...'), 'info');
       await api.downloadAuthenticatedFile(url, 'Attendance_Report.pdf');
     } catch (err: any) {
       showToast(err.message || tr('Export failed.', 'ការនាំចេញបានបរាជ័យ។'), 'error');
+=======
+      const url = buildExportUrl("pdf");
+      showToast(
+        tr(
+          "Generating official PDF register...",
+          "កំពុងបង្កើតបញ្ជី PDF ផ្លូវការ...",
+        ),
+        "info",
+      );
+      await api.downloadAuthenticatedFile(url, "Attendance_Report.pdf");
+    } catch (err: any) {
+      showToast(
+        err.message || tr("Export failed.", "ការនាំចេញបានបរាជ័យ។"),
+        "error",
+      );
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
     }
   };
 
@@ -401,12 +713,24 @@ export const MonitorReportsView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#263247]">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-[#F8FAFC]">
+<<<<<<< HEAD
             {tr('Attendance Intelligence & Reports', 'ការវិភាគវត្តមាន និងរបាយការណ៍')}
           </h1>
           <p className="text-xs text-[#94A3B8] mt-0.5">
             {tr(
               'History explorer, backend aggregation analytics, low-attendance early warnings, and official exports',
               'កម្មវិធីមើលប្រវត្តិ ការវិភាគស្ថិតិ ការជូនដំណឹងវត្តមានទាប និងការនាំចេញរបាយការណ៍ផ្លូវការ'
+=======
+            {tr(
+              "Attendance Intelligence & Reports",
+              "ការវិភាគវត្តមាន និងរបាយការណ៍",
+            )}
+          </h1>
+          <p className="text-xs text-[#94A3B8] mt-0.5">
+            {tr(
+              "History explorer, backend aggregation analytics, low-attendance early warnings, and official exports",
+              "កម្មវិធីមើលប្រវត្តិ ការវិភាគស្ថិតិ ការជូនដំណឹងវត្តមានទាប និងការនាំចេញរបាយការណ៍ផ្លូវការ",
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             )}
           </p>
         </div>
@@ -414,6 +738,7 @@ export const MonitorReportsView: React.FC = () => {
         {/* Tab Controls (Enterprise Segmented Controls) */}
         <div className="flex items-center bg-[#07090D] p-1 rounded-lg border border-[#263247]">
           <button
+<<<<<<< HEAD
             onClick={() => setActiveTab('history')}
             className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-md transition-colors cursor-pointer ${
               activeTab === 'history' ? 'bg-[#1E293B] text-[#F8FAFC] font-semibold border border-[#263247] shadow-xs' : 'text-[#94A3B8] hover:text-[#F8FAFC] font-medium'
@@ -448,6 +773,50 @@ export const MonitorReportsView: React.FC = () => {
           >
             <Download className="w-3.5 h-3.5 text-[#00C896]" />
             <span>{tr('Exports', 'នាំចេញ')}</span>
+=======
+            onClick={() => setActiveTab("history")}
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-md transition-colors cursor-pointer ${
+              activeTab === "history"
+                ? "bg-[#1E293B] text-[#F8FAFC] font-semibold border border-[#263247] shadow-xs"
+                : "text-[#94A3B8] hover:text-[#F8FAFC] font-medium"
+            }`}
+          >
+            <History className="w-3.5 h-3.5" />
+            <span>{tr("History", "ប្រវត្តិ")}</span>
+          </button>
+          <button
+            onClick={() => setActiveTab("statistics")}
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-md transition-colors cursor-pointer ${
+              activeTab === "statistics"
+                ? "bg-[#1E293B] text-[#F8FAFC] font-semibold border border-[#263247] shadow-xs"
+                : "text-[#94A3B8] hover:text-[#F8FAFC] font-medium"
+            }`}
+          >
+            <BarChart2 className="w-3.5 h-3.5" />
+            <span>{tr("Statistics", "ស្ថិតិ")}</span>
+          </button>
+          <button
+            onClick={() => setActiveTab("alerts")}
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-md transition-colors cursor-pointer ${
+              activeTab === "alerts"
+                ? "bg-[#1E293B] text-[#F59E0B] font-semibold border border-[#F59E0B]/30 shadow-xs"
+                : "text-[#94A3B8] hover:text-[#F8FAFC] font-medium"
+            }`}
+          >
+            <AlertTriangle className="w-3.5 h-3.5 text-[#F59E0B]" />
+            <span>{tr("Early Alerts", "ការជូនដំណឹង")}</span>
+          </button>
+          <button
+            onClick={() => setActiveTab("exports")}
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-md transition-colors cursor-pointer ${
+              activeTab === "exports"
+                ? "bg-[#1E293B] text-[#00C896] font-semibold border border-[#00C896]/30 shadow-xs"
+                : "text-[#94A3B8] hover:text-[#F8FAFC] font-medium"
+            }`}
+          >
+            <Download className="w-3.5 h-3.5 text-[#00C896]" />
+            <span>{tr("Exports", "នាំចេញ")}</span>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
           </button>
         </div>
       </div>
@@ -456,17 +825,28 @@ export const MonitorReportsView: React.FC = () => {
       <div className="bg-[#0D1424] p-3.5 rounded-xl border border-[#263247] shadow-lg grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label className="block text-[11px] font-semibold text-[#94A3B8] mb-1">
+<<<<<<< HEAD
             {tr('Academic Semester Scope', 'វិសាលភាពឆមាសសិក្សា')}
+=======
+            {tr("Academic Semester Scope", "វិសាលភាពឆមាសសិក្សា")}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
           </label>
           <select
             value={selectedSemester}
             onChange={(e) => setSelectedSemester(e.target.value)}
             className="w-full px-3 py-1.5 text-xs bg-[#1E293B] border border-[#263247] text-[#F8FAFC] rounded-lg focus:outline-hidden focus:ring-1 focus:ring-[#3B82F6] cursor-pointer"
           >
+<<<<<<< HEAD
             <option value="">{tr('All Semesters', 'គ្រប់ឆមាស')}</option>
             {semesters.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name} {s.isActive ? tr('(Active Term)', '(ឆមាសសកម្ម)') : ''}
+=======
+            <option value="">{tr("All Semesters", "គ្រប់ឆមាស")}</option>
+            {semesters.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name} {s.isActive ? tr("(Active Term)", "(ឆមាសសកម្ម)") : ""}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
               </option>
             ))}
           </select>
@@ -474,14 +854,24 @@ export const MonitorReportsView: React.FC = () => {
 
         <div>
           <label className="block text-[11px] font-semibold text-[#94A3B8] mb-1">
+<<<<<<< HEAD
             {tr('Course / Subject Scope', 'វិសាលភាពមុខវិជ្ជា')}
+=======
+            {tr("Course / Subject Scope", "វិសាលភាពមុខវិជ្ជា")}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
           </label>
           <select
             value={selectedSubject}
             onChange={(e) => setSelectedSubject(e.target.value)}
             className="w-full px-3 py-1.5 text-xs bg-[#1E293B] border border-[#263247] text-[#F8FAFC] rounded-lg focus:outline-hidden focus:ring-1 focus:ring-[#3B82F6] cursor-pointer"
           >
+<<<<<<< HEAD
             <option value="">{tr('All Courses & Subjects', 'គ្រប់មុខវិជ្ជា')}</option>
+=======
+            <option value="">
+              {tr("All Courses & Subjects", "គ្រប់មុខវិជ្ជា")}
+            </option>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             {subjects.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.code} · {s.name}
@@ -494,7 +884,11 @@ export const MonitorReportsView: React.FC = () => {
       {/* ========================================================= */}
       {/* TAB 1: ATTENDANCE HISTORY (FILTERS, SUMMARY, PAGINATION) */}
       {/* ========================================================= */}
+<<<<<<< HEAD
       {activeTab === 'history' && (
+=======
+      {activeTab === "history" && (
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         <div className="space-y-4">
           {/* Detailed Search & Filter Tools */}
           <div className="bg-[#0D1424] p-3.5 rounded-xl border border-[#263247] shadow-lg space-y-3">
@@ -504,8 +898,13 @@ export const MonitorReportsView: React.FC = () => {
                 <input
                   type="text"
                   placeholder={tr(
+<<<<<<< HEAD
                     'Search student name, ID, course, or topic...',
                     'ស្វែងរកឈ្មោះនិស្សិត អត្តលេខ មុខវិជ្ជា ឬប្រធានបទ...'
+=======
+                    "Search student name, ID, course, or topic...",
+                    "ស្វែងរកឈ្មោះនិស្សិត អត្តលេខ មុខវិជ្ជា ឬប្រធានបទ...",
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   )}
                   value={historySearch}
                   onChange={(e) => setHistorySearch(e.target.value)}
@@ -519,18 +918,43 @@ export const MonitorReportsView: React.FC = () => {
                   onChange={(e) => setHistoryStatusFilter(e.target.value)}
                   className="w-full px-3 py-1.5 text-xs bg-[#1E293B] border border-[#263247] text-[#F8FAFC] rounded-lg focus:outline-hidden focus:ring-1 focus:ring-[#3B82F6] cursor-pointer"
                 >
+<<<<<<< HEAD
                   <option value="">{tr('All Statuses (Pr, P, E, A)', 'គ្រប់ស្ថានភាព (Pr, P, E, A)')}</option>
                   <option value="PRESENT">{tr('Pr · Present', 'Pr · វត្តមាន')}</option>
                   <option value="PERMISSION">{tr('P · Permission', 'P · សុំច្បាប់')}</option>
                   <option value="EXCUSED">{tr('E · Excused', 'E · អនុញ្ញាត')}</option>
                   <option value="ABSENT">{tr('A · Absent', 'A · អវត្តមាន')}</option>
+=======
+                  <option value="">
+                    {tr(
+                      "All Statuses (Pr, P, E, A)",
+                      "គ្រប់ស្ថានភាព (Pr, P, E, A)",
+                    )}
+                  </option>
+                  <option value="PRESENT">
+                    {tr("Pr · Present", "Pr · វត្តមាន")}
+                  </option>
+                  <option value="PERMISSION">
+                    {tr("P · Permission", "P · សុំច្បាប់")}
+                  </option>
+                  <option value="EXCUSED">
+                    {tr("E · Excused", "E · អនុញ្ញាត")}
+                  </option>
+                  <option value="ABSENT">
+                    {tr("A · Absent", "A · អវត្តមាន")}
+                  </option>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                 </select>
               </div>
 
               <div className="sm:col-span-2">
                 <input
                   type="date"
+<<<<<<< HEAD
                   placeholder={tr('Start Date', 'ថ្ងៃចាប់ផ្តើម')}
+=======
+                  placeholder={tr("Start Date", "ថ្ងៃចាប់ផ្តើម")}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   value={historyStartDate}
                   onChange={(e) => setHistoryStartDate(e.target.value)}
                   className="w-full px-2.5 py-1.5 text-xs bg-[#1E293B] border border-[#263247] text-[#F8FAFC] rounded-lg focus:outline-hidden focus:ring-1 focus:ring-[#3B82F6]"
@@ -540,7 +964,11 @@ export const MonitorReportsView: React.FC = () => {
               <div className="sm:col-span-2">
                 <input
                   type="date"
+<<<<<<< HEAD
                   placeholder={tr('End Date', 'ថ្ងៃបញ្ចប់')}
+=======
+                  placeholder={tr("End Date", "ថ្ងៃបញ្ចប់")}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   value={historyEndDate}
                   onChange={(e) => setHistoryEndDate(e.target.value)}
                   className="w-full px-2.5 py-1.5 text-xs bg-[#1E293B] border border-[#263247] text-[#F8FAFC] rounded-lg focus:outline-hidden focus:ring-1 focus:ring-[#3B82F6]"
@@ -551,21 +979,36 @@ export const MonitorReportsView: React.FC = () => {
             <div className="flex justify-end gap-2 pt-2 border-t border-[#263247]">
               <button
                 onClick={() => {
+<<<<<<< HEAD
                   setHistorySearch('');
                   setHistoryStatusFilter('');
                   setHistoryStartDate('');
                   setHistoryEndDate('');
+=======
+                  setHistorySearch("");
+                  setHistoryStatusFilter("");
+                  setHistoryStartDate("");
+                  setHistoryEndDate("");
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   fetchHistory(1);
                 }}
                 className="px-3 py-1 text-xs font-semibold text-[#94A3B8] hover:text-[#F8FAFC] cursor-pointer"
               >
+<<<<<<< HEAD
                 {tr('Reset Filters', 'កំណត់តម្រងឡើងវិញ')}
+=======
+                {tr("Reset Filters", "កំណត់តម្រងឡើងវិញ")}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
               </button>
               <button
                 onClick={() => fetchHistory(1)}
                 className="px-4 py-1.5 bg-[#3B82F6] hover:bg-blue-600 text-white text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer"
               >
+<<<<<<< HEAD
                 {tr('Apply Filters', 'អនុវត្តតម្រង')}
+=======
+                {tr("Apply Filters", "អនុវត្តតម្រង")}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
               </button>
             </div>
           </div>
@@ -574,6 +1017,7 @@ export const MonitorReportsView: React.FC = () => {
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             <div className="p-3 bg-[#0D1424] rounded-xl border border-[#263247]">
               <span className="text-[10px] font-semibold text-[#94A3B8] uppercase">
+<<<<<<< HEAD
                 {tr('Filtered Records', 'កំណត់ត្រាបានត្រង')}
               </span>
               <div className="text-xl font-bold font-mono text-[#F8FAFC] mt-0.5">{historySummary.total}</div>
@@ -601,6 +1045,45 @@ export const MonitorReportsView: React.FC = () => {
                 {tr('Absent (A)', 'អវត្តមាន (A)')}
               </span>
               <div className="text-xl font-bold font-mono text-rose-400 mt-0.5">{historySummary.absent}</div>
+=======
+                {tr("Filtered Records", "កំណត់ត្រាបានត្រង")}
+              </span>
+              <div className="text-xl font-bold font-mono text-[#F8FAFC] mt-0.5">
+                {historySummary.total}
+              </div>
+            </div>
+            <div className="p-3 bg-[#00C896]/10 rounded-xl border border-[#00C896]/30">
+              <span className="text-[10px] font-semibold text-[#00C896] uppercase">
+                {tr("Present (Pr)", "វត្តមាន (Pr)")}
+              </span>
+              <div className="text-xl font-bold font-mono text-[#00C896] mt-0.5">
+                {historySummary.present}
+              </div>
+            </div>
+            <div className="p-3 bg-[#3B82F6]/10 rounded-xl border border-[#3B82F6]/30">
+              <span className="text-[10px] font-semibold text-[#3B82F6] uppercase">
+                {tr("Permission (P)", "សុំច្បាប់ (P)")}
+              </span>
+              <div className="text-xl font-bold font-mono text-[#3B82F6] mt-0.5">
+                {historySummary.permission}
+              </div>
+            </div>
+            <div className="p-3 bg-[#F59E0B]/10 rounded-xl border border-[#F59E0B]/30">
+              <span className="text-[10px] font-semibold text-[#F59E0B] uppercase">
+                {tr("Excused (E)", "អនុញ្ញាត (E)")}
+              </span>
+              <div className="text-xl font-bold font-mono text-[#F59E0B] mt-0.5">
+                {historySummary.excused}
+              </div>
+            </div>
+            <div className="p-3 bg-rose-500/10 rounded-xl border border-rose-500/30">
+              <span className="text-[10px] font-semibold text-rose-400 uppercase">
+                {tr("Absent (A)", "អវត្តមាន (A)")}
+              </span>
+              <div className="text-xl font-bold font-mono text-rose-400 mt-0.5">
+                {historySummary.absent}
+              </div>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             </div>
           </div>
 
@@ -608,13 +1091,25 @@ export const MonitorReportsView: React.FC = () => {
           <div className="bg-[#0D1424] rounded-xl border border-[#263247] overflow-hidden shadow-lg">
             {isLoadingHistory ? (
               <div className="p-12 text-center text-xs text-[#94A3B8]">
+<<<<<<< HEAD
                 {tr('Loading attendance history...', 'កំពុងផ្ទុកប្រវត្តិវត្តមាន...')}
+=======
+                {tr(
+                  "Loading attendance history...",
+                  "កំពុងផ្ទុកប្រវត្តិវត្តមាន...",
+                )}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
               </div>
             ) : historyRecords.length === 0 ? (
               <div className="p-12 text-center text-xs text-[#94A3B8]">
                 {tr(
+<<<<<<< HEAD
                   'No attendance records found matching the specified filters.',
                   'រកមិនឃើញកំណត់ត្រាវត្តមានដែលត្រូវនឹងតម្រងបានកំណត់ទេ។'
+=======
+                  "No attendance records found matching the specified filters.",
+                  "រកមិនឃើញកំណត់ត្រាវត្តមានដែលត្រូវនឹងតម្រងបានកំណត់ទេ។",
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                 )}
               </div>
             ) : (
@@ -622,6 +1117,7 @@ export const MonitorReportsView: React.FC = () => {
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr className="bg-[#07090D] text-[#94A3B8] font-semibold border-b border-[#263247]">
+<<<<<<< HEAD
                       <th className="py-2.5 px-3">{tr('Date & Time', 'កាលបរិច្ឆេទ និងម៉ោង')}</th>
                       <th className="py-2.5 px-3">{tr('Student', 'និស្សិត')}</th>
                       <th className="py-2.5 px-3">{tr('Subject', 'មុខវិជ្ជា')}</th>
@@ -629,10 +1125,34 @@ export const MonitorReportsView: React.FC = () => {
                       <th className="py-2.5 px-3 text-center">{tr('Status', 'ស្ថានភាព')}</th>
                       <th className="py-2.5 px-3">{tr('Method', 'វិធីសាស្ត្រ')}</th>
                       <th className="py-2.5 px-3">{tr('Notes / Audit', 'កំណត់ចំណាំ / សវនកម្ម')}</th>
+=======
+                      <th className="py-2.5 px-3">
+                        {tr("Date & Time", "កាលបរិច្ឆេទ និងម៉ោង")}
+                      </th>
+                      <th className="py-2.5 px-3">
+                        {tr("Student", "និស្សិត")}
+                      </th>
+                      <th className="py-2.5 px-3">
+                        {tr("Subject", "មុខវិជ្ជា")}
+                      </th>
+                      <th className="py-2.5 px-3">
+                        {tr("Lecture Topic", "ប្រធានបទមេរៀន")}
+                      </th>
+                      <th className="py-2.5 px-3 text-center">
+                        {tr("Status", "ស្ថានភាព")}
+                      </th>
+                      <th className="py-2.5 px-3">
+                        {tr("Method", "វិធីសាស្ត្រ")}
+                      </th>
+                      <th className="py-2.5 px-3">
+                        {tr("Notes / Audit", "កំណត់ចំណាំ / សវនកម្ម")}
+                      </th>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#263247]">
                     {historyRecords.map((r) => (
+<<<<<<< HEAD
                       <tr key={r.id} className="hover:bg-[#1E293B]/60 transition-colors">
                         <td className="py-2.5 px-3 font-mono text-[#94A3B8]">
                           <div className="text-[#F8FAFC]">{r.sessionDate}</div>
@@ -642,11 +1162,33 @@ export const MonitorReportsView: React.FC = () => {
                         </td>
                         <td className="py-2.5 px-3">
                           <div className="font-semibold text-[#F8FAFC]">{r.nameEnglish}</div>
+=======
+                      <tr
+                        key={r.id}
+                        className="hover:bg-[#1E293B]/60 transition-colors"
+                      >
+                        <td className="py-2.5 px-3 font-mono text-[#94A3B8]">
+                          <div className="text-[#F8FAFC]">{r.sessionDate}</div>
+                          <div className="text-[10px] text-[#94A3B8]">
+                            {r.checkInTime
+                              ? new Date(r.checkInTime).toLocaleTimeString([], {
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                })
+                              : r.startTime}
+                          </div>
+                        </td>
+                        <td className="py-2.5 px-3">
+                          <div className="font-semibold text-[#F8FAFC]">
+                            {r.nameEnglish}
+                          </div>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                           <div className="font-mono text-[11px] text-[#3B82F6]">
                             {r.studentCode} {r.nameKhmer && `· ${r.nameKhmer}`}
                           </div>
                         </td>
                         <td className="py-2.5 px-3 text-[#F8FAFC]">
+<<<<<<< HEAD
                           <span className="font-mono font-bold text-[#3B82F6]">{r.subjectCode}</span>
                           <div className="text-[10px] text-[#94A3B8]">{r.room}</div>
                         </td>
@@ -657,6 +1199,30 @@ export const MonitorReportsView: React.FC = () => {
                         <td className="py-2.5 px-3 text-[#94A3B8] font-mono text-[11px]">{r.method}</td>
                         <td className="py-2.5 px-3 text-[#94A3B8] italic max-w-xs truncate">
                           {r.notes || '-'}
+=======
+                          <span className="font-mono font-bold text-[#3B82F6]">
+                            {r.subjectCode}
+                          </span>
+                          <div className="text-[10px] text-[#94A3B8]">
+                            {r.room}
+                          </div>
+                        </td>
+                        <td className="py-2.5 px-3 text-[#F8FAFC] max-w-xs truncate">
+                          {r.sessionTopic}
+                        </td>
+                        <td className="py-2.5 px-3 text-center">
+                          <StatusBadge
+                            status={r.displayCode}
+                            size="sm"
+                            showLabel
+                          />
+                        </td>
+                        <td className="py-2.5 px-3 text-[#94A3B8] font-mono text-[11px]">
+                          {r.method}
+                        </td>
+                        <td className="py-2.5 px-3 text-[#94A3B8] italic max-w-xs truncate">
+                          {r.notes || "-"}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                         </td>
                       </tr>
                     ))}
@@ -668,8 +1234,20 @@ export const MonitorReportsView: React.FC = () => {
             {/* Pagination Toolbar */}
             <div className="px-4 py-3 border-t border-[#263247] flex items-center justify-between text-xs text-[#94A3B8] bg-[#07090D]">
               <div>
+<<<<<<< HEAD
                 {tr('Showing page', 'កំពុងបង្ហាញទំព័រ')} <span className="font-bold text-[#F8FAFC]">{historyPagination.page}</span> {tr('of', 'នៃ')}{' '}
                 <span className="font-bold text-[#F8FAFC]">{historyPagination.totalPages}</span> ({historyPagination.total} {tr('records', 'កំណត់ត្រា')})
+=======
+                {tr("Showing page", "កំពុងបង្ហាញទំព័រ")}{" "}
+                <span className="font-bold text-[#F8FAFC]">
+                  {historyPagination.page}
+                </span>{" "}
+                {tr("of", "នៃ")}{" "}
+                <span className="font-bold text-[#F8FAFC]">
+                  {historyPagination.totalPages}
+                </span>{" "}
+                ({historyPagination.total} {tr("records", "កំណត់ត្រា")})
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
               </div>
               <div className="flex items-center gap-1.5">
                 <button
@@ -678,6 +1256,7 @@ export const MonitorReportsView: React.FC = () => {
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-[#263247] bg-[#1E293B] text-[#F8FAFC] hover:bg-[#263247] disabled:opacity-40 cursor-pointer"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
+<<<<<<< HEAD
                   <span>{tr('Previous', 'មុន')}</span>
                 </button>
                 <button
@@ -686,6 +1265,18 @@ export const MonitorReportsView: React.FC = () => {
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-[#263247] bg-[#1E293B] text-[#F8FAFC] hover:bg-[#263247] disabled:opacity-40 cursor-pointer"
                 >
                   <span>{tr('Next', 'បន្ទាប់')}</span>
+=======
+                  <span>{tr("Previous", "មុន")}</span>
+                </button>
+                <button
+                  disabled={
+                    historyPagination.page >= historyPagination.totalPages
+                  }
+                  onClick={() => fetchHistory(historyPagination.page + 1)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-[#263247] bg-[#1E293B] text-[#F8FAFC] hover:bg-[#263247] disabled:opacity-40 cursor-pointer"
+                >
+                  <span>{tr("Next", "បន្ទាប់")}</span>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -697,24 +1288,47 @@ export const MonitorReportsView: React.FC = () => {
       {/* ========================================================= */}
       {/* TAB 2: ATTENDANCE STATISTICS (TRENDS, SUBJECTS, MONTHLY)  */}
       {/* ========================================================= */}
+<<<<<<< HEAD
       {activeTab === 'statistics' && statisticsData && (
+=======
+      {activeTab === "statistics" && statisticsData && (
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         <div className="space-y-6">
           {/* Top Formula Definition Note */}
           <div className="bg-[#0D1424] border border-[#263247] rounded-xl p-4 text-xs text-[#94A3B8] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="font-bold text-[#F8FAFC] flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-[#00C896]" />
+<<<<<<< HEAD
                 <span>{tr('Standardized Academic Calculation Formula', 'រូបមន្តគណនាវត្តមានសិក្សាស្តង់ដារ')}</span>
               </div>
               <p className="text-[#94A3B8] text-[11px] mt-0.5">
                 {tr(
                   'Attendance Rate = Present Records (Pr) / Finalized Eligible Sessions × 100. Open and unfinalized sessions are strictly excluded from denominators.',
                   'អត្រាវត្តមាន = ចំនួនវត្តមាន (Pr) / សម័យប្រជុំដែលបានបញ្ចប់ × 100។ សម័យប្រជុំដែលកំពុងបើក និងមិនទាន់បញ្ចប់ត្រូវបានដកចេញពីភាគបែង។'
+=======
+                <span>
+                  {tr(
+                    "Standardized Academic Calculation Formula",
+                    "រូបមន្តគណនាវត្តមានសិក្សាស្តង់ដារ",
+                  )}
+                </span>
+              </div>
+              <p className="text-[#94A3B8] text-[11px] mt-0.5">
+                {tr(
+                  "Attendance Rate = Present Records (Pr) / Finalized Eligible Sessions × 100. Open and unfinalized sessions are strictly excluded from denominators.",
+                  "អត្រាវត្តមាន = ចំនួនវត្តមាន (Pr) / សម័យប្រជុំដែលបានបញ្ចប់ × 100។ សម័យប្រជុំដែលកំពុងបើក និងមិនទាន់បញ្ចប់ត្រូវបានដកចេញពីភាគបែង។",
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                 )}
               </p>
             </div>
             <div className="font-mono text-xs font-bold text-[#00C896] bg-[#00C896]/15 border border-[#00C896]/30 px-3 py-1.5 rounded-lg shrink-0">
+<<<<<<< HEAD
               {tr('Standard Rate:', 'អត្រាស្តង់ដារ៖')} {statisticsData.metrics.standardAttendanceRate}%
+=======
+              {tr("Standard Rate:", "អត្រាស្តង់ដារ៖")}{" "}
+              {statisticsData.metrics.standardAttendanceRate}%
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             </div>
           </div>
 
@@ -722,30 +1336,48 @@ export const MonitorReportsView: React.FC = () => {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="bg-[#0D1424] p-4 rounded-xl border border-[#263247] shadow-lg">
               <span className="text-[10px] font-bold text-[#94A3B8] uppercase tracking-wider">
+<<<<<<< HEAD
                 {tr('Finalized Sessions', 'សម័យប្រជុំដែលបានបញ្ចប់')}
+=======
+                {tr("Finalized Sessions", "សម័យប្រជុំដែលបានបញ្ចប់")}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
               </span>
               <div className="text-2xl font-bold font-mono text-[#F8FAFC] mt-1">
                 {statisticsData.metrics.finalizedEligibleSessions}
               </div>
               <p className="text-[11px] text-[#94A3B8] mt-1 font-mono">
+<<<<<<< HEAD
                 {statisticsData.metrics.openUnfinalizedSessions} {tr('open/active', 'កំពុងបើក/សកម្ម')}
+=======
+                {statisticsData.metrics.openUnfinalizedSessions}{" "}
+                {tr("open/active", "កំពុងបើក/សកម្ម")}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
               </p>
             </div>
 
             <div className="bg-[#0D1424] p-4 rounded-xl border border-[#263247] shadow-lg">
               <span className="text-[10px] font-bold text-[#94A3B8] uppercase tracking-wider">
+<<<<<<< HEAD
                 {tr('Present Records (Pr)', 'កំណត់ត្រាវត្តមាន (Pr)')}
+=======
+                {tr("Present Records (Pr)", "កំណត់ត្រាវត្តមាន (Pr)")}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
               </span>
               <div className="text-2xl font-bold font-mono text-[#00C896] mt-1">
                 {statisticsData.metrics.statusCounts.present}
               </div>
               <p className="text-[11px] text-[#94A3B8] mt-1 font-mono">
+<<<<<<< HEAD
                 {tr('Verified in-class', 'បានផ្ទៀងផ្ទាត់ក្នុងថ្នាក់')}
+=======
+                {tr("Verified in-class", "បានផ្ទៀងផ្ទាត់ក្នុងថ្នាក់")}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
               </p>
             </div>
 
             <div className="bg-[#0D1424] p-4 rounded-xl border border-[#263247] shadow-lg">
               <span className="text-[10px] font-bold text-[#94A3B8] uppercase tracking-wider">
+<<<<<<< HEAD
                 {tr('Leave & Excused (P/E)', 'ច្បាប់ និងលើកលែង (P/E)')}
               </span>
               <div className="text-2xl font-bold font-mono text-[#3B82F6] mt-1">
@@ -753,18 +1385,37 @@ export const MonitorReportsView: React.FC = () => {
               </div>
               <p className="text-[11px] text-[#94A3B8] mt-1 font-mono">
                 {statisticsData.metrics.statusCounts.permission} P · {statisticsData.metrics.statusCounts.excused} E
+=======
+                {tr("Leave & Excused (P/E)", "ច្បាប់ និងលើកលែង (P/E)")}
+              </span>
+              <div className="text-2xl font-bold font-mono text-[#3B82F6] mt-1">
+                {statisticsData.metrics.statusCounts.permission +
+                  statisticsData.metrics.statusCounts.excused}
+              </div>
+              <p className="text-[11px] text-[#94A3B8] mt-1 font-mono">
+                {statisticsData.metrics.statusCounts.permission} P ·{" "}
+                {statisticsData.metrics.statusCounts.excused} E
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
               </p>
             </div>
 
             <div className="bg-[#0D1424] p-4 rounded-xl border border-[#263247] shadow-lg">
               <span className="text-[10px] font-bold text-[#94A3B8] uppercase tracking-wider">
+<<<<<<< HEAD
                 {tr('Absent Records (A)', 'កំណត់ត្រាអវត្តមាន (A)')}
+=======
+                {tr("Absent Records (A)", "កំណត់ត្រាអវត្តមាន (A)")}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
               </span>
               <div className="text-2xl font-bold font-mono text-rose-400 mt-1">
                 {statisticsData.metrics.statusCounts.absent}
               </div>
               <p className="text-[11px] text-[#94A3B8] mt-1 font-mono">
+<<<<<<< HEAD
                 {tr('Unexcused missing', 'អវត្តមានគ្មានច្បាប់')}
+=======
+                {tr("Unexcused missing", "អវត្តមានគ្មានច្បាប់")}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
               </p>
             </div>
           </div>
@@ -772,16 +1423,31 @@ export const MonitorReportsView: React.FC = () => {
           {/* Subject Attendance Breakdown */}
           <div className="bg-[#0D1424] rounded-xl border border-[#263247] p-5 shadow-lg">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#F8FAFC] mb-4">
+<<<<<<< HEAD
               {tr('Attendance Performance by Subject', 'លទ្ធផលវត្តមានតាមមុខវិជ្ជា')}
+=======
+              {tr(
+                "Attendance Performance by Subject",
+                "លទ្ធផលវត្តមានតាមមុខវិជ្ជា",
+              )}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {statisticsData.subjectBreakdown.map((sub: any) => (
+<<<<<<< HEAD
                 <div key={sub.subjectId} className="p-4 rounded-xl border border-[#263247] bg-[#07090D] space-y-3">
+=======
+                <div
+                  key={sub.subjectId}
+                  className="p-4 rounded-xl border border-[#263247] bg-[#07090D] space-y-3"
+                >
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[#3B82F6]/15 text-[#3B82F6] border border-[#3B82F6]/30">
                       {sub.code}
                     </span>
+<<<<<<< HEAD
                     <span className="font-mono text-sm font-bold text-[#F8FAFC]">{sub.attendanceRate}%</span>
                   </div>
                   <h4 className="font-bold text-sm text-[#F8FAFC] truncate">{sub.name}</h4>
@@ -789,6 +1455,23 @@ export const MonitorReportsView: React.FC = () => {
                     <div
                       className={`h-full ${
                         sub.attendanceRate < 75 ? 'bg-rose-500' : sub.attendanceRate < 85 ? 'bg-[#F59E0B]' : 'bg-[#00C896]'
+=======
+                    <span className="font-mono text-sm font-bold text-[#F8FAFC]">
+                      {sub.attendanceRate}%
+                    </span>
+                  </div>
+                  <h4 className="font-bold text-sm text-[#F8FAFC] truncate">
+                    {sub.name}
+                  </h4>
+                  <div className="w-full bg-[#1E293B] h-2 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full ${
+                        sub.attendanceRate < 75
+                          ? "bg-rose-500"
+                          : sub.attendanceRate < 85
+                            ? "bg-[#F59E0B]"
+                            : "bg-[#00C896]"
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                       }`}
                       style={{ width: `${sub.attendanceRate}%` }}
                     />
@@ -796,6 +1479,7 @@ export const MonitorReportsView: React.FC = () => {
                   <div className="grid grid-cols-4 gap-1 text-center font-mono text-[11px]">
                     <div className="p-1 bg-[#0D1424] rounded border border-[#263247]">
                       <div className="text-[9px] text-[#00C896]">Pr</div>
+<<<<<<< HEAD
                       <div className="font-bold text-[#F8FAFC]">{sub.present}</div>
                     </div>
                     <div className="p-1 bg-[#0D1424] rounded border border-[#263247]">
@@ -809,6 +1493,29 @@ export const MonitorReportsView: React.FC = () => {
                     <div className="p-1 bg-[#0D1424] rounded border border-[#263247]">
                       <div className="text-[9px] text-rose-400">A</div>
                       <div className="font-bold text-[#F8FAFC]">{sub.absent}</div>
+=======
+                      <div className="font-bold text-[#F8FAFC]">
+                        {sub.present}
+                      </div>
+                    </div>
+                    <div className="p-1 bg-[#0D1424] rounded border border-[#263247]">
+                      <div className="text-[9px] text-[#3B82F6]">P</div>
+                      <div className="font-bold text-[#F8FAFC]">
+                        {sub.permission}
+                      </div>
+                    </div>
+                    <div className="p-1 bg-[#0D1424] rounded border border-[#263247]">
+                      <div className="text-[9px] text-[#F59E0B]">E</div>
+                      <div className="font-bold text-[#F8FAFC]">
+                        {sub.excused}
+                      </div>
+                    </div>
+                    <div className="p-1 bg-[#0D1424] rounded border border-[#263247]">
+                      <div className="text-[9px] text-rose-400">A</div>
+                      <div className="font-bold text-[#F8FAFC]">
+                        {sub.absent}
+                      </div>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     </div>
                   </div>
                 </div>
@@ -819,13 +1526,18 @@ export const MonitorReportsView: React.FC = () => {
           {/* Monthly Attendance Breakdown */}
           <div className="bg-[#0D1424] rounded-xl border border-[#263247] p-5 shadow-lg">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#F8FAFC] mb-4">
+<<<<<<< HEAD
               {tr('Monthly Attendance Summaries', 'សង្ខេបវត្តមានប្រចាំខែ')}
+=======
+              {tr("Monthly Attendance Summaries", "សង្ខេបវត្តមានប្រចាំខែ")}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             </h3>
 
             <div className="border border-[#263247] rounded-lg overflow-hidden">
               <table className="w-full text-xs text-left">
                 <thead className="bg-[#07090D] border-b border-[#263247] font-semibold text-[#94A3B8]">
                   <tr>
+<<<<<<< HEAD
                     <th className="py-2.5 px-4">{tr('Month', 'ខែ')}</th>
                     <th className="py-2.5 px-4 text-center">{tr('Sessions Held', 'សម័យប្រជុំបានបង្រៀន')}</th>
                     <th className="py-2.5 px-4 text-center">{tr('Present (Pr)', 'វត្តមាន (Pr)')}</th>
@@ -833,11 +1545,33 @@ export const MonitorReportsView: React.FC = () => {
                     <th className="py-2.5 px-4 text-center">{tr('Excused (E)', 'លើកលែង (E)')}</th>
                     <th className="py-2.5 px-4 text-center">{tr('Absent (A)', 'អវត្តមាន (A)')}</th>
                     <th className="py-2.5 px-4 text-right">{tr('Attendance Rate', 'អត្រាវត្តមាន')}</th>
+=======
+                    <th className="py-2.5 px-4">{tr("Month", "ខែ")}</th>
+                    <th className="py-2.5 px-4 text-center">
+                      {tr("Sessions Held", "សម័យប្រជុំបានបង្រៀន")}
+                    </th>
+                    <th className="py-2.5 px-4 text-center">
+                      {tr("Present (Pr)", "វត្តមាន (Pr)")}
+                    </th>
+                    <th className="py-2.5 px-4 text-center">
+                      {tr("Permission (P)", "សុំច្បាប់ (P)")}
+                    </th>
+                    <th className="py-2.5 px-4 text-center">
+                      {tr("Excused (E)", "លើកលែង (E)")}
+                    </th>
+                    <th className="py-2.5 px-4 text-center">
+                      {tr("Absent (A)", "អវត្តមាន (A)")}
+                    </th>
+                    <th className="py-2.5 px-4 text-right">
+                      {tr("Attendance Rate", "អត្រាវត្តមាន")}
+                    </th>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#263247]">
                   {statisticsData.monthlySummaries.map((m: any) => (
                     <tr key={m.month} className="hover:bg-[#1E293B]/60">
+<<<<<<< HEAD
                       <td className="py-2.5 px-4 font-semibold text-[#F8FAFC]">{m.monthName}</td>
                       <td className="py-2.5 px-4 text-center font-mono text-[#F8FAFC]">{m.sessionCount}</td>
                       <td className="py-2.5 px-4 text-center font-mono text-[#00C896] font-bold">{m.present}</td>
@@ -846,6 +1580,34 @@ export const MonitorReportsView: React.FC = () => {
                       <td className="py-2.5 px-4 text-center font-mono text-rose-400">{m.absent}</td>
                       <td className="py-2.5 px-4 text-right font-mono font-bold">
                         <span className={m.attendanceRate < 75 ? 'text-rose-400' : 'text-[#00C896]'}>
+=======
+                      <td className="py-2.5 px-4 font-semibold text-[#F8FAFC]">
+                        {m.monthName}
+                      </td>
+                      <td className="py-2.5 px-4 text-center font-mono text-[#F8FAFC]">
+                        {m.sessionCount}
+                      </td>
+                      <td className="py-2.5 px-4 text-center font-mono text-[#00C896] font-bold">
+                        {m.present}
+                      </td>
+                      <td className="py-2.5 px-4 text-center font-mono text-[#3B82F6]">
+                        {m.permission}
+                      </td>
+                      <td className="py-2.5 px-4 text-center font-mono text-[#F59E0B]">
+                        {m.excused}
+                      </td>
+                      <td className="py-2.5 px-4 text-center font-mono text-rose-400">
+                        {m.absent}
+                      </td>
+                      <td className="py-2.5 px-4 text-right font-mono font-bold">
+                        <span
+                          className={
+                            m.attendanceRate < 75
+                              ? "text-rose-400"
+                              : "text-[#00C896]"
+                          }
+                        >
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                           {m.attendanceRate}%
                         </span>
                       </td>
@@ -861,7 +1623,11 @@ export const MonitorReportsView: React.FC = () => {
       {/* ========================================================= */}
       {/* TAB 3: LOW ATTENDANCE ALERTS (CONFIGURABLE THRESHOLD)     */}
       {/* ========================================================= */}
+<<<<<<< HEAD
       {activeTab === 'alerts' && alertsData && (
+=======
+      {activeTab === "alerts" && alertsData && (
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         <div className="space-y-4">
           {/* Threshold Configurator */}
           <div className="bg-[#0D1424] p-4 rounded-xl border border-[#263247] shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -871,12 +1637,21 @@ export const MonitorReportsView: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-sm font-bold text-[#F8FAFC]">
+<<<<<<< HEAD
                   {tr('Attendance Risk Threshold', 'កម្រិតហានិភ័យវត្តមាន')}
                 </h3>
                 <p className="text-xs text-[#94A3B8]">
                   {tr(
                     'Students below this percentage in finalized sessions are flagged for intervention',
                     'និស្សិតដែលមានភាគរយទាបជាងកម្រិតនេះក្នុងសម័យប្រជុំដែលបានបញ្ចប់នឹងត្រូវបានដាក់សញ្ញាព្រមាន'
+=======
+                  {tr("Attendance Risk Threshold", "កម្រិតហានិភ័យវត្តមាន")}
+                </h3>
+                <p className="text-xs text-[#94A3B8]">
+                  {tr(
+                    "Students below this percentage in finalized sessions are flagged for intervention",
+                    "និស្សិតដែលមានភាគរយទាបជាងកម្រិតនេះក្នុងសម័យប្រជុំដែលបានបញ្ចប់នឹងត្រូវបានដាក់សញ្ញាព្រមាន",
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   )}
                 </p>
               </div>
@@ -884,7 +1659,11 @@ export const MonitorReportsView: React.FC = () => {
 
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold text-[#94A3B8]">
+<<<<<<< HEAD
                 {tr('Alert Threshold:', 'កម្រិតព្រមាន៖')}
+=======
+                {tr("Alert Threshold:", "កម្រិតព្រមាន៖")}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
               </span>
               {[60, 70, 75, 80, 85].map((val) => (
                 <button
@@ -892,8 +1671,13 @@ export const MonitorReportsView: React.FC = () => {
                   onClick={() => setAlertThreshold(val)}
                   className={`px-3 py-1 text-xs font-mono rounded-lg transition-colors cursor-pointer ${
                     alertThreshold === val
+<<<<<<< HEAD
                       ? 'bg-[#3B82F6] text-white font-bold shadow-sm'
                       : 'bg-[#1E293B] text-[#94A3B8] hover:text-[#F8FAFC] border border-[#263247]'
+=======
+                      ? "bg-[#3B82F6] text-white font-bold shadow-sm"
+                      : "bg-[#1E293B] text-[#94A3B8] hover:text-[#F8FAFC] border border-[#263247]"
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   }`}
                 >
                   {val}%
@@ -905,7 +1689,14 @@ export const MonitorReportsView: React.FC = () => {
           {/* Alerts Listing */}
           {isLoadingAlerts ? (
             <div className="p-12 text-center text-xs text-[#94A3B8]">
+<<<<<<< HEAD
               {tr('Evaluating student records...', 'កំពុងវាយតម្លៃកំណត់ត្រានិស្សិត...')}
+=======
+              {tr(
+                "Evaluating student records...",
+                "កំពុងវាយតម្លៃកំណត់ត្រានិស្សិត...",
+              )}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             </div>
           ) : alertsData.alerts.length === 0 ? (
             <div className="p-12 text-center bg-[#0D1424] rounded-xl border border-[#00C896]/30 text-[#00C896] text-xs">
@@ -913,13 +1704,22 @@ export const MonitorReportsView: React.FC = () => {
               <p className="font-semibold text-sm text-[#F8FAFC]">
                 {tr(
                   `Excellent! No students fall below the ${alertThreshold}% threshold.`,
+<<<<<<< HEAD
                   `ល្អប្រសើរ! គ្មាននិស្សិតណាធ្លាក់ក្រោមកម្រិត ${alertThreshold}% ទេ។`
+=======
+                  `ល្អប្រសើរ! គ្មាននិស្សិតណាធ្លាក់ក្រោមកម្រិត ${alertThreshold}% ទេ។`,
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                 )}
               </p>
               <p className="text-[#94A3B8] mt-1">
                 {tr(
+<<<<<<< HEAD
                   'All enrolled students maintain compliant university attendance.',
                   'និស្សិតដែលបានចុះឈ្មោះទាំងអស់រក្សាបាននូវវត្តមានសមស្របតាមស្តង់ដារសាកលវិទ្យាល័យ។'
+=======
+                  "All enrolled students maintain compliant university attendance.",
+                  "និស្សិតដែលបានចុះឈ្មោះទាំងអស់រក្សាបាននូវវត្តមានសមស្របតាមស្តង់ដារសាកលវិទ្យាល័យ។",
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                 )}
               </p>
             </div>
@@ -927,23 +1727,43 @@ export const MonitorReportsView: React.FC = () => {
             <div className="space-y-3">
               {alertsData.alerts.map((alt: any, idx: number) => (
                 <div
+<<<<<<< HEAD
                   key={`${alt.studentId || alt.studentCode || 'alert'}-${idx}`}
                   className={`p-4 rounded-xl border bg-[#0D1424] shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
                     alt.alertLevel === 'DISCIPLINARY' ? 'border-rose-500/40 ring-1 ring-rose-500/30' : 'border-[#F59E0B]/40'
+=======
+                  key={`${alt.studentId || alt.studentCode || "alert"}-${idx}`}
+                  className={`p-4 rounded-xl border bg-[#0D1424] shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                    alt.alertLevel === "DISCIPLINARY"
+                      ? "border-rose-500/40 ring-1 ring-rose-500/30"
+                      : "border-[#F59E0B]/40"
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   }`}
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span
                         className={`text-[10px] font-bold font-mono px-2 py-0.5 rounded-full ${
+<<<<<<< HEAD
                           alt.alertLevel === 'DISCIPLINARY'
                             ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
                             : 'bg-[#F59E0B]/15 text-[#F59E0B] border border-[#F59E0B]/30'
+=======
+                          alt.alertLevel === "DISCIPLINARY"
+                            ? "bg-rose-500/15 text-rose-400 border border-rose-500/30"
+                            : "bg-[#F59E0B]/15 text-[#F59E0B] border border-[#F59E0B]/30"
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                         }`}
                       >
                         {alt.alertTitle}
                       </span>
+<<<<<<< HEAD
                       <span className="text-xs font-mono text-[#3B82F6]">{alt.studentCode}</span>
+=======
+                      <span className="text-xs font-mono text-[#3B82F6]">
+                        {alt.studentCode}
+                      </span>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     </div>
 
                     <div className="text-sm font-bold text-[#F8FAFC]">
@@ -951,19 +1771,39 @@ export const MonitorReportsView: React.FC = () => {
                     </div>
 
                     <p className="text-xs text-[#94A3B8] font-mono">
+<<<<<<< HEAD
                       {tr('Present:', 'វត្តមាន៖')} {alt.presentCount} / {alt.totalFinalizedSessions}{' '}
                       {tr('sessions', 'សម័យប្រជុំ')} · {tr('Absences:', 'អវត្តមាន៖')} {alt.absentCount}
                     </p>
 
                     <p className="text-[11px] text-[#94A3B8] italic mt-1">{alt.guidance}</p>
+=======
+                      {tr("Present:", "វត្តមាន៖")} {alt.presentCount} /{" "}
+                      {alt.totalFinalizedSessions}{" "}
+                      {tr("sessions", "សម័យប្រជុំ")} ·{" "}
+                      {tr("Absences:", "អវត្តមាន៖")} {alt.absentCount}
+                    </p>
+
+                    <p className="text-[11px] text-[#94A3B8] italic mt-1">
+                      {alt.guidance}
+                    </p>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   </div>
 
                   <div className="flex items-center gap-4">
                     <div className="text-right">
                       <div className="text-[10px] uppercase font-semibold text-[#94A3B8]">
+<<<<<<< HEAD
                         {tr('Attendance Rate', 'អត្រាវត្តមាន')}
                       </div>
                       <div className={`text-2xl font-bold font-mono ${alt.alertLevel === 'DISCIPLINARY' ? 'text-rose-400' : 'text-[#F59E0B]'}`}>
+=======
+                        {tr("Attendance Rate", "អត្រាវត្តមាន")}
+                      </div>
+                      <div
+                        className={`text-2xl font-bold font-mono ${alt.alertLevel === "DISCIPLINARY" ? "text-rose-400" : "text-[#F59E0B]"}`}
+                      >
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                         {alt.attendanceRate}%
                       </div>
                     </div>
@@ -978,7 +1818,11 @@ export const MonitorReportsView: React.FC = () => {
       {/* ========================================================= */}
       {/* TAB 4: OFFICIAL EXPORTS (EXCEL, PDF, CSV)                 */}
       {/* ========================================================= */}
+<<<<<<< HEAD
       {activeTab === 'exports' && (
+=======
+      {activeTab === "exports" && (
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
         <div className="space-y-6">
           {/* Full Semester All-Subjects Combined Export (Matching Official Norton Landscape Sheet) */}
           <div className="bg-[#0D1424] p-5 rounded-xl border border-[#3B82F6]/35 shadow-lg space-y-4">
@@ -988,24 +1832,47 @@ export const MonitorReportsView: React.FC = () => {
                   <Layers className="w-4 h-4 text-[#00C896]" />
                   <h3 className="text-sm font-bold text-[#F8FAFC]">
                     {tr(
+<<<<<<< HEAD
                       'Full Semester Combined Report (All Subjects — Landscape)',
                       'របាយការណ៍រួមពេញឆមាស (គ្រប់មុខវិជ្ជា — ទម្រង់ផ្ដេក)'
                     )}
                   </h3>
                   <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#00C896]/15 text-[#00C896] border border-[#00C896]/30">
                     {tr('OFFICIAL SHEET', 'តារាងផ្លូវការ')}
+=======
+                      "Full Semester Combined Report (All Subjects — Landscape)",
+                      "របាយការណ៍រួមពេញឆមាស (គ្រប់មុខវិជ្ជា — ទម្រង់ផ្ដេក)",
+                    )}
+                  </h3>
+                  <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#00C896]/15 text-[#00C896] border border-[#00C896]/30">
+                    {tr("OFFICIAL SHEET", "តារាងផ្លូវការ")}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   </span>
                 </div>
                 <p className="text-xs text-[#94A3B8]">
                   {tr(
+<<<<<<< HEAD
                     'Combines all finalized subjects onto ONE landscape sheet with Khmer/English names, ✓ / P / E / A, and bottom column totals.',
                     'បញ្ចូលគ្រប់មុខវិជ្ជាដែលបានបញ្ចប់ទៅក្នុងតារាងផ្ដេកតែមួយ ជាមួយឈ្មោះខ្មែរ/អង់គ្លេស, ✓ / P / E / A និងផលបូកសរុបខាងក្រោម។'
+=======
+                    "Combines all finalized subjects onto ONE landscape sheet with Khmer/English names, ✓ / P / E / A, and bottom column totals.",
+                    "បញ្ចូលគ្រប់មុខវិជ្ជាដែលបានបញ្ចប់ទៅក្នុងតារាងផ្ដេកតែមួយ ជាមួយឈ្មោះខ្មែរ/អង់គ្លេស, ✓ / P / E / A និងផលបូកសរុបខាងក្រោម។",
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   )}
                 </p>
                 {isLoadingCombined && (
                   <div className="flex items-center gap-1.5 pt-1 text-[11px] text-[#93C5FD]">
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
+<<<<<<< HEAD
                     <span>{tr('Loading combined semester summary...', 'កំពុងផ្ទុកសង្ខេបរបាយការណ៍រួម...')}</span>
+=======
+                    <span>
+                      {tr(
+                        "Loading combined semester summary...",
+                        "កំពុងផ្ទុកសង្ខេបរបាយការណ៍រួម...",
+                      )}
+                    </span>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   </div>
                 )}
                 {!isLoadingCombined && combinedError && (
@@ -1014,6 +1881,7 @@ export const MonitorReportsView: React.FC = () => {
                     <span>{combinedError}</span>
                   </div>
                 )}
+<<<<<<< HEAD
                 {!isLoadingCombined && !combinedError && combinedReport && combinedReport.totalSessions === 0 && (
                   <p className="pt-1 text-[11px] text-[#F59E0B]">
                     {tr(
@@ -1037,35 +1905,101 @@ export const MonitorReportsView: React.FC = () => {
                     </span>
                   </div>
                 )}
+=======
+                {!isLoadingCombined &&
+                  !combinedError &&
+                  combinedReport &&
+                  combinedReport.totalSessions === 0 && (
+                    <p className="pt-1 text-[11px] text-[#F59E0B]">
+                      {tr(
+                        "No finalized sessions found for the selected semester / date range.",
+                        "រកមិនឃើញវគ្គសិក្សាដែលបានបញ្ចប់សម្រាប់ឆមាស ឬចន្លោះកាលបរិច្ឆេទដែលបានជ្រើសទេ។",
+                      )}
+                    </p>
+                  )}
+                {!isLoadingCombined &&
+                  !combinedError &&
+                  combinedReport?.subjectGroups &&
+                  combinedReport.subjectGroups.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                      {combinedReport.subjectGroups.map((g: any) => (
+                        <span
+                          key={g.id}
+                          className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#1E293B] text-[#93C5FD] border border-[#263247]"
+                        >
+                          {g.code}: {g.sessionCount}
+                        </span>
+                      ))}
+                      <span className="text-[11px] font-mono text-[#94A3B8] ml-1">
+                        · {combinedReport.totalStudents}{" "}
+                        {tr("students", "នាក់")} ·{" "}
+                        {combinedReport.totalSessions} {tr("sessions", "វគ្គ")}{" "}
+                        · {combinedReport.summary?.overallAttendanceRate}
+                      </span>
+                    </div>
+                  )}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                 <button
                   type="button"
+<<<<<<< HEAD
                   onClick={() => handleExportCombinedReport('excel')}
                   disabled={isExportingCombined !== null || !combinedReport?.totalSessions}
                   className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#00C896] hover:bg-[#00b085] disabled:opacity-40 disabled:cursor-not-allowed text-[#07090D] text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer"
                 >
                   {isExportingCombined === 'excel' ? (
+=======
+                  onClick={() => handleExportCombinedReport("excel")}
+                  disabled={
+                    isExportingCombined !== null ||
+                    !combinedReport?.totalSessions
+                  }
+                  className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#00C896] hover:bg-[#00b085] disabled:opacity-40 disabled:cursor-not-allowed text-[#07090D] text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer"
+                >
+                  {isExportingCombined === "excel" ? (
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     <Loader2 className="w-4 h-4 animate-spin" />
                   ) : (
                     <FileSpreadsheet className="w-4 h-4" />
                   )}
+<<<<<<< HEAD
                   <span>{tr('Combined Excel (.xlsx)', 'Excel រួម (.xlsx)')}</span>
+=======
+                  <span>
+                    {tr("Combined Excel (.xlsx)", "Excel រួម (.xlsx)")}
+                  </span>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                 </button>
 
                 <button
                   type="button"
+<<<<<<< HEAD
                   onClick={() => handleExportCombinedReport('pdf')}
                   disabled={isExportingCombined !== null || !combinedReport?.totalSessions}
                   className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#3B82F6] hover:bg-blue-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer"
                 >
                   {isExportingCombined === 'pdf' ? (
+=======
+                  onClick={() => handleExportCombinedReport("pdf")}
+                  disabled={
+                    isExportingCombined !== null ||
+                    !combinedReport?.totalSessions
+                  }
+                  className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#3B82F6] hover:bg-blue-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer"
+                >
+                  {isExportingCombined === "pdf" ? (
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     <Loader2 className="w-4 h-4 animate-spin" />
                   ) : (
                     <FileText className="w-4 h-4" />
                   )}
+<<<<<<< HEAD
                   <span>{tr('Combined PDF (.pdf)', 'PDF រួម (.pdf)')}</span>
+=======
+                  <span>{tr("Combined PDF (.pdf)", "PDF រួម (.pdf)")}</span>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                 </button>
 
                 <button
@@ -1074,7 +2008,15 @@ export const MonitorReportsView: React.FC = () => {
                   disabled={isLoadingCombined || !combinedReport?.totalSessions}
                   className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#1E293B] hover:bg-[#263247] disabled:opacity-40 text-[#F8FAFC] border border-[#263247] text-xs font-semibold rounded-lg transition-colors cursor-pointer"
                 >
+<<<<<<< HEAD
                   <span>{showCombinedPreview ? tr('Hide Preview', 'លាក់តារាង') : tr('Preview Sheet', 'មើលតារាងសាកល្បង')}</span>
+=======
+                  <span>
+                    {showCombinedPreview
+                      ? tr("Hide Preview", "លាក់តារាង")
+                      : tr("Preview Sheet", "មើលតារាងសាកល្បង")}
+                  </span>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                 </button>
               </div>
             </div>
@@ -1084,6 +2026,7 @@ export const MonitorReportsView: React.FC = () => {
                 <table className="w-full text-[11px] border-collapse">
                   <thead>
                     <tr className="bg-[#07090D] text-[#F8FAFC] border-b border-[#263247]">
+<<<<<<< HEAD
                       <th rowSpan={2} className="py-2 px-2 text-center border-r border-[#263247] sticky left-0 bg-[#07090D] z-10">
                         {tr('No.', 'ល.រ')}
                       </th>
@@ -1095,22 +2038,70 @@ export const MonitorReportsView: React.FC = () => {
                         {tr('Name (English)', 'ឈ្មោះអង់គ្លេស')}
                       </th>
                       <th rowSpan={2} className="py-2 px-1.5 text-center border-r border-[#263247]">Sex</th>
+=======
+                      <th
+                        rowSpan={2}
+                        className="py-2 px-2 text-center border-r border-[#263247] sticky left-0 bg-[#07090D] z-10"
+                      >
+                        {tr("No.", "ល.រ")}
+                      </th>
+                      <th
+                        rowSpan={2}
+                        className="py-2 px-2 text-left border-r border-[#263247] whitespace-nowrap"
+                      >
+                        ID
+                      </th>
+                      <th
+                        rowSpan={2}
+                        className="py-2 px-2.5 text-left border-r border-[#263247] whitespace-nowrap"
+                      >
+                        {tr("Name (Khmer)", "ឈ្មោះខ្មែរ")}
+                      </th>
+                      <th
+                        rowSpan={2}
+                        className="py-2 px-2.5 text-left border-r border-[#263247] whitespace-nowrap"
+                      >
+                        {tr("Name (English)", "ឈ្មោះអង់គ្លេស")}
+                      </th>
+                      <th
+                        rowSpan={2}
+                        className="py-2 px-1.5 text-center border-r border-[#263247]"
+                      >
+                        Sex
+                      </th>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                       {combinedReport.subjectGroups.map((grp: any) => (
                         <th
                           key={grp.id}
                           colSpan={grp.sessionCount}
                           className="py-1.5 px-2 text-center font-mono font-bold text-white border-r border-[#263247]"
+<<<<<<< HEAD
                           style={{ backgroundColor: grp.palette?.headerHex || '#1E3A5F' }}
+=======
+                          style={{
+                            backgroundColor:
+                              grp.palette?.headerHex || "#1E3A5F",
+                          }}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                         >
                           {grp.code}
                         </th>
                       ))}
+<<<<<<< HEAD
                       <th colSpan={5} className="py-1.5 px-2 text-center font-bold bg-[#0F172A] text-[#F8FAFC]">
                         {tr('TOTAL', 'សរុប')}
+=======
+                      <th
+                        colSpan={5}
+                        className="py-1.5 px-2 text-center font-bold bg-[#0F172A] text-[#F8FAFC]"
+                      >
+                        {tr("TOTAL", "សរុប")}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                       </th>
                     </tr>
                     <tr className="bg-[#0F172A] text-[#94A3B8] border-b border-[#263247] font-mono text-[10px]">
                       {combinedReport.sessions.map((ses: any) => (
+<<<<<<< HEAD
                         <th key={ses.id} className="py-1 px-1 text-center border-r border-[#263247]/60 whitespace-nowrap">
                           {ses.compactLabel || ses.shortDate}
                         </th>
@@ -1120,6 +2111,30 @@ export const MonitorReportsView: React.FC = () => {
                       <th className="py-1 px-1.5 text-center text-[#F59E0B]">E</th>
                       <th className="py-1 px-1.5 text-center text-rose-400">A</th>
                       <th className="py-1 px-2 text-center text-[#38BDF8]">%</th>
+=======
+                        <th
+                          key={ses.id}
+                          className="py-1 px-1 text-center border-r border-[#263247]/60 whitespace-nowrap"
+                        >
+                          {ses.compactLabel || ses.shortDate}
+                        </th>
+                      ))}
+                      <th className="py-1 px-1.5 text-center text-[#00C896] border-l border-[#263247]">
+                        ✓
+                      </th>
+                      <th className="py-1 px-1.5 text-center text-[#3B82F6]">
+                        P
+                      </th>
+                      <th className="py-1 px-1.5 text-center text-[#F59E0B]">
+                        E
+                      </th>
+                      <th className="py-1 px-1.5 text-center text-rose-400">
+                        A
+                      </th>
+                      <th className="py-1 px-2 text-center text-[#38BDF8]">
+                        %
+                      </th>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#263247]/70">
@@ -1132,7 +2147,11 @@ export const MonitorReportsView: React.FC = () => {
                           {row.studentId}
                         </td>
                         <td className="py-1.5 px-2.5 text-[#F8FAFC] border-r border-[#263247]/60 whitespace-nowrap">
+<<<<<<< HEAD
                           {row.nameKhmer || '-'}
+=======
+                          {row.nameKhmer || "-"}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                         </td>
                         <td className="py-1.5 px-2.5 text-[#F8FAFC] border-r border-[#263247]/60 whitespace-nowrap">
                           {row.nameEnglish}
@@ -1144,6 +2163,7 @@ export const MonitorReportsView: React.FC = () => {
                           <td
                             key={cIdx}
                             className={`py-1.5 px-1 text-center font-mono border-r border-[#263247]/40 ${
+<<<<<<< HEAD
                               sym === '✓'
                                 ? 'text-[#00C896] font-bold'
                                 : sym === 'A'
@@ -1153,6 +2173,17 @@ export const MonitorReportsView: React.FC = () => {
                                 : sym === 'E'
                                 ? 'text-[#F59E0B] font-semibold bg-[#F59E0B]/10'
                                 : 'text-[#64748B]'
+=======
+                              sym === "✓"
+                                ? "text-[#00C896] font-bold"
+                                : sym === "A"
+                                  ? "text-rose-400 font-bold bg-rose-500/10"
+                                  : sym === "P"
+                                    ? "text-[#3B82F6] font-semibold bg-[#3B82F6]/10"
+                                    : sym === "E"
+                                      ? "text-[#F59E0B] font-semibold bg-[#F59E0B]/10"
+                                      : "text-[#64748B]"
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                             }`}
                           >
                             {sym}
@@ -1161,6 +2192,7 @@ export const MonitorReportsView: React.FC = () => {
                         <td className="py-1.5 px-1.5 text-center font-mono font-bold text-[#00C896] border-l border-[#263247]">
                           {row.pr}
                         </td>
+<<<<<<< HEAD
                         <td className="py-1.5 px-1.5 text-center font-mono text-[#3B82F6]">{row.p}</td>
                         <td className="py-1.5 px-1.5 text-center font-mono text-[#F59E0B]">{row.e}</td>
                         <td className="py-1.5 px-1.5 text-center font-mono font-bold text-rose-400">{row.a}</td>
@@ -1169,6 +2201,23 @@ export const MonitorReportsView: React.FC = () => {
                             row.attendanceRate !== null && row.attendanceRate < 75
                               ? 'text-rose-400 bg-rose-500/10'
                               : 'text-[#F8FAFC]'
+=======
+                        <td className="py-1.5 px-1.5 text-center font-mono text-[#3B82F6]">
+                          {row.p}
+                        </td>
+                        <td className="py-1.5 px-1.5 text-center font-mono text-[#F59E0B]">
+                          {row.e}
+                        </td>
+                        <td className="py-1.5 px-1.5 text-center font-mono font-bold text-rose-400">
+                          {row.a}
+                        </td>
+                        <td
+                          className={`py-1.5 px-2 text-center font-mono font-bold ${
+                            row.attendanceRate !== null &&
+                            row.attendanceRate < 75
+                              ? "text-rose-400 bg-rose-500/10"
+                              : "text-[#F8FAFC]"
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                           }`}
                         >
                           {row.attendanceRateFormatted}
@@ -1178,6 +2227,7 @@ export const MonitorReportsView: React.FC = () => {
                   </tbody>
                   <tfoot className="font-mono text-[10px] font-bold border-t-2 border-[#3B82F6]">
                     {[
+<<<<<<< HEAD
                       { key: 'pr', label: tr('Total Present (✓)', 'សរុបវត្តមាន (✓)'), color: 'text-[#00C896] bg-[#00C896]/10', grand: combinedReport.summary?.grandTotalPr },
                       { key: 'p', label: tr('Total Permission (P)', 'សរុបសុំច្បាប់ (P)'), color: 'text-[#3B82F6] bg-[#3B82F6]/10', grand: combinedReport.summary?.grandTotalP },
                       { key: 'e', label: tr('Total Excused (E)', 'សរុបលើកលែង (E)'), color: 'text-[#F59E0B] bg-[#F59E0B]/10', grand: combinedReport.summary?.grandTotalE },
@@ -1198,6 +2248,64 @@ export const MonitorReportsView: React.FC = () => {
                         <td className="py-1.5 px-1.5 text-center">{idx === 3 ? trDef.grand : ''}</td>
                         <td className="py-1.5 px-2 text-center text-[#F8FAFC]">
                           {idx === 0 ? combinedReport.summary?.overallAttendanceRate : ''}
+=======
+                      {
+                        key: "pr",
+                        label: tr("Total Present (✓)", "សរុបវត្តមាន (✓)"),
+                        color: "text-[#00C896] bg-[#00C896]/10",
+                        grand: combinedReport.summary?.grandTotalPr,
+                      },
+                      {
+                        key: "p",
+                        label: tr("Total Permission (P)", "សរុបសុំច្បាប់ (P)"),
+                        color: "text-[#3B82F6] bg-[#3B82F6]/10",
+                        grand: combinedReport.summary?.grandTotalP,
+                      },
+                      {
+                        key: "e",
+                        label: tr("Total Excused (E)", "សរុបលើកលែង (E)"),
+                        color: "text-[#F59E0B] bg-[#F59E0B]/10",
+                        grand: combinedReport.summary?.grandTotalE,
+                      },
+                      {
+                        key: "a",
+                        label: tr("Total Absent (A)", "សរុបអវត្តមាន (A)"),
+                        color: "text-rose-400 bg-rose-500/10",
+                        grand: combinedReport.summary?.grandTotalA,
+                      },
+                    ].map((trDef, idx) => (
+                      <tr key={trDef.key} className={trDef.color}>
+                        <td
+                          colSpan={5}
+                          className="py-1.5 px-2.5 text-right border-r border-[#263247] whitespace-nowrap"
+                        >
+                          {trDef.label}
+                        </td>
+                        {combinedReport.columnTotals.map((ct: any) => (
+                          <td
+                            key={ct.sessionId}
+                            className="py-1.5 px-1 text-center border-r border-[#263247]/40"
+                          >
+                            {ct[trDef.key] || 0}
+                          </td>
+                        ))}
+                        <td className="py-1.5 px-1.5 text-center border-l border-[#263247]">
+                          {idx === 0 ? trDef.grand : ""}
+                        </td>
+                        <td className="py-1.5 px-1.5 text-center">
+                          {idx === 1 ? trDef.grand : ""}
+                        </td>
+                        <td className="py-1.5 px-1.5 text-center">
+                          {idx === 2 ? trDef.grand : ""}
+                        </td>
+                        <td className="py-1.5 px-1.5 text-center">
+                          {idx === 3 ? trDef.grand : ""}
+                        </td>
+                        <td className="py-1.5 px-2 text-center text-[#F8FAFC]">
+                          {idx === 0
+                            ? combinedReport.summary?.overallAttendanceRate
+                            : ""}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                         </td>
                       </tr>
                     ))}
@@ -1213,12 +2321,26 @@ export const MonitorReportsView: React.FC = () => {
               <div>
                 <h3 className="text-sm font-bold text-[#F8FAFC] flex items-center gap-2">
                   <Sliders className="w-4 h-4 text-[#3B82F6]" />
+<<<<<<< HEAD
                   <span>{tr('Subject Attendance Report Configuration', 'ការកំណត់របាយការណ៍វត្តមានតាមមុខវិជ្ជា')}</span>
                 </h3>
                 <p className="text-xs text-[#94A3B8] mt-0.5">
                   {tr(
                     'Export attendance data separately for ONE subject at a time with Khmer Unicode support',
                     'នាំចេញទិន្នន័យវត្តមានដាច់ដោយឡែកសម្រាប់មុខវិជ្ជាមួយក្នុងពេលតែមួយ ដោយគាំទ្រអក្សរខ្មែរ Unicode'
+=======
+                  <span>
+                    {tr(
+                      "Subject Attendance Report Configuration",
+                      "ការកំណត់របាយការណ៍វត្តមានតាមមុខវិជ្ជា",
+                    )}
+                  </span>
+                </h3>
+                <p className="text-xs text-[#94A3B8] mt-0.5">
+                  {tr(
+                    "Export attendance data separately for ONE subject at a time with Khmer Unicode support",
+                    "នាំចេញទិន្នន័យវត្តមានដាច់ដោយឡែកសម្រាប់មុខវិជ្ជាមួយក្នុងពេលតែមួយ ដោយគាំទ្រអក្សរខ្មែរ Unicode",
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   )}
                 </p>
               </div>
@@ -1227,47 +2349,107 @@ export const MonitorReportsView: React.FC = () => {
               <div className="flex items-center flex-wrap gap-2.5">
                 <button
                   type="button"
+<<<<<<< HEAD
                   onClick={() => handleExportStudentReport('excel')}
                   disabled={!selectedSubject || isExporting !== null}
                   className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#00C896] hover:bg-[#00b085] disabled:opacity-40 disabled:cursor-not-allowed text-[#07090D] text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer"
                   title={!selectedSubject ? tr('Select a subject first', 'សូមជ្រើសរើសមុខវិជ្ជាជាមុនសិន') : tr('Export Excel workbook', 'នាំចេញឯកសារ Excel')}
                 >
                   {isExporting === 'excel' ? (
+=======
+                  onClick={() => handleExportStudentReport("excel")}
+                  disabled={!selectedSubject || isExporting !== null}
+                  className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#00C896] hover:bg-[#00b085] disabled:opacity-40 disabled:cursor-not-allowed text-[#07090D] text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer"
+                  title={
+                    !selectedSubject
+                      ? tr(
+                          "Select a subject first",
+                          "សូមជ្រើសរើសមុខវិជ្ជាជាមុនសិន",
+                        )
+                      : tr("Export Excel workbook", "នាំចេញឯកសារ Excel")
+                  }
+                >
+                  {isExporting === "excel" ? (
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     <Loader2 className="w-4 h-4 animate-spin" />
                   ) : (
                     <FileSpreadsheet className="w-4 h-4" />
                   )}
+<<<<<<< HEAD
                   <span>{tr('Export Excel', 'នាំចេញ Excel')}</span>
+=======
+                  <span>{tr("Export Excel", "នាំចេញ Excel")}</span>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                 </button>
 
                 <button
                   type="button"
+<<<<<<< HEAD
                   onClick={() => handleExportStudentReport('pdf')}
                   disabled={!selectedSubject || isExporting !== null}
                   className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#3B82F6] hover:bg-blue-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer"
                   title={!selectedSubject ? tr('Select a subject first', 'សូមជ្រើសរើសមុខវិជ្ជាជាមុនសិន') : tr('Export PDF document', 'នាំចេញឯកសារ PDF')}
                 >
                   {isExporting === 'pdf' ? (
+=======
+                  onClick={() => handleExportStudentReport("pdf")}
+                  disabled={!selectedSubject || isExporting !== null}
+                  className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#3B82F6] hover:bg-blue-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer"
+                  title={
+                    !selectedSubject
+                      ? tr(
+                          "Select a subject first",
+                          "សូមជ្រើសរើសមុខវិជ្ជាជាមុនសិន",
+                        )
+                      : tr("Export PDF document", "នាំចេញឯកសារ PDF")
+                  }
+                >
+                  {isExporting === "pdf" ? (
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     <Loader2 className="w-4 h-4 animate-spin" />
                   ) : (
                     <FileText className="w-4 h-4" />
                   )}
+<<<<<<< HEAD
                   <span>{tr('Export PDF', 'នាំចេញ PDF')}</span>
+=======
+                  <span>{tr("Export PDF", "នាំចេញ PDF")}</span>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                 </button>
 
                 <button
                   type="button"
+<<<<<<< HEAD
                   onClick={() => handleExportStudentReport('csv')}
                   disabled={!selectedSubject || isExporting !== null}
                   className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#1E293B] hover:bg-[#263247] disabled:opacity-40 disabled:cursor-not-allowed text-[#F8FAFC] border border-[#263247] text-xs font-semibold rounded-lg shadow-sm transition-colors cursor-pointer"
                   title={!selectedSubject ? tr('Select a subject first', 'សូមជ្រើសរើសមុខវិជ្ជាជាមុនសិន') : tr('Export CSV document', 'នាំចេញឯកសារ CSV')}
                 >
                   {isExporting === 'csv' ? (
+=======
+                  onClick={() => handleExportStudentReport("csv")}
+                  disabled={!selectedSubject || isExporting !== null}
+                  className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#1E293B] hover:bg-[#263247] disabled:opacity-40 disabled:cursor-not-allowed text-[#F8FAFC] border border-[#263247] text-xs font-semibold rounded-lg shadow-sm transition-colors cursor-pointer"
+                  title={
+                    !selectedSubject
+                      ? tr(
+                          "Select a subject first",
+                          "សូមជ្រើសរើសមុខវិជ្ជាជាមុនសិន",
+                        )
+                      : tr("Export CSV document", "នាំចេញឯកសារ CSV")
+                  }
+                >
+                  {isExporting === "csv" ? (
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     <Loader2 className="w-4 h-4 animate-spin" />
                   ) : (
                     <Download className="w-4 h-4 text-[#94A3B8]" />
                   )}
+<<<<<<< HEAD
                   <span>{tr('Export CSV', 'នាំចេញ CSV')}</span>
+=======
+                  <span>{tr("Export CSV", "នាំចេញ CSV")}</span>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                 </button>
               </div>
             </div>
@@ -1277,15 +2459,30 @@ export const MonitorReportsView: React.FC = () => {
               {/* 1. Academic Year */}
               <div>
                 <label className="block text-xs font-semibold text-[#94A3B8] mb-1">
+<<<<<<< HEAD
                   {tr('Academic Year', 'ឆ្នាំសិក្សា')}
+=======
+                  {tr("Academic Year", "ឆ្នាំសិក្សា")}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                 </label>
                 <select
                   value={reportAcademicYear}
                   onChange={(e) => setReportAcademicYear(e.target.value)}
                   className="w-full text-xs p-2.5 border border-[#263247] rounded-lg bg-[#1E293B] text-[#F8FAFC] focus:ring-1 focus:ring-[#3B82F6] cursor-pointer"
                 >
+<<<<<<< HEAD
                   <option value="">{tr('All Academic Years', 'ឆ្នាំសិក្សាទាំងអស់')}</option>
                   {Array.from(new Set(semesters.map((s) => s.academicYear).filter(Boolean))).map((yr) => (
+=======
+                  <option value="">
+                    {tr("All Academic Years", "ឆ្នាំសិក្សាទាំងអស់")}
+                  </option>
+                  {Array.from(
+                    new Set(
+                      semesters.map((s) => s.academicYear).filter(Boolean),
+                    ),
+                  ).map((yr) => (
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     <option key={yr} value={yr}>
                       {yr}
                     </option>
@@ -1296,19 +2493,36 @@ export const MonitorReportsView: React.FC = () => {
               {/* 2. Semester */}
               <div>
                 <label className="block text-xs font-semibold text-[#94A3B8] mb-1">
+<<<<<<< HEAD
                   {tr('Semester', 'ឆមាស')}
+=======
+                  {tr("Semester", "ឆមាស")}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                 </label>
                 <select
                   value={selectedSemester}
                   onChange={(e) => setSelectedSemester(e.target.value)}
                   className="w-full text-xs p-2.5 border border-[#263247] rounded-lg bg-[#1E293B] text-[#F8FAFC] focus:ring-1 focus:ring-[#3B82F6] cursor-pointer"
                 >
+<<<<<<< HEAD
                   <option value="">{tr('All Semesters', 'ឆមាសទាំងអស់')}</option>
                   {semesters
                     .filter((s) => !reportAcademicYear || s.academicYear === reportAcademicYear)
                     .map((s) => (
                       <option key={s.id} value={s.id}>
                         {s.name} {s.isActive ? tr('(Active)', '(សកម្ម)') : ''}
+=======
+                  <option value="">{tr("All Semesters", "ឆមាសទាំងអស់")}</option>
+                  {semesters
+                    .filter(
+                      (s) =>
+                        !reportAcademicYear ||
+                        s.academicYear === reportAcademicYear,
+                    )
+                    .map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name} {s.isActive ? tr("(Active)", "(សកម្ម)") : ""}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                       </option>
                     ))}
                 </select>
@@ -1317,9 +2531,15 @@ export const MonitorReportsView: React.FC = () => {
               {/* 3. Subject (Required - Single Subject Only) */}
               <div>
                 <label className="block text-xs font-semibold text-[#94A3B8] mb-1 flex items-center justify-between">
+<<<<<<< HEAD
                   <span>{tr('Subject *', 'មុខវិជ្ជា *')}</span>
                   <span className="text-[10px] text-[#38BDF8] font-normal">
                     {tr('One subject only', 'មុខវិជ្ជាតែមួយប៉ុណ្ណោះ')}
+=======
+                  <span>{tr("Subject *", "មុខវិជ្ជា *")}</span>
+                  <span className="text-[10px] text-[#38BDF8] font-normal">
+                    {tr("One subject only", "មុខវិជ្ជាតែមួយប៉ុណ្ណោះ")}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   </span>
                 </label>
                 <select
@@ -1327,9 +2547,23 @@ export const MonitorReportsView: React.FC = () => {
                   onChange={(e) => setSelectedSubject(e.target.value)}
                   className="w-full text-xs p-2.5 border border-[#3B82F6]/50 rounded-lg bg-[#1E293B] text-[#F8FAFC] focus:ring-1 focus:ring-[#3B82F6] cursor-pointer"
                 >
+<<<<<<< HEAD
                   <option value="" disabled>{tr('-- Select a Subject (Required) --', '-- ជ្រើសរើសមុខវិជ្ជា (ចាំបាច់) --')}</option>
                   {subjects
                     .filter((s) => !selectedSemester || s.semesterId === selectedSemester)
+=======
+                  <option value="" disabled>
+                    {tr(
+                      "-- Select a Subject (Required) --",
+                      "-- ជ្រើសរើសមុខវិជ្ជា (ចាំបាច់) --",
+                    )}
+                  </option>
+                  {subjects
+                    .filter(
+                      (s) =>
+                        !selectedSemester || s.semesterId === selectedSemester,
+                    )
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     .map((s) => (
                       <option key={s.id} value={s.id}>
                         {s.code} · {s.name}
@@ -1342,19 +2576,35 @@ export const MonitorReportsView: React.FC = () => {
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="block text-xs font-semibold text-[#94A3B8]">
+<<<<<<< HEAD
                     {tr('Date Range (Optional)', 'ចន្លោះកាលបរិច្ឆេទ (ជាជម្រើស)')}
+=======
+                    {tr(
+                      "Date Range (Optional)",
+                      "ចន្លោះកាលបរិច្ឆេទ (ជាជម្រើស)",
+                    )}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   </label>
                   {(reportStartDate || reportEndDate) && (
                     <button
                       type="button"
                       onClick={() => {
+<<<<<<< HEAD
                         setReportStartDate('');
                         setReportEndDate('');
+=======
+                        setReportStartDate("");
+                        setReportEndDate("");
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                       }}
                       className="text-[10px] text-[#3B82F6] hover:underline flex items-center gap-1 cursor-pointer"
                     >
                       <RotateCcw className="w-2.5 h-2.5" />
+<<<<<<< HEAD
                       <span>{tr('Reset Dates', 'កំណត់កាលបរិច្ឆេទឡើងវិញ')}</span>
+=======
+                      <span>{tr("Reset Dates", "កំណត់កាលបរិច្ឆេទឡើងវិញ")}</span>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     </button>
                   )}
                 </div>
@@ -1363,14 +2613,22 @@ export const MonitorReportsView: React.FC = () => {
                     type="date"
                     value={reportStartDate}
                     onChange={(e) => setReportStartDate(e.target.value)}
+<<<<<<< HEAD
                     placeholder={tr('Start date', 'ថ្ងៃចាប់ផ្តើម')}
+=======
+                    placeholder={tr("Start date", "ថ្ងៃចាប់ផ្តើម")}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     className="w-full text-xs p-2 border border-[#263247] rounded-lg bg-[#1E293B] text-[#F8FAFC] focus:ring-1 focus:ring-[#3B82F6]"
                   />
                   <input
                     type="date"
                     value={reportEndDate}
                     onChange={(e) => setReportEndDate(e.target.value)}
+<<<<<<< HEAD
                     placeholder={tr('End date', 'ថ្ងៃបញ្ចប់')}
+=======
+                    placeholder={tr("End date", "ថ្ងៃបញ្ចប់")}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     className="w-full text-xs p-2 border border-[#263247] rounded-lg bg-[#1E293B] text-[#F8FAFC] focus:ring-1 focus:ring-[#3B82F6]"
                   />
                 </div>
@@ -1381,11 +2639,21 @@ export const MonitorReportsView: React.FC = () => {
           {!selectedSubject ? (
             <div className="bg-[#0D1424] p-8 rounded-xl border border-[#263247] text-center space-y-2">
               <AlertTriangle className="w-8 h-8 text-[#F59E0B] mx-auto" />
+<<<<<<< HEAD
               <h4 className="text-sm font-bold text-[#F8FAFC]">{tr('Please Select a Subject', 'សូមជ្រើសរើសមុខវិជ្ជា')}</h4>
               <p className="text-xs text-[#94A3B8] max-w-md mx-auto">
                 {tr(
                   'Each exported report must contain attendance data for one subject only. Choose a subject from the dropdown above to load records and enable exports.',
                   'របាយការណ៍នីមួយៗដែលនាំចេញត្រូវតែមានទិន្នន័យវត្តមានសម្រាប់មុខវិជ្ជាតែមួយប៉ុណ្ណោះ។ សូមជ្រើសរើសមុខវិជ្ជាពីបញ្ជីខាងលើដើម្បីផ្ទុកទិន្នន័យ និងបើកការនាំចេញ។'
+=======
+              <h4 className="text-sm font-bold text-[#F8FAFC]">
+                {tr("Please Select a Subject", "សូមជ្រើសរើសមុខវិជ្ជា")}
+              </h4>
+              <p className="text-xs text-[#94A3B8] max-w-md mx-auto">
+                {tr(
+                  "Each exported report must contain attendance data for one subject only. Choose a subject from the dropdown above to load records and enable exports.",
+                  "របាយការណ៍នីមួយៗដែលនាំចេញត្រូវតែមានទិន្នន័យវត្តមានសម្រាប់មុខវិជ្ជាតែមួយប៉ុណ្ណោះ។ សូមជ្រើសរើសមុខវិជ្ជាពីបញ្ជីខាងលើដើម្បីផ្ទុកទិន្នន័យ និងបើកការនាំចេញ។",
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                 )}
               </p>
             </div>
@@ -1396,66 +2664,142 @@ export const MonitorReportsView: React.FC = () => {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#263247]">
                   <div>
                     <h2 className="text-base font-bold text-[#F8FAFC] tracking-tight">
+<<<<<<< HEAD
                       {tr('Student Attendance Report', 'របាយការណ៍វត្តមាននិស្សិត')}
+=======
+                      {tr(
+                        "Student Attendance Report",
+                        "របាយការណ៍វត្តមាននិស្សិត",
+                      )}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     </h2>
                     <p className="text-xs text-[#38BDF8] font-medium mt-0.5">
                       {studentReport?.subjectName
                         ? `${studentReport.subjectName} (${studentReport.subjectCode})`
+<<<<<<< HEAD
                         : tr('Loading subject...', 'កំពុងផ្ទុកមុខវិជ្ជា...')}
+=======
+                        : tr("Loading subject...", "កំពុងផ្ទុកមុខវិជ្ជា...")}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     </p>
                   </div>
 
                   {/* Status Code Legend */}
                   <div className="flex items-center flex-wrap gap-3 text-xs bg-[#1E293B] px-3 py-1.5 rounded-lg border border-[#263247]">
+<<<<<<< HEAD
                     <span className="text-[#94A3B8] font-semibold text-[11px]">{tr('Legend:', 'សម្គាល់៖')}</span>
                     <span className="text-[#00C896] font-mono font-bold">Pr = {tr('Present', 'វត្តមាន')}</span>
                     <span className="text-[#3B82F6] font-mono font-bold">P = {tr('Permission', 'សុំច្បាប់')}</span>
                     <span className="text-[#F59E0B] font-mono font-bold">E = {tr('Excused', 'លើកលែង')}</span>
                     <span className="text-rose-400 font-mono font-bold">A = {tr('Absent', 'អវត្តមាន')}</span>
+=======
+                    <span className="text-[#94A3B8] font-semibold text-[11px]">
+                      {tr("Legend:", "សម្គាល់៖")}
+                    </span>
+                    <span className="text-[#00C896] font-mono font-bold">
+                      Pr = {tr("Present", "វត្តមាន")}
+                    </span>
+                    <span className="text-[#3B82F6] font-mono font-bold">
+                      P = {tr("Permission", "សុំច្បាប់")}
+                    </span>
+                    <span className="text-[#F59E0B] font-mono font-bold">
+                      E = {tr("Excused", "លើកលែង")}
+                    </span>
+                    <span className="text-rose-400 font-mono font-bold">
+                      A = {tr("Absent", "អវត្តមាន")}
+                    </span>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   </div>
                 </div>
 
                 {/* Metadata Summary Attributes */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-4">
                   <div className="bg-[#1E293B]/70 p-3 rounded-lg border border-[#263247]">
+<<<<<<< HEAD
                     <div className="text-[10px] uppercase font-bold text-[#94A3B8]">{tr('Academic Year', 'ឆ្នាំសិក្សា')}</div>
                     <div className="text-xs font-semibold text-[#F8FAFC] mt-0.5 truncate font-mono">
                       {studentReport?.academicYear || tr('All Academic Years', 'ឆ្នាំសិក្សាទាំងអស់')}
+=======
+                    <div className="text-[10px] uppercase font-bold text-[#94A3B8]">
+                      {tr("Academic Year", "ឆ្នាំសិក្សា")}
+                    </div>
+                    <div className="text-xs font-semibold text-[#F8FAFC] mt-0.5 truncate font-mono">
+                      {studentReport?.academicYear ||
+                        tr("All Academic Years", "ឆ្នាំសិក្សាទាំងអស់")}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     </div>
                   </div>
 
                   <div className="bg-[#1E293B]/70 p-3 rounded-lg border border-[#263247]">
+<<<<<<< HEAD
                     <div className="text-[10px] uppercase font-bold text-[#94A3B8]">{tr('Semester', 'ឆមាស')}</div>
                     <div className="text-xs font-semibold text-[#F8FAFC] mt-0.5 truncate">
                       {studentReport?.semester || tr('All Semesters', 'ឆមាសទាំងអស់')}
+=======
+                    <div className="text-[10px] uppercase font-bold text-[#94A3B8]">
+                      {tr("Semester", "ឆមាស")}
+                    </div>
+                    <div className="text-xs font-semibold text-[#F8FAFC] mt-0.5 truncate">
+                      {studentReport?.semester ||
+                        tr("All Semesters", "ឆមាសទាំងអស់")}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     </div>
                   </div>
 
                   <div className="bg-[#1E293B]/70 p-3 rounded-lg border border-[#263247]">
+<<<<<<< HEAD
                     <div className="text-[10px] uppercase font-bold text-[#94A3B8]">{tr('Subject Code', 'កូដមុខវិជ្ជា')}</div>
                     <div className="text-xs font-mono font-bold text-[#38BDF8] mt-0.5 truncate">
                       {studentReport?.subjectCode || tr('N/A', 'មិនមាន')}
+=======
+                    <div className="text-[10px] uppercase font-bold text-[#94A3B8]">
+                      {tr("Subject Code", "កូដមុខវិជ្ជា")}
+                    </div>
+                    <div className="text-xs font-mono font-bold text-[#38BDF8] mt-0.5 truncate">
+                      {studentReport?.subjectCode || tr("N/A", "មិនមាន")}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     </div>
                   </div>
 
                   <div className="bg-[#1E293B]/70 p-3 rounded-lg border border-[#263247]">
+<<<<<<< HEAD
                     <div className="text-[10px] uppercase font-bold text-[#94A3B8]">{tr('Enrolled Students', 'និស្សិតបានចុះឈ្មោះ')}</div>
+=======
+                    <div className="text-[10px] uppercase font-bold text-[#94A3B8]">
+                      {tr("Enrolled Students", "និស្សិតបានចុះឈ្មោះ")}
+                    </div>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     <div className="text-xs font-bold text-[#3B82F6] mt-0.5 font-mono">
                       {studentReport?.totalEnrolledStudents ?? 0}
                     </div>
                   </div>
 
                   <div className="bg-[#1E293B]/70 p-3 rounded-lg border border-[#263247]">
+<<<<<<< HEAD
                     <div className="text-[10px] uppercase font-bold text-[#94A3B8]">{tr('Finalized Sessions', 'សម័យប្រជុំបានបញ្ចប់')}</div>
+=======
+                    <div className="text-[10px] uppercase font-bold text-[#94A3B8]">
+                      {tr("Finalized Sessions", "សម័យប្រជុំបានបញ្ចប់")}
+                    </div>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     <div className="text-xs font-mono font-bold text-[#F8FAFC] mt-0.5">
                       {studentReport?.totalFinalizedSessions ?? 0}
                     </div>
                   </div>
 
                   <div className="bg-[#1E293B]/70 p-3 rounded-lg border border-[#263247]">
+<<<<<<< HEAD
                     <div className="text-[10px] uppercase font-bold text-[#94A3B8]">{tr('Report Date', 'កាលបរិច្ឆេទរបាយការណ៍')}</div>
                     <div className="text-xs font-mono text-[#F8FAFC] mt-0.5 truncate">
                       {studentReport?.generatedAt || new Date().toLocaleString()}
+=======
+                    <div className="text-[10px] uppercase font-bold text-[#94A3B8]">
+                      {tr("Report Date", "កាលបរិច្ឆេទរបាយការណ៍")}
+                    </div>
+                    <div className="text-xs font-mono text-[#F8FAFC] mt-0.5 truncate">
+                      {studentReport?.generatedAt ||
+                        new Date().toLocaleString()}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     </div>
                   </div>
                 </div>
@@ -1464,52 +2808,114 @@ export const MonitorReportsView: React.FC = () => {
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-3">
                   <div className="bg-[#00C896]/10 border border-[#00C896]/30 p-3 rounded-lg flex items-center justify-between">
                     <div>
+<<<<<<< HEAD
                       <div className="text-[10px] uppercase font-bold text-[#00C896]">{tr('Grand Total Pr', 'សរុបរួម Pr')}</div>
+=======
+                      <div className="text-[10px] uppercase font-bold text-[#00C896]">
+                        {tr("Grand Total Pr", "សរុបរួម Pr")}
+                      </div>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                       <div className="text-xl font-bold font-mono text-[#00C896]">
                         {studentReport?.summary?.grandTotalPr ?? 0}
                       </div>
                     </div>
+<<<<<<< HEAD
                     <span className="text-xs font-bold bg-[#00C896]/20 text-[#00C896] px-2 py-0.5 rounded">Pr</span>
+=======
+                    <span className="text-xs font-bold bg-[#00C896]/20 text-[#00C896] px-2 py-0.5 rounded">
+                      Pr
+                    </span>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   </div>
 
                   <div className="bg-[#3B82F6]/10 border border-[#3B82F6]/30 p-3 rounded-lg flex items-center justify-between">
                     <div>
+<<<<<<< HEAD
                       <div className="text-[10px] uppercase font-bold text-[#3B82F6]">{tr('Grand Total P', 'សរុបរួម P')}</div>
+=======
+                      <div className="text-[10px] uppercase font-bold text-[#3B82F6]">
+                        {tr("Grand Total P", "សរុបរួម P")}
+                      </div>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                       <div className="text-xl font-bold font-mono text-[#3B82F6]">
                         {studentReport?.summary?.grandTotalP ?? 0}
                       </div>
                     </div>
+<<<<<<< HEAD
                     <span className="text-xs font-bold bg-[#3B82F6]/20 text-[#3B82F6] px-2 py-0.5 rounded">P</span>
+=======
+                    <span className="text-xs font-bold bg-[#3B82F6]/20 text-[#3B82F6] px-2 py-0.5 rounded">
+                      P
+                    </span>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   </div>
 
                   <div className="bg-[#F59E0B]/10 border border-[#F59E0B]/30 p-3 rounded-lg flex items-center justify-between">
                     <div>
+<<<<<<< HEAD
                       <div className="text-[10px] uppercase font-bold text-[#F59E0B]">{tr('Grand Total E', 'សរុបរួម E')}</div>
+=======
+                      <div className="text-[10px] uppercase font-bold text-[#F59E0B]">
+                        {tr("Grand Total E", "សរុបរួម E")}
+                      </div>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                       <div className="text-xl font-bold font-mono text-[#F59E0B]">
                         {studentReport?.summary?.grandTotalE ?? 0}
                       </div>
                     </div>
+<<<<<<< HEAD
                     <span className="text-xs font-bold bg-[#F59E0B]/20 text-[#F59E0B] px-2 py-0.5 rounded">E</span>
+=======
+                    <span className="text-xs font-bold bg-[#F59E0B]/20 text-[#F59E0B] px-2 py-0.5 rounded">
+                      E
+                    </span>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   </div>
 
                   <div className="bg-rose-500/10 border border-rose-500/30 p-3 rounded-lg flex items-center justify-between">
                     <div>
+<<<<<<< HEAD
                       <div className="text-[10px] uppercase font-bold text-rose-400">{tr('Grand Total A', 'សរុបរួម A')}</div>
+=======
+                      <div className="text-[10px] uppercase font-bold text-rose-400">
+                        {tr("Grand Total A", "សរុបរួម A")}
+                      </div>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                       <div className="text-xl font-bold font-mono text-rose-400">
                         {studentReport?.summary?.grandTotalA ?? 0}
                       </div>
                     </div>
+<<<<<<< HEAD
                     <span className="text-xs font-bold bg-rose-500/20 text-rose-400 px-2 py-0.5 rounded">A</span>
+=======
+                    <span className="text-xs font-bold bg-rose-500/20 text-rose-400 px-2 py-0.5 rounded">
+                      A
+                    </span>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   </div>
 
                   <div className="bg-[#38BDF8]/10 border border-[#38BDF8]/30 p-3 rounded-lg flex items-center justify-between col-span-2 sm:col-span-1">
                     <div>
+<<<<<<< HEAD
                       <div className="text-[10px] uppercase font-bold text-[#38BDF8]">{tr('Overall Rate', 'អត្រារួម')}</div>
                       <div className="text-xl font-bold font-mono text-[#38BDF8]">
                         {studentReport?.overallAttendanceRate || tr('N/A', 'មិនមាន')}
                       </div>
                     </div>
                     <span className="text-xs font-bold bg-[#38BDF8]/20 text-[#38BDF8] px-2 py-0.5 rounded">%</span>
+=======
+                      <div className="text-[10px] uppercase font-bold text-[#38BDF8]">
+                        {tr("Overall Rate", "អត្រារួម")}
+                      </div>
+                      <div className="text-xl font-bold font-mono text-[#38BDF8]">
+                        {studentReport?.overallAttendanceRate ||
+                          tr("N/A", "មិនមាន")}
+                      </div>
+                    </div>
+                    <span className="text-xs font-bold bg-[#38BDF8]/20 text-[#38BDF8] px-2 py-0.5 rounded">
+                      %
+                    </span>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   </div>
                 </div>
               </div>
@@ -1518,10 +2924,23 @@ export const MonitorReportsView: React.FC = () => {
               <div className="bg-[#0D1424] rounded-xl border border-[#263247] overflow-hidden shadow-lg">
                 <div className="p-4 border-b border-[#263247] flex items-center justify-between">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-[#F8FAFC]">
+<<<<<<< HEAD
                     {studentReport?.subjectName || tr('Subject', 'មុខវិជ្ជា')} · {tr('Attendance Table', 'តារាងវត្តមាន')} ({studentReport?.rows?.length ?? 0} {tr('Students', 'និស្សិត')})
                   </h4>
                   <div className="text-xs text-[#94A3B8]">
                     {tr('Formula: (Pr / Total Eligible Sessions) × 100', 'រូបមន្ត៖ (Pr / សម័យប្រជុំសរុបដែលមានសិទ្ធិ) × 100')}
+=======
+                    {studentReport?.subjectName || tr("Subject", "មុខវិជ្ជា")} ·{" "}
+                    {tr("Attendance Table", "តារាងវត្តមាន")} (
+                    {studentReport?.rows?.length ?? 0}{" "}
+                    {tr("Students", "និស្សិត")})
+                  </h4>
+                  <div className="text-xs text-[#94A3B8]">
+                    {tr(
+                      "Formula: (Pr / Total Eligible Sessions) × 100",
+                      "រូបមន្ត៖ (Pr / សម័យប្រជុំសរុបដែលមានសិទ្ធិ) × 100",
+                    )}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   </div>
                 </div>
 
@@ -1529,6 +2948,7 @@ export const MonitorReportsView: React.FC = () => {
                   <table className="w-full text-xs text-left">
                     <thead className="bg-[#07090D] border-b border-[#263247] font-semibold text-[#94A3B8]">
                       <tr>
+<<<<<<< HEAD
                         <th className="py-3 px-3 text-center w-12">{tr('No.', 'ល.រ')}</th>
                         <th className="py-3 px-4">{tr('Name in Khmer', 'គោត្តនាម និងនាម (ខ្មែរ)')}</th>
                         <th className="py-3 px-4">{tr('Name in English', 'ឈ្មោះជាអក្សរឡាតាំង')}</th>
@@ -1539,27 +2959,82 @@ export const MonitorReportsView: React.FC = () => {
                         <th className="py-3 px-3 text-center font-bold text-[#F59E0B]">E</th>
                         <th className="py-3 px-3 text-center font-bold text-rose-400">A</th>
                         <th className="py-3 px-4 text-center font-bold text-[#38BDF8]">{tr('Attendance Rate (%)', 'អត្រាវត្តមាន (%)')}</th>
+=======
+                        <th className="py-3 px-3 text-center w-12">
+                          {tr("No.", "ល.រ")}
+                        </th>
+                        <th className="py-3 px-4">
+                          {tr("Name in Khmer", "គោត្តនាម និងនាម (ខ្មែរ)")}
+                        </th>
+                        <th className="py-3 px-4">
+                          {tr("Name in English", "ឈ្មោះជាអក្សរឡាតាំង")}
+                        </th>
+                        <th className="py-3 px-3">{tr("ID", "លេខសម្គាល់")}</th>
+                        <th className="py-3 px-3 text-center">
+                          {tr("Gender", "ភេទ")}
+                        </th>
+                        <th className="py-3 px-3 text-center font-bold text-[#00C896]">
+                          Pr
+                        </th>
+                        <th className="py-3 px-3 text-center font-bold text-[#3B82F6]">
+                          P
+                        </th>
+                        <th className="py-3 px-3 text-center font-bold text-[#F59E0B]">
+                          E
+                        </th>
+                        <th className="py-3 px-3 text-center font-bold text-rose-400">
+                          A
+                        </th>
+                        <th className="py-3 px-4 text-center font-bold text-[#38BDF8]">
+                          {tr("Attendance Rate (%)", "អត្រាវត្តមាន (%)")}
+                        </th>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#263247]">
                       {isLoadingReport ? (
                         <tr>
+<<<<<<< HEAD
                           <td colSpan={10} className="py-12 text-center text-[#94A3B8]">
                             <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2 text-[#3B82F6]" />
                             <span>{tr('Compiling subject attendance report...', 'កំពុងរៀបចំរបាយការណ៍វត្តមានមុខវិជ្ជា...')}</span>
+=======
+                          <td
+                            colSpan={10}
+                            className="py-12 text-center text-[#94A3B8]"
+                          >
+                            <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2 text-[#3B82F6]" />
+                            <span>
+                              {tr(
+                                "Compiling subject attendance report...",
+                                "កំពុងរៀបចំរបាយការណ៍វត្តមានមុខវិជ្ជា...",
+                              )}
+                            </span>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                           </td>
                         </tr>
                       ) : !studentReport?.rows?.length ? (
                         <tr>
+<<<<<<< HEAD
                           <td colSpan={10} className="py-12 text-center text-[#94A3B8]">
                             {tr(
                               'No student attendance records or enrollments found for this subject.',
                               'មិនមានកំណត់ត្រាវត្តមាន ឬការចុះឈ្មោះនិស្សិតសម្រាប់មុខវិជ្ជានេះទេ។'
+=======
+                          <td
+                            colSpan={10}
+                            className="py-12 text-center text-[#94A3B8]"
+                          >
+                            {tr(
+                              "No student attendance records or enrollments found for this subject.",
+                              "មិនមានកំណត់ត្រាវត្តមាន ឬការចុះឈ្មោះនិស្សិតសម្រាប់មុខវិជ្ជានេះទេ។",
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                             )}
                           </td>
                         </tr>
                       ) : (
                         studentReport.rows.map((row: any, idx: number) => (
+<<<<<<< HEAD
                           <tr key={`${row.studentId || row.no || 'row'}-${idx}`} className="hover:bg-[#1E293B]/60 transition-colors">
                             <td className="py-2.5 px-3 text-center font-mono text-[#94A3B8]">{row.no}</td>
                             <td className="py-2.5 px-4 font-medium text-[#F8FAFC]">
@@ -1568,6 +3043,29 @@ export const MonitorReportsView: React.FC = () => {
                             <td className="py-2.5 px-4 font-semibold text-[#F8FAFC]">{row.nameEnglish}</td>
                             <td className="py-2.5 px-3 font-mono text-[#3B82F6] font-semibold">{row.studentId}</td>
                             <td className="py-2.5 px-3 text-center font-mono text-[#F8FAFC]">{row.gender}</td>
+=======
+                          <tr
+                            key={`${row.studentId || row.no || "row"}-${idx}`}
+                            className="hover:bg-[#1E293B]/60 transition-colors"
+                          >
+                            <td className="py-2.5 px-3 text-center font-mono text-[#94A3B8]">
+                              {row.no}
+                            </td>
+                            <td className="py-2.5 px-4 font-medium text-[#F8FAFC]">
+                              {row.nameKhmer || (
+                                <span className="text-[#64748B] italic">-</span>
+                              )}
+                            </td>
+                            <td className="py-2.5 px-4 font-semibold text-[#F8FAFC]">
+                              {row.nameEnglish}
+                            </td>
+                            <td className="py-2.5 px-3 font-mono text-[#3B82F6] font-semibold">
+                              {row.studentId}
+                            </td>
+                            <td className="py-2.5 px-3 text-center font-mono text-[#F8FAFC]">
+                              {row.gender}
+                            </td>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                             <td className="py-2.5 px-3 text-center font-mono font-bold text-[#00C896] bg-[#00C896]/5">
                               {row.pr}
                             </td>
@@ -1585,16 +3083,29 @@ export const MonitorReportsView: React.FC = () => {
                                 <span
                                   className={
                                     row.attendanceRate >= 80
+<<<<<<< HEAD
                                       ? 'text-[#00C896]'
                                       : row.attendanceRate >= 60
                                       ? 'text-[#F59E0B]'
                                       : 'text-rose-400'
+=======
+                                      ? "text-[#00C896]"
+                                      : row.attendanceRate >= 60
+                                        ? "text-[#F59E0B]"
+                                        : "text-rose-400"
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                                   }
                                 >
                                   {row.attendanceRateFormatted}
                                 </span>
                               ) : (
+<<<<<<< HEAD
                                 <span className="text-[#64748B] italic">{tr('N/A', 'មិនមាន')}</span>
+=======
+                                <span className="text-[#64748B] italic">
+                                  {tr("N/A", "មិនមាន")}
+                                </span>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                               )}
                             </td>
                           </tr>
@@ -1602,6 +3113,7 @@ export const MonitorReportsView: React.FC = () => {
                       )}
                     </tbody>
                     {/* Grand Total Row at the Bottom */}
+<<<<<<< HEAD
                     {studentReport && studentReport.rows && studentReport.rows.length > 0 && (
                       <tfoot className="bg-[#07090D] border-t-2 border-[#3B82F6] font-bold">
                         <tr>
@@ -1626,6 +3138,37 @@ export const MonitorReportsView: React.FC = () => {
                         </tr>
                       </tfoot>
                     )}
+=======
+                    {studentReport &&
+                      studentReport.rows &&
+                      studentReport.rows.length > 0 && (
+                        <tfoot className="bg-[#07090D] border-t-2 border-[#3B82F6] font-bold">
+                          <tr>
+                            <td
+                              colSpan={5}
+                              className="py-3 px-4 text-right text-xs uppercase tracking-wider text-[#F8FAFC]"
+                            >
+                              {tr("GRAND TOTAL", "សរុបរួម")}
+                            </td>
+                            <td className="py-3 px-3 text-center font-mono text-sm text-[#00C896] bg-[#00C896]/10">
+                              {studentReport.summary.grandTotalPr}
+                            </td>
+                            <td className="py-3 px-3 text-center font-mono text-sm text-[#3B82F6] bg-[#3B82F6]/10">
+                              {studentReport.summary.grandTotalP}
+                            </td>
+                            <td className="py-3 px-3 text-center font-mono text-sm text-[#F59E0B] bg-[#F59E0B]/10">
+                              {studentReport.summary.grandTotalE}
+                            </td>
+                            <td className="py-3 px-3 text-center font-mono text-sm text-rose-400 bg-rose-500/10">
+                              {studentReport.summary.grandTotalA}
+                            </td>
+                            <td className="py-3 px-4 text-center font-mono text-sm text-[#38BDF8] bg-[#38BDF8]/10">
+                              {studentReport.overallAttendanceRate}
+                            </td>
+                          </tr>
+                        </tfoot>
+                      )}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   </table>
                 </div>
               </div>
@@ -1639,8 +3182,22 @@ export const MonitorReportsView: React.FC = () => {
               onClick={() => setShowMatrixPreview(!showMatrixPreview)}
               className="w-full flex items-center justify-between text-xs font-semibold text-[#94A3B8] hover:text-[#F8FAFC] cursor-pointer"
             >
+<<<<<<< HEAD
               <span>{tr('Additional Export Modes (Single Session / Full Matrix Register)', 'របៀបនាំចេញបន្ថែម (សម័យប្រជុំតែមួយ / បញ្ជីម៉ាទ្រីសពេញលេញ)')}</span>
               <span>{showMatrixPreview ? tr('▲ Hide', '▲ លាក់') : tr('▼ Show Options', '▼ បង្ហាញជម្រើស')}</span>
+=======
+              <span>
+                {tr(
+                  "Additional Export Modes (Single Session / Full Matrix Register)",
+                  "របៀបនាំចេញបន្ថែម (សម័យប្រជុំតែមួយ / បញ្ជីម៉ាទ្រីសពេញលេញ)",
+                )}
+              </span>
+              <span>
+                {showMatrixPreview
+                  ? tr("▲ Hide", "▲ លាក់")
+                  : tr("▼ Show Options", "▼ បង្ហាញជម្រើស")}
+              </span>
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
             </button>
 
             {showMatrixPreview && (
@@ -1648,13 +3205,18 @@ export const MonitorReportsView: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
                     <label className="block text-xs font-semibold text-[#94A3B8] mb-1">
+<<<<<<< HEAD
                       {tr('Legacy Report Scope', 'វិសាលភាពរបាយការណ៍ចាស់')}
+=======
+                      {tr("Legacy Report Scope", "វិសាលភាពរបាយការណ៍ចាស់")}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                     </label>
                     <select
                       value={exportType}
                       onChange={(e) => setExportType(e.target.value as any)}
                       className="w-full text-xs p-2 border border-[#263247] rounded-lg bg-[#1E293B] text-[#F8FAFC]"
                     >
+<<<<<<< HEAD
                       <option value="semester">{tr('Entire Semester Register (Matrix + Summary)', 'បញ្ជីឆមាសទាំងមូល (ម៉ាទ្រីស + សង្ខេប)')}</option>
                       <option value="subject">{tr('Subject Specific Register', 'បញ្ជីតាមមុខវិជ្ជាជាក់លាក់')}</option>
                       <option value="session">{tr('Individual Daily Lecture Session', 'សម័យប្រជុំបង្រៀនប្រចាំថ្ងៃនីមួយៗ')}</option>
@@ -1666,6 +3228,39 @@ export const MonitorReportsView: React.FC = () => {
                     <div>
                       <label className="block text-xs font-semibold text-[#94A3B8] mb-1">
                         {tr('Select Session', 'ជ្រើសរើសសម័យប្រជុំ')}
+=======
+                      <option value="semester">
+                        {tr(
+                          "Entire Semester Register (Matrix + Summary)",
+                          "បញ្ជីឆមាសទាំងមូល (ម៉ាទ្រីស + សង្ខេប)",
+                        )}
+                      </option>
+                      <option value="subject">
+                        {tr(
+                          "Subject Specific Register",
+                          "បញ្ជីតាមមុខវិជ្ជាជាក់លាក់",
+                        )}
+                      </option>
+                      <option value="session">
+                        {tr(
+                          "Individual Daily Lecture Session",
+                          "សម័យប្រជុំបង្រៀនប្រចាំថ្ងៃនីមួយៗ",
+                        )}
+                      </option>
+                      <option value="monthly">
+                        {tr(
+                          "Monthly Academic Summary",
+                          "សង្ខេបការសិក្សាប្រចាំខែ",
+                        )}
+                      </option>
+                    </select>
+                  </div>
+
+                  {exportType === "session" && (
+                    <div>
+                      <label className="block text-xs font-semibold text-[#94A3B8] mb-1">
+                        {tr("Select Session", "ជ្រើសរើសសម័យប្រជុំ")}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                       </label>
                       <select
                         value={exportSessionId}
@@ -1674,17 +3269,29 @@ export const MonitorReportsView: React.FC = () => {
                       >
                         {allSessions.map((s) => (
                           <option key={s.id} value={s.id}>
+<<<<<<< HEAD
                             {s.sessionDate} · {s.subjectCode} ({s.topic.slice(0, 20)})
+=======
+                            {s.sessionDate} · {s.subjectCode} (
+                            {s.topic.slice(0, 20)})
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                           </option>
                         ))}
                       </select>
                     </div>
                   )}
 
+<<<<<<< HEAD
                   {exportType === 'monthly' && (
                     <div>
                       <label className="block text-xs font-semibold text-[#94A3B8] mb-1">
                         {tr('Select Month', 'ជ្រើសរើសខែ')}
+=======
+                  {exportType === "monthly" && (
+                    <div>
+                      <label className="block text-xs font-semibold text-[#94A3B8] mb-1">
+                        {tr("Select Month", "ជ្រើសរើសខែ")}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                       </label>
                       <input
                         type="month"
@@ -1702,21 +3309,33 @@ export const MonitorReportsView: React.FC = () => {
                     onClick={handleDownloadExcel}
                     className="px-3 py-1.5 bg-[#00C896] text-[#07090D] text-xs font-bold rounded-lg cursor-pointer"
                   >
+<<<<<<< HEAD
                     {tr('Legacy Matrix Excel', 'នាំចេញ Excel ម៉ាទ្រីសចាស់')}
+=======
+                    {tr("Legacy Matrix Excel", "នាំចេញ Excel ម៉ាទ្រីសចាស់")}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   </button>
                   <button
                     type="button"
                     onClick={handleDownloadPdf}
                     className="px-3 py-1.5 bg-[#3B82F6] text-white text-xs font-bold rounded-lg cursor-pointer"
                   >
+<<<<<<< HEAD
                     {tr('Legacy Matrix PDF', 'នាំចេញ PDF ម៉ាទ្រីសចាស់')}
+=======
+                    {tr("Legacy Matrix PDF", "នាំចេញ PDF ម៉ាទ្រីសចាស់")}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   </button>
                   <button
                     type="button"
                     onClick={handleDownloadCsv}
                     className="px-3 py-1.5 bg-[#1E293B] text-[#F8FAFC] border border-[#263247] text-xs font-semibold rounded-lg cursor-pointer"
                   >
+<<<<<<< HEAD
                     {tr('Legacy Matrix CSV', 'នាំចេញ CSV ម៉ាទ្រីសចាស់')}
+=======
+                    {tr("Legacy Matrix CSV", "នាំចេញ CSV ម៉ាទ្រីសចាស់")}
+>>>>>>> bd6ed3dfdf77b77fc6fe5f8deb9a53dc8c3ee8b9
                   </button>
                 </div>
               </div>

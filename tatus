@@ -1,0 +1,12 @@
+* [33m642b1fc[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m Update TV ES3 Portal
+* [33m1e7d6f1[m update and fix some issue
+* [33m143dfca[m update and fix the issue
+* [33m9ea468b[m update and fix the issue
+* [33m796af41[m update version 2
+* [33mcf58b6c[m Fix stale cache / eventual consistency race condition in serverless apps
+*   [33m3a355e4[m Merge remote main into local main
+[32m|[m[33m\[m  
+[32m|[m * [33m5591b84[m Delete .env.example
+* [33m|[m [33m0c8b300[m first commit
+[33m|[m[33m/[m  
+* [33m0c6b7d6[m first commit
