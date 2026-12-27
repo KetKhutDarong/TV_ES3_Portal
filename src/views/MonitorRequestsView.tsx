@@ -171,11 +171,20 @@ export const MonitorRequestsView: React.FC = () => {
         await loadData(true);
       }
     } catch (err: any) {
-      showToast(
+      const msg =
         err.message ||
-          tr("Failed to submit review.", "បរាជ័យក្នុងការពិនិត្យសំណើ។"),
-        "error",
-      );
+        tr("Failed to submit review.", "បរាជ័យក្នុងការពិនិត្យសំណើ។");
+      showToast(msg, "error");
+      if (
+        err.status === 400 ||
+        err.status === 404 ||
+        err.status === 409 ||
+        /already been|not found/i.test(msg)
+      ) {
+        setReviewModal(null);
+        setReviewNote("");
+        await loadData(true);
+      }
     } finally {
       setIsReviewing(false);
     }

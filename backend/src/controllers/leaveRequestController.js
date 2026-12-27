@@ -44,7 +44,13 @@ function enrichLeaveRequest(reqItem, users, subjects, sessions) {
 
 export async function getLeaveRequests(req, res) {
   try {
+    res.set(
+      "Cache-Control",
+      "no-store, no-cache, must-revalidate, proxy-revalidate",
+    );
+    res.set("Pragma", "no-cache");
     await db.ensureFreshFromMongo(true);
+    await db.refreshLeaveRequestsFromMongo();
     const user = req.user;
     const isStudent = user.role === ROLES.STUDENT;
     const { status, requestType, subjectId, search } = req.query;
@@ -119,6 +125,7 @@ export async function createLeaveRequest(req, res) {
     }
 
     await db.ensureFreshFromMongo(true);
+    await db.refreshLeaveRequestsFromMongo();
 
     const {
       subjectId,
@@ -289,10 +296,8 @@ export async function reviewLeaveRequest(req, res) {
 
     await db.ensureFreshFromMongo(true);
 
-    let leaveReq = db.findLeaveRequestById(id);
-    if (!leaveReq) {
-      leaveReq = await db.refreshLeaveRequestFromMongo(id);
-    }
+    const freshDoc = await db.refreshLeaveRequestFromMongo(id);
+    const leaveReq = freshDoc || db.findLeaveRequestById(id);
     if (!leaveReq) {
       return res
         .status(404)
@@ -300,9 +305,16 @@ export async function reviewLeaveRequest(req, res) {
     }
 
     if (leaveReq.status !== "PENDING") {
+      const staleEnriched = enrichLeaveRequest(
+        leaveReq,
+        db.getUsers(),
+        db.getSubjects(),
+        db.getSessions(),
+      );
       return res.status(400).json({
         success: false,
         message: `Request has already been ${leaveReq.status.toLowerCase()}.`,
+        request: staleEnriched,
       });
     }
 
@@ -388,6 +400,7 @@ export async function reviewLeaveRequest(req, res) {
       });
     }
 
+    const previousSnapshot = { ...leaveReq };
     const updated = db.updateLeaveRequest(id, {
       status: cleanDecision,
       reviewNote: cleanNote,
@@ -399,8 +412,16 @@ export async function reviewLeaveRequest(req, res) {
 
     try {
       await db.upsertLeaveRequestToMongo(updated);
-      await db.flush({ throwOnError: true });
     } catch (syncErr) {
+      // Restore previous local status so memory stays aligned if MongoDB write failed
+      db.updateLeaveRequest(id, {
+        status: previousSnapshot.status,
+        reviewNote: previousSnapshot.reviewNote || "",
+        reviewedById: previousSnapshot.reviewedById || null,
+        reviewedAt: previousSnapshot.reviewedAt || null,
+        appliedSessionIds: previousSnapshot.appliedSessionIds || [],
+        updatedAt: previousSnapshot.updatedAt || previousSnapshot.createdAt,
+      });
       return res.status(503).json({
         success: false,
         message:
@@ -435,10 +456,8 @@ export async function deleteLeaveRequest(req, res) {
     const { id } = req.params;
     await db.ensureFreshFromMongo(true);
 
-    let leaveReq = db.findLeaveRequestById(id);
-    if (!leaveReq) {
-      leaveReq = await db.refreshLeaveRequestFromMongo(id);
-    }
+    const freshDoc = await db.refreshLeaveRequestFromMongo(id);
+    const leaveReq = freshDoc || db.findLeaveRequestById(id);
     if (!leaveReq) {
       return res
         .status(404)
@@ -455,9 +474,16 @@ export async function deleteLeaveRequest(req, res) {
     }
 
     if (leaveReq.status !== "PENDING") {
+      const staleEnriched = enrichLeaveRequest(
+        leaveReq,
+        db.getUsers(),
+        db.getSubjects(),
+        db.getSessions(),
+      );
       return res.status(400).json({
         success: false,
         message: "Only pending requests can be withdrawn.",
+        request: staleEnriched,
       });
     }
 

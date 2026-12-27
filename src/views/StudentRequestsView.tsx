@@ -357,11 +357,19 @@ export const StudentRequestsView: React.FC = () => {
         await loadData(true);
       }
     } catch (err: any) {
-      showToast(
+      const msg =
         err.message ||
-          tr("Failed to withdraw request.", "បរាជ័យក្នុងការដកសំណើ។"),
-        "error",
-      );
+        tr("Failed to withdraw request.", "បរាជ័យក្នុងការដកសំណើ។");
+      showToast(msg, "error");
+      if (
+        err.status === 400 ||
+        err.status === 404 ||
+        err.status === 409 ||
+        /pending|not found/i.test(msg)
+      ) {
+        setWithdrawTarget(null);
+        await loadData(true);
+      }
     } finally {
       setIsWithdrawing(false);
     }

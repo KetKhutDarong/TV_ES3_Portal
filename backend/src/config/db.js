@@ -488,6 +488,56 @@ class Database {
   }
 
   /**
+   * Direct MongoDB Atlas read for leaveRequests.
+   * Ensures live status even if an unrelated collection has a dirty flag or background sync warning.
+   */
+  async refreshLeaveRequestsFromMongo() {
+    if (IS_TEST) return this.getLeaveRequests();
+    if (
+      !mongoose.connection ||
+      mongoose.connection.readyState !== 1 ||
+      !mongoose.connection.db
+    ) {
+      return this.getLeaveRequests();
+    }
+    try {
+      await this.flush();
+      const docs = await mongoose.connection.db
+        .collection("leaveRequests")
+        .find({})
+        .toArray();
+      const cleanRemote = docs.map(({ _id, ...rest }) => rest);
+      const localList = Array.isArray(this.data.leaveRequests)
+        ? this.data.leaveRequests
+        : [];
+
+      // Merge any uncommitted local mutations on top of the authoritative MongoDB list
+      const byId = new Map();
+      for (const doc of cleanRemote) {
+        if (doc && doc.id && !this._deletedLeaveRequestIds.has(doc.id)) {
+          byId.set(doc.id, doc);
+        }
+      }
+      for (const dirtyId of this._dirtyLeaveRequestIds) {
+        const localDoc = localList.find((r) => r.id === dirtyId);
+        if (localDoc && !this._deletedLeaveRequestIds.has(dirtyId)) {
+          byId.set(dirtyId, localDoc);
+        }
+      }
+
+      this.data.leaveRequests = Array.from(byId.values());
+      this._mongoHasLeaveRequests = cleanRemote.length > 0;
+      return this.data.leaveRequests;
+    } catch (err) {
+      console.warn(
+        "[MongoDB Atlas] leaveRequests live read warning:",
+        err.message,
+      );
+      return this.getLeaveRequests();
+    }
+  }
+
+  /**
    * Guaranteed awaited atomic upsert of a leave request to MongoDB Atlas.
    * Throws when MongoDB is connected and the write fails so callers never return a phantom 201.
    */
