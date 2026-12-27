@@ -287,6 +287,7 @@ class ApiService {
     if (endpoint.startsWith("/api/students")) return false;
     if (endpoint.startsWith("/api/attendance/overview")) return false;
     if (endpoint.startsWith("/api/attendance/requests")) return false;
+    if (endpoint.startsWith("/api/announcements")) return false;
     if (endpoint.startsWith("/api/sessions")) return false;
     if (endpoint.startsWith("/api/holidays")) return false;
     return true;

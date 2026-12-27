@@ -46,6 +46,10 @@ class Database {
     this._deletedLeaveRequestIds = new Set();
     this._fullLeaveRequestsSync = false;
     this._mongoHasLeaveRequests = false;
+    this._dirtyAnnouncementIds = new Set();
+    this._deletedAnnouncementIds = new Set();
+    this._fullAnnouncementsSync = false;
+    this._mongoHasAnnouncements = false;
     this._lastHydratedAt = 0;
     this._hydrateStartedAt = 0;
     this._hydratePromise = null;
@@ -173,6 +177,7 @@ class Database {
       this._fullSessionsSync = true;
       this._fullRecordsSync = true;
       this._fullLeaveRequestsSync = true;
+      this._fullAnnouncementsSync = true;
     } else {
       const targets = Array.isArray(dirtyCollections)
         ? dirtyCollections
@@ -197,6 +202,12 @@ class Database {
         !options.leaveRequestMutationOnly
       ) {
         this._fullLeaveRequestsSync = true;
+      }
+      if (
+        targets.includes("announcements") &&
+        !options.announcementMutationOnly
+      ) {
+        this._fullAnnouncementsSync = true;
       }
       for (const c of targets) this._dirtyCollections.add(c);
     }
@@ -594,6 +605,162 @@ class Database {
     }
   }
 
+  /**
+   * Targeted single announcement refresh from MongoDB Atlas.
+   */
+  async refreshAnnouncementFromMongo(announcementId) {
+    if (IS_TEST || !announcementId) return null;
+    if (
+      !mongoose.connection ||
+      mongoose.connection.readyState !== 1 ||
+      !mongoose.connection.db
+    ) {
+      return this.findAnnouncementById(announcementId) || null;
+    }
+    try {
+      await this.flush();
+      if (
+        this._dirtyAnnouncementIds &&
+        this._dirtyAnnouncementIds.has(announcementId)
+      ) {
+        return this.findAnnouncementById(announcementId) || null;
+      }
+      if (
+        this._deletedAnnouncementIds &&
+        this._deletedAnnouncementIds.has(announcementId)
+      ) {
+        return null;
+      }
+      const doc = await mongoose.connection.db
+        .collection("announcements")
+        .findOne({ id: announcementId });
+      if (!doc) return null;
+      const { _id, ...cleanDoc } = doc;
+      if (!Array.isArray(this.data.announcements)) this.data.announcements = [];
+      const idx = this.data.announcements.findIndex(
+        (a) => a.id === announcementId,
+      );
+      if (idx !== -1) {
+        this.data.announcements[idx] = cleanDoc;
+      } else {
+        this.data.announcements.unshift(cleanDoc);
+      }
+      this._mongoHasAnnouncements = true;
+      return cleanDoc;
+    } catch (err) {
+      console.warn(
+        "[MongoDB Atlas] Single announcement refresh warning:",
+        err.message,
+      );
+      return this.findAnnouncementById(announcementId) || null;
+    }
+  }
+
+  /**
+   * Direct MongoDB Atlas read for announcements.
+   * Ensures students and monitors always see live notices even if an unrelated collection has a sync warning.
+   */
+  async refreshAnnouncementsFromMongo() {
+    if (IS_TEST) return this.getAnnouncements();
+    if (
+      !mongoose.connection ||
+      mongoose.connection.readyState !== 1 ||
+      !mongoose.connection.db
+    ) {
+      return this.getAnnouncements();
+    }
+    try {
+      await this.flush();
+      const docs = await mongoose.connection.db
+        .collection("announcements")
+        .find({})
+        .toArray();
+      const cleanRemote = docs.map(({ _id, ...rest }) => rest);
+      const localList = Array.isArray(this.data.announcements)
+        ? this.data.announcements
+        : [];
+
+      const byId = new Map();
+      for (const doc of cleanRemote) {
+        if (doc && doc.id && !this._deletedAnnouncementIds.has(doc.id)) {
+          byId.set(doc.id, doc);
+        }
+      }
+      for (const dirtyId of this._dirtyAnnouncementIds) {
+        const localDoc = localList.find((a) => a.id === dirtyId);
+        if (localDoc && !this._deletedAnnouncementIds.has(dirtyId)) {
+          byId.set(dirtyId, localDoc);
+        }
+      }
+
+      this.data.announcements = Array.from(byId.values());
+      this._mongoHasAnnouncements = cleanRemote.length > 0;
+      return this.data.announcements;
+    } catch (err) {
+      console.warn(
+        "[MongoDB Atlas] announcements live read warning:",
+        err.message,
+      );
+      return this.getAnnouncements();
+    }
+  }
+
+  /**
+   * Guaranteed awaited atomic upsert of an announcement to MongoDB Atlas.
+   */
+  async upsertAnnouncementToMongo(announcement) {
+    if (IS_TEST || !announcement || !announcement.id) return;
+    if (
+      !mongoose.connection ||
+      mongoose.connection.readyState !== 1 ||
+      !mongoose.connection.db
+    ) {
+      return;
+    }
+    const { _id, ...cleanDoc } = announcement;
+    await this.flush();
+    await mongoose.connection.db
+      .collection("announcements")
+      .replaceOne({ id: cleanDoc.id }, cleanDoc, { upsert: true });
+    this._mongoHasAnnouncements = true;
+    this._dirtyAnnouncementIds.delete(cleanDoc.id);
+    this._deletedAnnouncementIds.delete(cleanDoc.id);
+    if (
+      this._dirtyAnnouncementIds.size === 0 &&
+      this._deletedAnnouncementIds.size === 0 &&
+      !this._fullAnnouncementsSync
+    ) {
+      this._dirtyCollections.delete("announcements");
+    }
+  }
+
+  /**
+   * Guaranteed awaited atomic delete of an announcement from MongoDB Atlas.
+   */
+  async deleteAnnouncementFromMongo(announcementId) {
+    if (IS_TEST || !announcementId) return;
+    if (
+      !mongoose.connection ||
+      mongoose.connection.readyState !== 1 ||
+      !mongoose.connection.db
+    ) {
+      return;
+    }
+    await this.flush();
+    await mongoose.connection.db
+      .collection("announcements")
+      .deleteOne({ id: announcementId });
+    this._dirtyAnnouncementIds.delete(announcementId);
+    this._deletedAnnouncementIds.delete(announcementId);
+    if (
+      this._dirtyAnnouncementIds.size === 0 &&
+      this._deletedAnnouncementIds.size === 0 &&
+      !this._fullAnnouncementsSync
+    ) {
+      this._dirtyCollections.delete("announcements");
+    }
+  }
+
   async syncAllToMongo() {
     if (IS_TEST) return;
     if (
@@ -647,6 +814,13 @@ class Database {
     this._dirtyLeaveRequestIds.clear();
     this._deletedLeaveRequestIds.clear();
     this._fullLeaveRequestsSync = false;
+
+    const dirtyAnnouncementIds = Array.from(this._dirtyAnnouncementIds);
+    const deletedAnnouncementIds = Array.from(this._deletedAnnouncementIds);
+    const fullAnnouncementsSync = this._fullAnnouncementsSync;
+    this._dirtyAnnouncementIds.clear();
+    this._deletedAnnouncementIds.clear();
+    this._fullAnnouncementsSync = false;
 
     const db = mongoose.connection.db;
     try {
@@ -796,6 +970,42 @@ class Database {
             return;
           }
 
+          // Atomic per-announcement upserts/deletes prevent concurrent serverless instances from wiping notices
+          if (
+            collName === "announcements" &&
+            !fullAnnouncementsSync &&
+            (dirtyAnnouncementIds.length > 0 ||
+              deletedAnnouncementIds.length > 0)
+          ) {
+            const ops = [];
+            for (const aid of dirtyAnnouncementIds) {
+              const annObj = rawItems.find((a) => a.id === aid);
+              if (annObj) {
+                const { _id, ...cleanAnn } = annObj;
+                ops.push({
+                  replaceOne: {
+                    filter: { id: aid },
+                    replacement: cleanAnn,
+                    upsert: true,
+                  },
+                });
+              }
+            }
+            for (const aid of deletedAnnouncementIds) {
+              ops.push({
+                deleteOne: {
+                  filter: { id: aid },
+                },
+              });
+            }
+            if (ops.length > 0) {
+              await coll.bulkWrite(ops, { ordered: false });
+              if (dirtyAnnouncementIds.length > 0)
+                this._mongoHasAnnouncements = true;
+            }
+            return;
+          }
+
           await coll.deleteMany({});
           if (rawItems.length > 0) {
             const cleanItems = rawItems.map(({ _id, ...rest }) => rest);
@@ -809,6 +1019,8 @@ class Database {
             this._mongoHasRecords = rawItems.length > 0;
           } else if (collName === "leaveRequests") {
             this._mongoHasLeaveRequests = rawItems.length > 0;
+          } else if (collName === "announcements") {
+            this._mongoHasAnnouncements = rawItems.length > 0;
           }
         }),
       );
@@ -829,6 +1041,11 @@ class Database {
       for (const rid of deletedLeaveRequestIds)
         this._deletedLeaveRequestIds.add(rid);
       if (fullLeaveRequestsSync) this._fullLeaveRequestsSync = true;
+      for (const aid of dirtyAnnouncementIds)
+        this._dirtyAnnouncementIds.add(aid);
+      for (const aid of deletedAnnouncementIds)
+        this._deletedAnnouncementIds.add(aid);
+      if (fullAnnouncementsSync) this._fullAnnouncementsSync = true;
       throw err;
     }
   }
@@ -888,6 +1105,12 @@ class Database {
       this._mongoHasLeaveRequests = Boolean(
         leaveRequestsResult && leaveRequestsResult.docs.length > 0,
       );
+      const announcementsResult = results.find(
+        (r) => r.collName === "announcements",
+      );
+      this._mongoHasAnnouncements = Boolean(
+        announcementsResult && announcementsResult.docs.length > 0,
+      );
 
       let skippedModifiedCollection = false;
       const hasData = results.some((r) => r.docs.length > 0);
@@ -911,7 +1134,11 @@ class Database {
             (collName === "leaveRequests" &&
               (this._dirtyLeaveRequestIds.size > 0 ||
                 this._deletedLeaveRequestIds.size > 0 ||
-                this._fullLeaveRequestsSync));
+                this._fullLeaveRequestsSync)) ||
+            (collName === "announcements" &&
+              (this._dirtyAnnouncementIds.size > 0 ||
+                this._deletedAnnouncementIds.size > 0 ||
+                this._fullAnnouncementsSync));
           if (
             hasDirtyChanges ||
             (this._collectionMutationVersion[collName] || 0) !==
@@ -1531,7 +1758,11 @@ class Database {
   addAnnouncement(announcement) {
     if (!Array.isArray(this.data.announcements)) this.data.announcements = [];
     this.data.announcements.unshift(announcement);
-    this.save("announcements");
+    if (announcement && announcement.id) {
+      this._dirtyAnnouncementIds.add(announcement.id);
+      this._deletedAnnouncementIds.delete(announcement.id);
+    }
+    this.save("announcements", { announcementMutationOnly: true });
     return announcement;
   }
 
@@ -1540,7 +1771,11 @@ class Database {
     const idx = list.findIndex((a) => a.id === id);
     if (idx !== -1) {
       list[idx] = { ...list[idx], ...updates };
-      this.save("announcements");
+      if (id) {
+        this._dirtyAnnouncementIds.add(id);
+        this._deletedAnnouncementIds.delete(id);
+      }
+      this.save("announcements", { announcementMutationOnly: true });
       return list[idx];
     }
     return null;
@@ -1551,7 +1786,11 @@ class Database {
     const idx = list.findIndex((a) => a.id === id);
     if (idx !== -1) {
       list.splice(idx, 1);
-      this.save("announcements");
+      if (id) {
+        this._dirtyAnnouncementIds.delete(id);
+        this._deletedAnnouncementIds.add(id);
+      }
+      this.save("announcements", { announcementMutationOnly: true });
       return true;
     }
     return false;

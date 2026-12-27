@@ -1,51 +1,76 @@
-import { db } from '../config/db.js';
-import { getCambodiaNowParts } from '../utils/scheduleUtils.js';
-import { sendAnnouncementAlert } from '../services/telegramService.js';
+import { db } from "../config/db.js";
+import { getCambodiaNowParts } from "../utils/scheduleUtils.js";
+import { sendAnnouncementAlert } from "../services/telegramService.js";
 
-const ALLOWED_CATEGORIES = ['GENERAL', 'ROOM_CHANGE', 'CANCELLATION', 'URGENT', 'EXAM'];
+const ALLOWED_CATEGORIES = [
+  "GENERAL",
+  "ROOM_CHANGE",
+  "CANCELLATION",
+  "URGENT",
+  "EXAM",
+];
 
 function enrichAnnouncement(item, users, subjects) {
-  const subject = item.subjectId ? subjects.find((s) => s.id === item.subjectId) : null;
-  const author = item.authorId ? users.find((u) => u.id === item.authorId) : null;
+  const subject = item.subjectId
+    ? subjects.find((s) => s.id === item.subjectId)
+    : null;
+  const author = item.authorId
+    ? users.find((u) => u.id === item.authorId)
+    : null;
   return {
     ...item,
     subjectCode: subject?.code || null,
     subjectName: subject?.name || null,
     currentSubjectRoom: subject?.room || null,
-    authorName: author?.nameEnglish || author?.name || 'Class Monitor',
+    authorName: author?.nameEnglish || author?.name || "Class Monitor",
   };
 }
 
 export async function getAnnouncements(req, res) {
   try {
+    res.set(
+      "Cache-Control",
+      "no-store, no-cache, must-revalidate, proxy-revalidate",
+    );
+    res.set("Pragma", "no-cache");
+    await db.ensureFreshFromMongo(true);
+    await db.refreshAnnouncementsFromMongo();
     const { category, subjectId, search, activeOnly } = req.query;
     const users = db.getUsers();
     const subjects = db.getSubjects();
     const { dateStr: todayStr } = getCambodiaNowParts();
 
-    let list = db.getAnnouncements().map((item) => enrichAnnouncement(item, users, subjects));
+    let list = db
+      .getAnnouncements()
+      .map((item) => enrichAnnouncement(item, users, subjects));
 
     const summary = {
       total: list.length,
       pinned: list.filter((a) => a.isPinned).length,
-      roomChanges: list.filter((a) => a.category === 'ROOM_CHANGE').length,
-      urgent: list.filter((a) => a.category === 'URGENT' || a.category === 'CANCELLATION').length,
+      roomChanges: list.filter((a) => a.category === "ROOM_CHANGE").length,
+      urgent: list.filter(
+        (a) => a.category === "URGENT" || a.category === "CANCELLATION",
+      ).length,
     };
 
-    if (activeOnly === 'true') {
-      list = list.filter((a) => a.isPinned || !a.effectiveDate || a.effectiveDate >= todayStr);
+    if (activeOnly === "true") {
+      list = list.filter(
+        (a) => a.isPinned || !a.effectiveDate || a.effectiveDate >= todayStr,
+      );
     }
 
-    if (category && category !== 'ALL') {
-      if (category === 'PINNED') {
+    if (category && category !== "ALL") {
+      if (category === "PINNED") {
         list = list.filter((a) => a.isPinned);
       } else {
-        list = list.filter((a) => a.category === String(category).toUpperCase());
+        list = list.filter(
+          (a) => a.category === String(category).toUpperCase(),
+        );
       }
     }
 
     if (subjectId) {
-      if (subjectId === 'CLASS_WIDE') {
+      if (subjectId === "CLASS_WIDE") {
         list = list.filter((a) => !a.subjectId);
       } else {
         list = list.filter((a) => a.subjectId === subjectId);
@@ -56,12 +81,12 @@ export async function getAnnouncements(req, res) {
       const q = String(search).trim().toLowerCase();
       list = list.filter(
         (a) =>
-          (a.title || '').toLowerCase().includes(q) ||
-          (a.message || '').toLowerCase().includes(q) ||
-          (a.subjectCode || '').toLowerCase().includes(q) ||
-          (a.subjectName || '').toLowerCase().includes(q) ||
-          (a.previousRoom || '').toLowerCase().includes(q) ||
-          (a.newRoom || '').toLowerCase().includes(q)
+          (a.title || "").toLowerCase().includes(q) ||
+          (a.message || "").toLowerCase().includes(q) ||
+          (a.subjectCode || "").toLowerCase().includes(q) ||
+          (a.subjectName || "").toLowerCase().includes(q) ||
+          (a.previousRoom || "").toLowerCase().includes(q) ||
+          (a.newRoom || "").toLowerCase().includes(q),
       );
     }
 
@@ -69,7 +94,7 @@ export async function getAnnouncements(req, res) {
       if (Boolean(a.isPinned) !== Boolean(b.isPinned)) {
         return a.isPinned ? -1 : 1;
       }
-      return (b.createdAt || '').localeCompare(a.createdAt || '');
+      return (b.createdAt || "").localeCompare(a.createdAt || "");
     });
 
     res.json({
@@ -85,10 +110,12 @@ export async function getAnnouncements(req, res) {
 
 export async function createAnnouncement(req, res) {
   try {
+    await db.ensureFreshFromMongo(true);
+    await db.refreshAnnouncementsFromMongo();
     const {
       title,
       message,
-      category = 'GENERAL',
+      category = "GENERAL",
       subjectId,
       effectiveDate,
       previousRoom,
@@ -98,28 +125,30 @@ export async function createAnnouncement(req, res) {
       sendToTelegram = true,
     } = req.body;
 
-    const cleanTitle = String(title || '').trim();
-    const cleanMessage = String(message || '').trim();
-    const cleanCategory = String(category || 'GENERAL').trim().toUpperCase();
+    const cleanTitle = String(title || "").trim();
+    const cleanMessage = String(message || "").trim();
+    const cleanCategory = String(category || "GENERAL")
+      .trim()
+      .toUpperCase();
 
     if (cleanTitle.length < 3 || cleanTitle.length > 140) {
       return res.status(400).json({
         success: false,
-        message: 'Title must be between 3 and 140 characters.',
+        message: "Title must be between 3 and 140 characters.",
       });
     }
 
     if (cleanMessage.length < 5 || cleanMessage.length > 1200) {
       return res.status(400).json({
         success: false,
-        message: 'Announcement message must be between 5 and 1200 characters.',
+        message: "Announcement message must be between 5 and 1200 characters.",
       });
     }
 
     if (!ALLOWED_CATEGORIES.includes(cleanCategory)) {
       return res.status(400).json({
         success: false,
-        message: `Category must be one of: ${ALLOWED_CATEGORIES.join(', ')}`,
+        message: `Category must be one of: ${ALLOWED_CATEGORIES.join(", ")}`,
       });
     }
 
@@ -127,7 +156,9 @@ export async function createAnnouncement(req, res) {
     if (subjectId) {
       subject = db.findSubjectById(subjectId);
       if (!subject) {
-        return res.status(404).json({ success: false, message: 'Selected subject not found.' });
+        return res
+          .status(404)
+          .json({ success: false, message: "Selected subject not found." });
       }
     }
 
@@ -137,19 +168,21 @@ export async function createAnnouncement(req, res) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
         return res.status(400).json({
           success: false,
-          message: 'Effective date must be formatted as YYYY-MM-DD.',
+          message: "Effective date must be formatted as YYYY-MM-DD.",
         });
       }
       cleanDate = dateStr;
     }
 
-    const cleanPrevRoom = previousRoom ? String(previousRoom).trim().slice(0, 60) : null;
+    const cleanPrevRoom = previousRoom
+      ? String(previousRoom).trim().slice(0, 60)
+      : null;
     const cleanNewRoom = newRoom ? String(newRoom).trim().slice(0, 60) : null;
 
-    if (cleanCategory === 'ROOM_CHANGE' && !cleanNewRoom) {
+    if (cleanCategory === "ROOM_CHANGE" && !cleanNewRoom) {
       return res.status(400).json({
         success: false,
-        message: 'New room is required for a Room-Change notice.',
+        message: "New room is required for a Room-Change notice.",
       });
     }
 
@@ -161,7 +194,11 @@ export async function createAnnouncement(req, res) {
       category: cleanCategory,
       subjectId: subject ? subject.id : null,
       effectiveDate: cleanDate,
-      previousRoom: cleanPrevRoom || (cleanCategory === 'ROOM_CHANGE' && subject ? subject.room || null : null),
+      previousRoom:
+        cleanPrevRoom ||
+        (cleanCategory === "ROOM_CHANGE" && subject
+          ? subject.room || null
+          : null),
       newRoom: cleanNewRoom,
       isPinned: Boolean(isPinned),
       authorId: req.user.id,
@@ -171,33 +208,67 @@ export async function createAnnouncement(req, res) {
 
     db.addAnnouncement(newAnnouncement);
 
+    try {
+      await db.upsertAnnouncementToMongo(newAnnouncement);
+    } catch (syncErr) {
+      db.deleteAnnouncement(newAnnouncement.id);
+      return res.status(503).json({
+        success: false,
+        message:
+          "Could not save the announcement to the database right now. Please try again.",
+      });
+    }
+
     let updatedRoomSessionsCount = 0;
-    if (cleanCategory === 'ROOM_CHANGE' && subject && cleanNewRoom && Boolean(applyRoomUpdate)) {
+    if (
+      cleanCategory === "ROOM_CHANGE" &&
+      subject &&
+      cleanNewRoom &&
+      Boolean(applyRoomUpdate)
+    ) {
       db.updateSubject(subject.id, { room: cleanNewRoom });
       const { dateStr: todayStr } = getCambodiaNowParts();
       const targetSessionDate = cleanDate || todayStr;
       const matchingSessions = db
         .getSessions()
-        .filter((s) => s.subjectId === subject.id && (s.sessionDate === targetSessionDate || s.status === 'ACTIVE'));
+        .filter(
+          (s) =>
+            s.subjectId === subject.id &&
+            (s.sessionDate === targetSessionDate || s.status === "ACTIVE"),
+        );
 
+      const updatedSessions = [];
       matchingSessions.forEach((sess) => {
-        db.updateSession(sess.id, { room: cleanNewRoom });
+        const updatedSess = db.updateSession(sess.id, { room: cleanNewRoom });
+        if (updatedSess) updatedSessions.push(updatedSess);
         updatedRoomSessionsCount += 1;
       });
+      if (updatedSessions.length > 0) {
+        try {
+          await db.upsertSessionsToMongo(updatedSessions);
+        } catch (_) {}
+      }
     }
 
     db.addAuditLog({
       id: `aud-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-      action: cleanCategory === 'ROOM_CHANGE' ? 'ROOM_CHANGE_POSTED' : 'ANNOUNCEMENT_POSTED',
+      action:
+        cleanCategory === "ROOM_CHANGE"
+          ? "ROOM_CHANGE_POSTED"
+          : "ANNOUNCEMENT_POSTED",
       changedById: req.user.id,
       changedByName: req.user.nameEnglish || req.user.name,
-      reason: `${cleanCategory}: ${cleanTitle}${subject ? ` (${subject.code})` : ''}${
-        cleanNewRoom ? ` -> Room ${cleanNewRoom}` : ''
+      reason: `${cleanCategory}: ${cleanTitle}${subject ? ` (${subject.code})` : ""}${
+        cleanNewRoom ? ` -> Room ${cleanNewRoom}` : ""
       }`,
       timestamp: nowIso,
     });
 
-    const enriched = enrichAnnouncement(newAnnouncement, db.getUsers(), db.getSubjects());
+    const enriched = enrichAnnouncement(
+      newAnnouncement,
+      db.getUsers(),
+      db.getSubjects(),
+    );
 
     let telegramResult = null;
     if (sendToTelegram !== false) {
@@ -212,9 +283,12 @@ export async function createAnnouncement(req, res) {
       message:
         updatedRoomSessionsCount > 0
           ? `Notice posted and ${subject.code} room updated to ${cleanNewRoom} (${updatedRoomSessionsCount} session updated).`
-          : cleanCategory === 'ROOM_CHANGE' && subject && cleanNewRoom && applyRoomUpdate
-          ? `Notice posted and ${subject.code} default room updated to ${cleanNewRoom}.`
-          : 'Announcement posted successfully.',
+          : cleanCategory === "ROOM_CHANGE" &&
+              subject &&
+              cleanNewRoom &&
+              applyRoomUpdate
+            ? `Notice posted and ${subject.code} default room updated to ${cleanNewRoom}.`
+            : "Announcement posted successfully.",
       announcement: enriched,
       telegramSent: Boolean(telegramResult?.sent),
     });
@@ -226,9 +300,13 @@ export async function createAnnouncement(req, res) {
 export async function updateAnnouncement(req, res) {
   try {
     const { id } = req.params;
-    const existing = db.findAnnouncementById(id);
+    await db.ensureFreshFromMongo(true);
+    const freshDoc = await db.refreshAnnouncementFromMongo(id);
+    const existing = freshDoc || db.findAnnouncementById(id);
     if (!existing) {
-      return res.status(404).json({ success: false, message: 'Announcement not found.' });
+      return res
+        .status(404)
+        .json({ success: false, message: "Announcement not found." });
     }
 
     const {
@@ -247,7 +325,9 @@ export async function updateAnnouncement(req, res) {
     if (title !== undefined) {
       const cleanTitle = String(title).trim();
       if (cleanTitle.length < 3 || cleanTitle.length > 140) {
-        return res.status(400).json({ success: false, message: 'Title must be 3–140 characters.' });
+        return res
+          .status(400)
+          .json({ success: false, message: "Title must be 3–140 characters." });
       }
       updates.title = cleanTitle;
     }
@@ -255,7 +335,12 @@ export async function updateAnnouncement(req, res) {
     if (message !== undefined) {
       const cleanMsg = String(message).trim();
       if (cleanMsg.length < 5 || cleanMsg.length > 1200) {
-        return res.status(400).json({ success: false, message: 'Message must be 5–1200 characters.' });
+        return res
+          .status(400)
+          .json({
+            success: false,
+            message: "Message must be 5–1200 characters.",
+          });
       }
       updates.message = cleanMsg;
     }
@@ -263,7 +348,9 @@ export async function updateAnnouncement(req, res) {
     if (category !== undefined) {
       const cleanCat = String(category).trim().toUpperCase();
       if (!ALLOWED_CATEGORIES.includes(cleanCat)) {
-        return res.status(400).json({ success: false, message: 'Invalid announcement category.' });
+        return res
+          .status(400)
+          .json({ success: false, message: "Invalid announcement category." });
       }
       updates.category = cleanCat;
     }
@@ -273,7 +360,10 @@ export async function updateAnnouncement(req, res) {
         updates.subjectId = null;
       } else {
         const sub = db.findSubjectById(subjectId);
-        if (!sub) return res.status(404).json({ success: false, message: 'Selected subject not found.' });
+        if (!sub)
+          return res
+            .status(404)
+            .json({ success: false, message: "Selected subject not found." });
         updates.subjectId = sub.id;
       }
     }
@@ -284,14 +374,21 @@ export async function updateAnnouncement(req, res) {
       } else {
         const cleanDate = String(effectiveDate).trim();
         if (!/^\d{4}-\d{2}-\d{2}$/.test(cleanDate)) {
-          return res.status(400).json({ success: false, message: 'Effective date must be YYYY-MM-DD.' });
+          return res
+            .status(400)
+            .json({
+              success: false,
+              message: "Effective date must be YYYY-MM-DD.",
+            });
         }
         updates.effectiveDate = cleanDate;
       }
     }
 
     if (previousRoom !== undefined) {
-      updates.previousRoom = previousRoom ? String(previousRoom).trim().slice(0, 60) : null;
+      updates.previousRoom = previousRoom
+        ? String(previousRoom).trim().slice(0, 60)
+        : null;
     }
     if (newRoom !== undefined) {
       updates.newRoom = newRoom ? String(newRoom).trim().slice(0, 60) : null;
@@ -301,20 +398,37 @@ export async function updateAnnouncement(req, res) {
     }
 
     const nextCategory = updates.category || existing.category;
-    const nextNewRoom = updates.newRoom !== undefined ? updates.newRoom : existing.newRoom;
-    if (nextCategory === 'ROOM_CHANGE' && !nextNewRoom) {
+    const nextNewRoom =
+      updates.newRoom !== undefined ? updates.newRoom : existing.newRoom;
+    if (nextCategory === "ROOM_CHANGE" && !nextNewRoom) {
       return res.status(400).json({
         success: false,
-        message: 'New room is required for a Room-Change notice.',
+        message: "New room is required for a Room-Change notice.",
       });
     }
 
+    const previousSnapshot = { ...existing };
     const updated = db.updateAnnouncement(id, updates);
-    const enriched = enrichAnnouncement(updated, db.getUsers(), db.getSubjects());
+
+    try {
+      await db.upsertAnnouncementToMongo(updated);
+    } catch (syncErr) {
+      db.updateAnnouncement(id, previousSnapshot);
+      return res.status(503).json({
+        success: false,
+        message: "Could not save your announcement changes. Please try again.",
+      });
+    }
+
+    const enriched = enrichAnnouncement(
+      updated,
+      db.getUsers(),
+      db.getSubjects(),
+    );
 
     res.json({
       success: true,
-      message: 'Announcement updated.',
+      message: "Announcement updated.",
       announcement: enriched,
     });
   } catch (err) {
@@ -325,20 +439,43 @@ export async function updateAnnouncement(req, res) {
 export async function togglePinAnnouncement(req, res) {
   try {
     const { id } = req.params;
-    const existing = db.findAnnouncementById(id);
+    await db.ensureFreshFromMongo(true);
+    const freshDoc = await db.refreshAnnouncementFromMongo(id);
+    const existing = freshDoc || db.findAnnouncementById(id);
     if (!existing) {
-      return res.status(404).json({ success: false, message: 'Announcement not found.' });
+      return res
+        .status(404)
+        .json({ success: false, message: "Announcement not found." });
     }
 
+    const previousSnapshot = {
+      isPinned: existing.isPinned,
+      updatedAt: existing.updatedAt,
+    };
     const updated = db.updateAnnouncement(id, {
       isPinned: !existing.isPinned,
       updatedAt: new Date().toISOString(),
     });
 
+    try {
+      await db.upsertAnnouncementToMongo(updated);
+    } catch (syncErr) {
+      db.updateAnnouncement(id, previousSnapshot);
+      return res.status(503).json({
+        success: false,
+        message:
+          "Could not update pin status in the database. Please try again.",
+      });
+    }
+
     res.json({
       success: true,
-      message: updated.isPinned ? 'Notice pinned to top.' : 'Notice unpinned.',
-      announcement: enrichAnnouncement(updated, db.getUsers(), db.getSubjects()),
+      message: updated.isPinned ? "Notice pinned to top." : "Notice unpinned.",
+      announcement: enrichAnnouncement(
+        updated,
+        db.getUsers(),
+        db.getSubjects(),
+      ),
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -348,13 +485,26 @@ export async function togglePinAnnouncement(req, res) {
 export async function deleteAnnouncement(req, res) {
   try {
     const { id } = req.params;
-    const existing = db.findAnnouncementById(id);
+    await db.ensureFreshFromMongo(true);
+    const freshDoc = await db.refreshAnnouncementFromMongo(id);
+    const existing = freshDoc || db.findAnnouncementById(id);
     if (!existing) {
-      return res.status(404).json({ success: false, message: 'Announcement not found.' });
+      return res
+        .status(404)
+        .json({ success: false, message: "Announcement not found." });
     }
 
     db.deleteAnnouncement(id);
-    res.json({ success: true, message: 'Announcement deleted.' });
+    try {
+      await db.deleteAnnouncementFromMongo(id);
+    } catch (syncErr) {
+      return res.status(503).json({
+        success: false,
+        message:
+          "Could not delete the announcement from the database. Please try again.",
+      });
+    }
+    res.json({ success: true, message: "Announcement deleted." });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
