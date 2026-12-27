@@ -162,7 +162,9 @@ export const StudentScannerModal: React.FC<StudentScannerModalProps> = ({
     gpsStatus !== "granted" &&
     (!gpsSkippedForFlag || hasStrictGpsSession);
 
-  // If browser already granted Location permission earlier, fetch GPS silently without an extra tap
+  // If browser already granted Location permission earlier, fetch GPS silently without an extra tap.
+  // Do NOT show a premature "blocked" warning before the student actually taps Allow (iOS Safari can
+  // report 'denied' via Permissions API before a real user gesture prompt runs).
   useEffect(() => {
     if (!hasGpsActiveSession || gpsAutoCheckedRef.current) return;
     gpsAutoCheckedRef.current = true;
@@ -171,9 +173,6 @@ export const StudentScannerModal: React.FC<StudentScannerModalProps> = ({
       if (cancelled) return;
       if (perm === "granted") {
         void requestLocationAccess(true);
-      } else if (perm === "denied") {
-        setGpsErrorCode("DENIED");
-        setGpsStatus("denied");
       }
     });
     return () => {
@@ -181,7 +180,7 @@ export const StudentScannerModal: React.FC<StudentScannerModalProps> = ({
     };
   }, [hasGpsActiveSession]);
 
-  // If a student fixes Location in Phone/Browser Settings and switches back, auto-unlock without extra tap
+  // If a student fixes Location in Phone/Browser Settings and switches back, auto-unlock or clear error
   useEffect(() => {
     if (!hasGpsActiveSession) return;
     const handleVisibility = () => {
@@ -189,6 +188,11 @@ export const StudentScannerModal: React.FC<StudentScannerModalProps> = ({
       queryGeolocationPermissionState().then((perm) => {
         if (perm === "granted" && !getFreshCachedLocation()) {
           void requestLocationAccess(true);
+        } else if (perm === "prompt") {
+          setGpsErrorCode(null);
+          setGpsStatus((prev) =>
+            prev === "denied" || prev === "unavailable" ? "idle" : prev,
+          );
         }
       });
     };
@@ -713,7 +717,9 @@ export const StudentScannerModal: React.FC<StudentScannerModalProps> = ({
                 }
                 className="w-full text-center tracking-widest text-2xl font-mono font-bold bg-[#1E293B] border border-[#263247] rounded-xl px-4 py-3 text-[#00C896] placeholder-slate-600 focus:outline-none focus:border-[#3B82F6]"
                 required
-                autoFocus
+                autoFocus={
+                  !pendingGpsSession?.gpsCheckEnabled || gpsStatus === "granted"
+                }
               />
 
               {pendingGpsSession?.gpsCheckEnabled && (
@@ -754,7 +760,10 @@ export const StudentScannerModal: React.FC<StudentScannerModalProps> = ({
                       >
                         {gpsStatus === "checking"
                           ? tr("Asking...", "កំពុងសួរ...")
-                          : tr("Allow", "អនុញ្ញាត")}
+                          : gpsStatus === "denied" ||
+                              gpsStatus === "unavailable"
+                            ? tr("Try Again", "ព្យាយាមម្តងទៀត")
+                            : tr("Allow", "អនុញ្ញាត")}
                       </button>
                     )}
                   </div>
@@ -1110,7 +1119,10 @@ export const StudentScannerModal: React.FC<StudentScannerModalProps> = ({
                           >
                             {gpsStatus === "checking"
                               ? tr("Asking...", "កំពុងសួរ...")
-                              : tr("Allow", "អនុញ្ញាត")}
+                              : gpsStatus === "denied" ||
+                                  gpsStatus === "unavailable"
+                                ? tr("Try Again", "ព្យាយាមម្តងទៀត")
+                                : tr("Allow", "អនុញ្ញាត")}
                           </button>
                         )}
                       </div>

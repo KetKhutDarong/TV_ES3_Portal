@@ -130,7 +130,7 @@ export function getCurrentLocationSafe(
       timeout: timeoutMs,
       maximumAge: 15000,
     },
-    timeoutMs + 500,
+    timeoutMs + 30_000,
   );
 
   return firstAttempt.then(async (firstResult) => {
@@ -143,14 +143,14 @@ export function getCurrentLocationSafe(
     }
 
     // Retry indoors using Wi-Fi / cell-tower positioning (much faster inside buildings)
-    const fallbackTimeoutMs = Math.max(timeoutMs, 10000);
+    const fallbackTimeoutMs = Math.max(timeoutMs, 12_000);
     const fallbackResult = await requestPositionOnce(
       {
         enableHighAccuracy: false,
         timeout: fallbackTimeoutMs,
-        maximumAge: 60000,
+        maximumAge: 60_000,
       },
-      fallbackTimeoutMs + 500,
+      fallbackTimeoutMs + 20_000,
     );
 
     if (fallbackResult.location) {
@@ -184,17 +184,17 @@ export function getGpsErrorMessage(
   }
   return tr(
     'Location is blocked on this phone/browser (e.g. if "Don\'t Allow" or "Never Allow" was tapped).\n' +
-      "• iPhone Safari: tap ≡ (or aA) next to the URL → Website Settings → Location → Allow.\n" +
+      "• iPhone Safari: tap the URL bar (if collapsed) → ≡ (or aA) → Website Settings → Location → Allow.\n" +
       "• If still blocked: iPhone Settings → Privacy & Security → Location Services → Safari Websites → While Using the App.\n" +
       "• Android Chrome: tap the tune/lock icon next to the URL → Permissions → Location → Allow (or Reset).\n" +
       "• Telegram: tap ⋯ → Open in Safari / Chrome.\n" +
-      'Then tap "Try Again & Allow Location" and choose "Allow While Using" (or "Allow this time").',
+      'Then tap "Try Again" and choose "Allow While Using" (or "Allow this time").',
     "សិទ្ធិទីតាំងត្រូវបានបិទ (ឧ. បានចុច «Don't Allow» ឬ «Never Allow»)៖\n" +
-      "• iPhone Safari៖ ចុច ≡ (ឬ aA) ក្បែរអាសយដ្ឋានវេបសាយ → Website Settings → Location → Allow។\n" +
+      "• iPhone Safari៖ ចុចលើរបារ URL (បើវាបង្រួម) → ≡ (ឬ aA) → Website Settings → Location → Allow។\n" +
       "• បើនៅតែបិទ៖ iPhone Settings → Privacy & Security → Location Services → Safari Websites → While Using the App។\n" +
       "• Android Chrome៖ ចុចរូបសោ/កំណត់ ក្បែរអាសយដ្ឋាន → Permissions → Location → Allow (ឬ Reset)។\n" +
       "• Telegram៖ ចុច ⋯ → Open in Safari / Chrome។\n" +
-      "បន្ទាប់មកចុច «ព្យាយាមម្តងទៀត និងអនុញ្ញាតទីតាំង» ហើយជ្រើស «Allow While Using» ឬ «Allow this time»។",
+      "បន្ទាប់មកចុច «ព្យាយាមម្តងទៀត» ហើយជ្រើស «Allow While Using» ឬ «Allow this time»។",
   );
 }
 
