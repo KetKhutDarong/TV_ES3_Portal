@@ -42,6 +42,10 @@ class Database {
     this._deletedRecordSessionIds = new Set();
     this._fullRecordsSync = false;
     this._mongoHasRecords = false;
+    this._dirtyLeaveRequestIds = new Set();
+    this._deletedLeaveRequestIds = new Set();
+    this._fullLeaveRequestsSync = false;
+    this._mongoHasLeaveRequests = false;
     this._lastHydratedAt = 0;
     this._hydrateStartedAt = 0;
     this._hydratePromise = null;
@@ -168,6 +172,7 @@ class Database {
       this._fullUsersSync = true;
       this._fullSessionsSync = true;
       this._fullRecordsSync = true;
+      this._fullLeaveRequestsSync = true;
     } else {
       const targets = Array.isArray(dirtyCollections)
         ? dirtyCollections
@@ -186,6 +191,12 @@ class Database {
         !options.recordMutationOnly
       ) {
         this._fullRecordsSync = true;
+      }
+      if (
+        targets.includes("leaveRequests") &&
+        !options.leaveRequestMutationOnly
+      ) {
+        this._fullLeaveRequestsSync = true;
       }
       for (const c of targets) this._dirtyCollections.add(c);
     }
@@ -426,6 +437,113 @@ class Database {
     }
   }
 
+  /**
+   * Targeted single leave-request refresh from MongoDB Atlas.
+   * Prevents false 404s across serverless instances immediately after submission.
+   */
+  async refreshLeaveRequestFromMongo(requestId) {
+    if (IS_TEST || !requestId) return null;
+    if (
+      !mongoose.connection ||
+      mongoose.connection.readyState !== 1 ||
+      !mongoose.connection.db
+    ) {
+      return this.findLeaveRequestById(requestId) || null;
+    }
+    try {
+      await this.flush();
+      if (
+        this._dirtyLeaveRequestIds &&
+        this._dirtyLeaveRequestIds.has(requestId)
+      ) {
+        return this.findLeaveRequestById(requestId) || null;
+      }
+      if (
+        this._deletedLeaveRequestIds &&
+        this._deletedLeaveRequestIds.has(requestId)
+      ) {
+        return null;
+      }
+      const doc = await mongoose.connection.db
+        .collection("leaveRequests")
+        .findOne({ id: requestId });
+      if (!doc) return null;
+      const { _id, ...cleanDoc } = doc;
+      if (!Array.isArray(this.data.leaveRequests)) this.data.leaveRequests = [];
+      const idx = this.data.leaveRequests.findIndex((r) => r.id === requestId);
+      if (idx !== -1) {
+        this.data.leaveRequests[idx] = cleanDoc;
+      } else {
+        this.data.leaveRequests.unshift(cleanDoc);
+      }
+      this._mongoHasLeaveRequests = true;
+      return cleanDoc;
+    } catch (err) {
+      console.warn(
+        "[MongoDB Atlas] Single leave-request refresh warning:",
+        err.message,
+      );
+      return this.findLeaveRequestById(requestId) || null;
+    }
+  }
+
+  /**
+   * Guaranteed awaited atomic upsert of a leave request to MongoDB Atlas.
+   * Throws when MongoDB is connected and the write fails so callers never return a phantom 201.
+   */
+  async upsertLeaveRequestToMongo(request) {
+    if (IS_TEST || !request || !request.id) return;
+    if (
+      !mongoose.connection ||
+      mongoose.connection.readyState !== 1 ||
+      !mongoose.connection.db
+    ) {
+      return;
+    }
+    const { _id, ...cleanReq } = request;
+    await this.flush();
+    await mongoose.connection.db
+      .collection("leaveRequests")
+      .replaceOne({ id: cleanReq.id }, cleanReq, { upsert: true });
+    this._mongoHasLeaveRequests = true;
+    this._dirtyLeaveRequestIds.delete(cleanReq.id);
+    this._deletedLeaveRequestIds.delete(cleanReq.id);
+    if (
+      this._dirtyLeaveRequestIds.size === 0 &&
+      this._deletedLeaveRequestIds.size === 0 &&
+      !this._fullLeaveRequestsSync
+    ) {
+      this._dirtyCollections.delete("leaveRequests");
+    }
+  }
+
+  /**
+   * Guaranteed awaited atomic delete of a leave request from MongoDB Atlas.
+   */
+  async deleteLeaveRequestFromMongo(requestId) {
+    if (IS_TEST || !requestId) return;
+    if (
+      !mongoose.connection ||
+      mongoose.connection.readyState !== 1 ||
+      !mongoose.connection.db
+    ) {
+      return;
+    }
+    await this.flush();
+    await mongoose.connection.db
+      .collection("leaveRequests")
+      .deleteOne({ id: requestId });
+    this._dirtyLeaveRequestIds.delete(requestId);
+    this._deletedLeaveRequestIds.delete(requestId);
+    if (
+      this._dirtyLeaveRequestIds.size === 0 &&
+      this._deletedLeaveRequestIds.size === 0 &&
+      !this._fullLeaveRequestsSync
+    ) {
+      this._dirtyCollections.delete("leaveRequests");
+    }
+  }
+
   async syncAllToMongo() {
     if (IS_TEST) return;
     if (
@@ -472,6 +590,13 @@ class Database {
     this._dirtyRecordKeys.clear();
     this._deletedRecordSessionIds.clear();
     this._fullRecordsSync = false;
+
+    const dirtyLeaveRequestIds = Array.from(this._dirtyLeaveRequestIds);
+    const deletedLeaveRequestIds = Array.from(this._deletedLeaveRequestIds);
+    const fullLeaveRequestsSync = this._fullLeaveRequestsSync;
+    this._dirtyLeaveRequestIds.clear();
+    this._deletedLeaveRequestIds.clear();
+    this._fullLeaveRequestsSync = false;
 
     const db = mongoose.connection.db;
     try {
@@ -585,6 +710,42 @@ class Database {
             return;
           }
 
+          // Atomic per-leaveRequest upserts/deletes prevent concurrent serverless instances from wiping each other's requests
+          if (
+            collName === "leaveRequests" &&
+            !fullLeaveRequestsSync &&
+            (dirtyLeaveRequestIds.length > 0 ||
+              deletedLeaveRequestIds.length > 0)
+          ) {
+            const ops = [];
+            for (const rid of dirtyLeaveRequestIds) {
+              const reqObj = rawItems.find((r) => r.id === rid);
+              if (reqObj) {
+                const { _id, ...cleanReq } = reqObj;
+                ops.push({
+                  replaceOne: {
+                    filter: { id: rid },
+                    replacement: cleanReq,
+                    upsert: true,
+                  },
+                });
+              }
+            }
+            for (const rid of deletedLeaveRequestIds) {
+              ops.push({
+                deleteOne: {
+                  filter: { id: rid },
+                },
+              });
+            }
+            if (ops.length > 0) {
+              await coll.bulkWrite(ops, { ordered: false });
+              if (dirtyLeaveRequestIds.length > 0)
+                this._mongoHasLeaveRequests = true;
+            }
+            return;
+          }
+
           await coll.deleteMany({});
           if (rawItems.length > 0) {
             const cleanItems = rawItems.map(({ _id, ...rest }) => rest);
@@ -596,6 +757,8 @@ class Database {
             this._mongoHasSessions = rawItems.length > 0;
           } else if (collName === "attendanceRecords") {
             this._mongoHasRecords = rawItems.length > 0;
+          } else if (collName === "leaveRequests") {
+            this._mongoHasLeaveRequests = rawItems.length > 0;
           }
         }),
       );
@@ -611,6 +774,11 @@ class Database {
       for (const sid of deletedRecordSessionIds)
         this._deletedRecordSessionIds.add(sid);
       if (fullRecordsSync) this._fullRecordsSync = true;
+      for (const rid of dirtyLeaveRequestIds)
+        this._dirtyLeaveRequestIds.add(rid);
+      for (const rid of deletedLeaveRequestIds)
+        this._deletedLeaveRequestIds.add(rid);
+      if (fullLeaveRequestsSync) this._fullLeaveRequestsSync = true;
       throw err;
     }
   }
@@ -664,6 +832,12 @@ class Database {
       this._mongoHasRecords = Boolean(
         recordsResult && recordsResult.docs.length > 0,
       );
+      const leaveRequestsResult = results.find(
+        (r) => r.collName === "leaveRequests",
+      );
+      this._mongoHasLeaveRequests = Boolean(
+        leaveRequestsResult && leaveRequestsResult.docs.length > 0,
+      );
 
       let skippedModifiedCollection = false;
       const hasData = results.some((r) => r.docs.length > 0);
@@ -683,7 +857,11 @@ class Database {
             (collName === "attendanceRecords" &&
               (this._dirtyRecordKeys.size > 0 ||
                 this._deletedRecordSessionIds.size > 0 ||
-                this._fullRecordsSync));
+                this._fullRecordsSync)) ||
+            (collName === "leaveRequests" &&
+              (this._dirtyLeaveRequestIds.size > 0 ||
+                this._deletedLeaveRequestIds.size > 0 ||
+                this._fullLeaveRequestsSync));
           if (
             hasDirtyChanges ||
             (this._collectionMutationVersion[collName] || 0) !==
@@ -1252,7 +1430,11 @@ class Database {
   addLeaveRequest(request) {
     if (!Array.isArray(this.data.leaveRequests)) this.data.leaveRequests = [];
     this.data.leaveRequests.unshift(request);
-    this.save("leaveRequests");
+    if (request && request.id) {
+      this._dirtyLeaveRequestIds.add(request.id);
+      this._deletedLeaveRequestIds.delete(request.id);
+    }
+    this.save("leaveRequests", { leaveRequestMutationOnly: true });
     return request;
   }
 
@@ -1261,7 +1443,11 @@ class Database {
     const idx = list.findIndex((r) => r.id === id);
     if (idx !== -1) {
       list[idx] = { ...list[idx], ...updates };
-      this.save("leaveRequests");
+      if (id) {
+        this._dirtyLeaveRequestIds.add(id);
+        this._deletedLeaveRequestIds.delete(id);
+      }
+      this.save("leaveRequests", { leaveRequestMutationOnly: true });
       return list[idx];
     }
     return null;
@@ -1272,7 +1458,11 @@ class Database {
     const idx = list.findIndex((r) => r.id === id);
     if (idx !== -1) {
       list.splice(idx, 1);
-      this.save("leaveRequests");
+      if (id) {
+        this._dirtyLeaveRequestIds.delete(id);
+        this._deletedLeaveRequestIds.add(id);
+      }
+      this.save("leaveRequests", { leaveRequestMutationOnly: true });
       return true;
     }
     return false;
